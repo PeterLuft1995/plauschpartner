@@ -408,7 +408,7 @@ function quickReplies(){
   if (!cur) return;
   const s = cur.area === "helfer" ? ["Wie viel netto bleibt von meinem Brutto?", "Hilf mir bei einer Kündigung", "Ich verstehe einen Brief nicht"]
     : cur.area === "herz" ? ["Erzähl mir was über dich 😊", "Ich hatte einen langen Tag", "Was magst du an mir?"]
-    : ["Erzählen Sie mal von sich", "Mir ist ein bisschen langweilig", "Ich hatte einen schweren Tag"];
+    : (cur.anrede === "Sie" ? ["Erzählen Sie mal von sich", "Was haben Sie heute gemacht?", "Ich hatte einen schweren Tag"] : ["Erzähl mal von dir", "Was hast du heute gemacht?", "Ich hatte einen schweren Tag"]);
   if (hist().length > 4) return $("#quick").innerHTML = "";
   chips(s.map(x => [x, x]), v => sendText(v));
 }
