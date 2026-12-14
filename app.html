@@ -224,8 +224,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <div id="buy" class="modal hidden"><div class="mbox">
   <h3 id="buyt">Weiter plaudern</h3><p class="sub">Kein Abo, keine automatische Verlängerung.</p>
   <div class="plans">
-    <div class="plan"><div><b>300 Nachrichten</b><div class="hint">einmalig, 12 Monate gültig</div></div><button class="btn" data-buy="gut">4,99 €</button></div>
-    <div class="plan"><div><b>30 Tage frei plaudern</b><div class="hint">bis 150 Nachrichten am Tag</div></div><button class="btn" data-buy="pass">9,99 €</button></div>
+    <div class="plan"><div><b>300 Nachrichten</b><div class="hint">einmalig, 12 Monate gültig</div></div><button class="btn" data-buy="gut">6,99 €</button></div>
+    <div class="plan"><div><b>30 Tage frei plaudern</b><div class="hint">bis 100 Nachrichten am Tag, inkl. 20 Sprachnachrichten mit echter Stimme täglich</div></div><button class="btn" data-buy="pass">14,99 €</button></div>
+    <div class="plan"><div><b>🔊 Stimmen-Paket</b><div class="hint">50 Antworten mit echter, natürlicher Stimme vorgelesen</div></div><button class="btn" data-buy="voice">4,99 €</button></div>
   </div>
   <label class="check"><input type="checkbox" id="giftchk"> 🎁 Als Geschenk kaufen – du bekommst einen Code und einen Link zum Verschicken.</label>
   <label class="check"><input type="checkbox" id="agbchk"> Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> und verlange die sofortige Freischaltung. Mir ist bekannt, dass mein Widerrufsrecht damit erlischt.</label>
@@ -267,7 +268,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 
 <script>
 const API = "https://plauschpartner.peter-luft.workers.dev";
-const PAY = { gut: "https://buy.stripe.com/test_9B65kCckP0Ya5Kwgxv5c400", pass: "https://buy.stripe.com/test_dRm5kCfx17my5Kwbdb5c401" };
+const PAY = { gut: "https://buy.stripe.com/test_eVq8wO84z8qC4Gschf5c402", pass: "https://buy.stripe.com/test_14AdR870v9uGa0Ma975c403", voice: "https://buy.stripe.com/test_dRm3cu0C74am5Kw9535c404" };
 const SITE = location.origin + location.pathname;
 const A = window.PPAvatar;
 const $ = s => document.querySelector(s);
@@ -368,6 +369,7 @@ function setQuota(q){ if(!q) return; quota = q; let t;
   if (q.passUntil) t = "Frei plaudern bis " + new Date(q.passUntil).toLocaleDateString("de-DE");
   else if (q.credits) t = q.credits + " Nachrichten Guthaben";
   else t = q.freeLeft + " Gratis-Nachrichten";
+  if (q.voice) t += " · 🔊 " + q.voice + " Sprachnachrichten";
   $("#cq").innerHTML = ""; $("#cq").append(t + " · "); const a = document.createElement("a"); a.textContent = "aufladen"; a.onclick = () => openBuy(); $("#cq").append(a);
   const b = document.createElement("a"); b.textContent = " · 🎁 Code einlösen"; b.onclick = openRedeem; $("#cq").append(b); }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.add("hidden"));
@@ -505,9 +507,29 @@ document.body.classList.toggle("big", big); $("#tbig").classList.toggle("on", bi
 $("#tbig").onclick = () => { big = !big; ls.set("pp_big", big); document.body.classList.toggle("big", big); $("#tbig").classList.toggle("on", big); };
 function readActive(){ return readOn === null ? !!(cur && cur.voice) : readOn; }
 function updRead(){ $("#tread").classList.toggle("on", readActive()); }
-$("#tread").onclick = () => { readOn = !readActive(); ls.set("pp_read", readOn); updRead(); if (!readOn && "speechSynthesis" in window) speechSynthesis.cancel(); };
-function speak(t, ch){
-  if (!readActive() || !("speechSynthesis" in window)) return;
+$("#tread").onclick = () => { readOn = !readActive(); ls.set("pp_read", readOn); updRead(); if (!readOn) { if (audio) audio.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } };
+const VOICES = { oswald:"YyYOpSknZlewhHezK5bv", baerbel:"2u6kiLUHZQyWv9FSjahn", ben:"MMwckqU477oQxnAk1SgA", nadine:"Z7EQwZlWLHEUmVlc3zrw", finn:"6n4YmXLiuP4C7cZqYOJl", lina:"t0Y4hGP9K8xPIGau5ZuH", markus:"LUzaUbqkQoIF8hikIilf", irene:"MOOG1hZESAxDt4UaletY" };
+function voiceFor(ch){ const m = ch && ch.gender === "männlich", a = ch && ch.look ? +ch.look.age : 45, herz = ch && ch.area === "herz";
+  if (m) return VOICES[a >= 62 ? "oswald" : herz ? "markus" : a < 35 ? "finn" : "ben"];
+  return VOICES[a >= 62 ? "baerbel" : a < 35 ? "lina" : herz ? "irene" : "nadine"]; }
+let audio = null;
+function realVoice(){ return quota && (quota.voice > 0 || quota.passUntil); }
+async function speakReal(t, ch){
+  try {
+    const r = await fetch("https://pp-bilder.peter-luft.workers.dev/speak", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({uid, code, voice:voiceFor(ch), text:t})});
+    if (!r.ok) return false;
+    const v = r.headers.get("x-voice-left"); if (quota && v !== null && quota.voice) { quota.voice = +v; setQuota(quota); }
+    const url = URL.createObjectURL(await r.blob());
+    if (audio) audio.pause(); audio = new Audio(url);
+    audio.onplay = () => ch && pic(ch, $("#cpic"), true); audio.onended = () => { ch && pic(ch, $("#cpic")); URL.revokeObjectURL(url); };
+    await audio.play(); return true;
+  } catch(e) { return false; }
+}
+async function speak(t, ch){
+  if (!readActive()) return;
+  t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "");
+  if (realVoice() && await speakReal(t, ch)) return;
+  if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")); u.lang = "de-DE"; u.rate = ch && ch.look && ch.look.age > 60 ? .92 : 1;
   const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith("de")); const male = ch && ch.gender === "männlich";
   const p = vs.find(v => male ? /male|mann|stefan|markus|conrad|killian|daniel|yannick/i.test(v.name) && !/female/i.test(v.name) : /female|frau|anna|katja|hedda|petra|vicki|marlene|helena|amala/i.test(v.name)) || vs[0];
