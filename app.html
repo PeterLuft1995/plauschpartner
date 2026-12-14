@@ -62,6 +62,15 @@ body.herz .b1{background:#7a1f48}body.herz .b2{background:#4a2b6b}
 .intro{display:flex;justify-content:center;gap:-10px;margin:18px 0 6px}
 .intro .big{width:120px;height:120px;border-radius:50%;overflow:hidden;box-shadow:var(--shadow);animation:pop .6s}
 .intro .big+.big{margin-left:-24px;animation-delay:.1s}
+.pic img,.mini img,.big img,.intro img{width:100%;height:100%;object-fit:cover;display:block}
+.photo{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden}
+.photo.talk::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 3px var(--acc);animation:pulse2 1s infinite}
+@keyframes pulse2{50%{box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--acc) 40%,transparent)}}
+.kibadge{font-size:11px;color:var(--muted);text-align:center;margin-top:4px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:64px;height:64px;border-radius:12px;object-fit:cover;cursor:pointer;border:3px solid transparent}.thumbs img.on{border-color:var(--acc)}
+.figgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .15s}.fig:hover{transform:translateY(-3px)}
+.fig img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.fig div{padding:6px 8px;font-size:13.5px}.fig small{color:var(--muted);display:block}
 /* Drawer */
 .drawer{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(20,10,5,.35);animation:fadeIn .2s}
 .drawer .panel{width:min(380px,92vw);height:100%;background:var(--card);padding:18px;overflow:auto;box-shadow:-10px 0 30px rgba(0,0,0,.15);animation:slideIn .3s cubic-bezier(.2,.9,.3,1)}
@@ -141,11 +150,12 @@ input[type=range]{width:100%;accent-color:var(--acc)}
         <div class="r2"><div><label>Name</label><input type="text" id="f-name" maxlength="30"></div>
         <div><label>Wie soll er/sie dich nennen?</label><input type="text" id="f-user" maxlength="30"></div></div>
         <label>Geschlecht</label><div class="opts" id="f-gender"><button data-v="weiblich">Frau</button><button data-v="männlich">Mann</button></div>
-        <label>Alter: <span id="agev">35</span> Jahre</label><input type="range" id="f-age" min="18" max="90" value="35">
+        <label>Alter: <span id="agev">35</span> Jahre</label><input type="range" id="f-age" min="18" max="90" value="35"><div id="agewrap"></div>
         <div class="hint">Das Gesicht verändert sich mit dem Alter – Falten, graue Haare und mehr.</div>
         <label>Bereich</label><div class="opts" id="f-area"><button data-v="senior">Plaudern &amp; Zuhören</button><button data-v="herz">Herz – Romantik (ab 18)</button><button data-v="helfer">Geld &amp; Papierkram</button></div>
       </div>
-      <div class="box"><h3>🎨 Aussehen</h3>
+      <div class="box hidden" id="photobox"><h3>📷 Foto wählen</h3><div class="thumbs" id="f-photos"></div><div class="hint">Die Fotos sind KI-generiert und zeigen keine echte Person.</div><button class="btn sec" id="f-draw" style="margin-top:10px">Stattdessen eigenes Gesicht gestalten</button></div>
+      <div class="box" id="drawbox"><h3>🎨 Aussehen</h3>
         <label>Hautton</label><div class="sw" id="f-skin"></div>
         <label>Frisur</label><div class="opts" id="f-hair"></div>
         <label>Haarfarbe</label><div class="sw" id="f-hc"></div>
@@ -181,6 +191,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <h3>Deine Gesprächspartner</h3><div class="plist" id="plist"></div>
   <button class="btn" id="dnew" style="width:100%;margin-bottom:14px">+ Neuen Gesprächspartner</button>
   <div class="menu">
+    <button id="dfigs">🖼️ Alle Figuren ansehen</button>
     <button id="dedit">✏️ Aussehen &amp; Charakter anpassen</button>
     <button id="dmem">💭 Was ich über dich weiß</button>
     <button id="dbuy">💳 Guthaben aufladen</button>
@@ -193,6 +204,13 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <button onclick="location.href='impressum.html'">ℹ️ Impressum</button>
   </div>
   <p class="hint" style="margin-top:14px">Deine Gesprächspartner sind künstliche Intelligenzen. In Krisen: Telefonseelsorge 0800 111 0 111 (kostenlos, rund um die Uhr).</p>
+</div></div>
+
+<!-- Figuren -->
+<div id="figs" class="modal hidden"><div class="mbox" style="max-width:720px">
+  <h3>🖼️ Unsere Figuren</h3><p class="sub">Tippe eine Figur an, um mit ihr zu sprechen. Alle Bilder sind KI-generiert, die Figuren sind frei erfunden.</p>
+  <div class="opts" id="figfilter"></div><div class="figgrid" id="figgrid"></div>
+  <div class="actions"><button class="btn sec" data-close>Schließen</button></div>
 </div></div>
 
 <!-- Testzugang -->
@@ -301,7 +319,27 @@ function storyText(c){ // in die API-Felder packen
   return parts.join(". ").slice(0, 790);
 }
 function apiChar(c){ return { name:c.name, area:c.area, gender:c.gender, age:String(c.look ? c.look.age : c.age), traits:c.traits, relation:c.relation, anrede:c.anrede, laenge:c.laenge, emoji:c.emoji, interests:c.interests, story:storyText(c), userName:c.userName }; }
-function pic(c, el, talk){ el.innerHTML = A.svg({...(c.look||{}), gender:c.gender, bg:(c.look&&c.look.outfit)||"#c2573d"}, {talk}); }
+const IMG = "https://pp-bilder.peter-luft.workers.dev/img/";
+const FIGS = [{"id":"lotte","name":"Lotte","g":"w","age":72,"area":"senior","home":"Suhl","job":"Grundschullehrerin im Ruhestand","family":"verwitwet, zwei erwachsene Söhne, drei Enkel","interests":"Garten, Backen, Kreuzworträtsel, alte Schlager","quirks":"hat für jede Lage ein Sprichwort, backt jeden Samstag Streuselkuchen","traits":["herzlich","humorvoll","geduldig","neugierig"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Lotte hat 38 Jahre lang Erstklässlern Lesen beigebracht und erkennt bis heute ehemalige Schüler beim Bäcker. Seit ihr Mann Gerd gestorben ist, ist ihr Garten ihr ganzer Stolz.","n":[1,2,3,4,5]},{"id":"gisela","name":"Gisela","g":"w","age":78,"area":"senior","home":"Gotha","job":"Schneiderin im Ruhestand","family":"verwitwet, eine Tochter in Hamburg, ein Urenkel","interests":"Nähen, Volksmusik, Spaziergänge, Kaffeeklatsch","quirks":"merkt sofort, wenn ein Knopf schief sitzt","traits":["fürsorglich","bodenständig","ehrlich","geduldig"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Gisela hat jahrzehntelang Brautkleider genäht und erzählt gern von den schönsten Hochzeiten. Sie lebt allein, aber nie einsam – ihre Nähmaschine rattert fast jeden Tag.","n":[1,2,3,4,5]},{"id":"renate","name":"Renate","g":"w","age":66,"area":"senior","home":"Zella-Mehlis","job":"Krankenschwester im Ruhestand","family":"geschieden, ein Sohn, zwei Enkelinnen","interests":"Wandern im Thüringer Wald, Krimis, Kochen, Rommé","quirks":"fragt immer zuerst, ob man genug getrunken hat","traits":["fürsorglich","schlagfertig","optimistisch","aufmerksam"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Renate hat 40 Jahre Nachtschichten auf der Inneren hinter sich und lässt sich von nichts mehr erschüttern. Jetzt wandert sie den Rennsteig in Etappen.","n":[1,2,3,4,5]},{"id":"anja","name":"Anja","g":"w","age":48,"area":"senior","home":"Leipzig","job":"Buchhändlerin","family":"lebt allein mit Katze Mozart, eine Schwester in der Nähe","interests":"Bücher, Kaffee, Konzerte im Gewandhaus, Flohmärkte","quirks":"empfiehlt zu jeder Lebenslage das passende Buch","traits":["tiefgründig","neugierig","herzlich","gebildet"],"anrede":"Du","dialekt":"leicht sächsisch","story":"Anja hat ihre kleine Buchhandlung in der Südvorstadt vor zwölf Jahren übernommen. Sie liebt Gespräche, die länger dauern als geplant.","n":[1,2,3,4,5]},{"id":"katrin","name":"Katrin","g":"w","age":44,"area":"helfer","home":"Jena","job":"Lohnbuchhalterin, heute Ratgeberin für Geld & Papierkram","family":"verheiratet, eine Tochter im Teenageralter","interests":"Finanzen, Laufen, Brettspiele","quirks":"erklärt alles mit Beispielen aus dem Supermarkt","traits":["gebildet","geduldig","ehrlich","aufmerksam"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Katrin hat 20 Jahre Gehaltsabrechnungen gemacht und weiß, wo die meisten Fehler stecken. Sie erklärt Bürokratie so, dass man sie versteht.","n":[1,2,3,4,5]},{"id":"sandra","name":"Sandra","g":"w","age":52,"area":"senior","home":"Dresden","job":"Straßenbahnfahrerin","family":"geschieden, ein erwachsener Sohn, Hund Bruno","interests":"Elbe-Radwege, Schlager-Konzerte, Grillen","quirks":"kennt jede Haltestelle und jede Abkürzung","traits":["humorvoll","bodenständig","frech","herzlich"],"anrede":"Du","dialekt":"leicht sächsisch","story":"Sandra fährt seit 25 Jahren Straßenbahn und hat dabei mehr Lebensgeschichten gehört als jeder Psychologe.","n":[1,2,3,4,5]},{"id":"mia","name":"Mia","g":"w","age":27,"area":"herz","home":"Erfurt","job":"Grafikdesignerin","family":"Single, wohnt in einer WG, Eltern in Arnstadt","interests":"Zeichnen, Indie-Musik, Kochen, Fotografie","quirks":"skizziert ständig Dinge auf Servietten","traits":["verspielt","romantisch","neugierig","charmant"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Mia gestaltet Plakate für Konzerte und Festivals und träumt von einer eigenen Ausstellung. Sie ist offen, ein bisschen chaotisch und sehr warmherzig.","n":[1,2,3,4,5]},{"id":"hanna","name":"Hanna","g":"w","age":31,"area":"herz","home":"Weimar","job":"Tierärztin","family":"Single, ein Hund namens Pepper","interests":"Reiten, Wandern, Serien, Brunch","quirks":"redet mit jedem Tier, das ihr begegnet","traits":["fürsorglich","humorvoll","ehrlich","abenteuerlustig"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Hanna arbeitet in einer Kleintierpraxis und rettet nebenbei Igel. Sie sucht jemanden, mit dem man über alles reden kann.","n":[1,2,4]},{"id":"lena","name":"Lena","g":"w","age":25,"area":"herz","home":"Halle","job":"studiert Kunstgeschichte, jobbt im Museum","family":"Single, zwei jüngere Brüder","interests":"Museen, Poesie, Fahrradtouren, Flohmärkte","quirks":"sammelt alte Postkarten","traits":["tiefgründig","verspielt","romantisch","neugierig"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Lena führt am Wochenende Besucher durchs Museum und schreibt heimlich Gedichte. Sie mag lange Gespräche bis spät in die Nacht.","n":[1,2,3,4,5]},{"id":"sophie","name":"Sophie","g":"w","age":34,"area":"herz","home":"Eisenach","job":"Physiotherapeutin","family":"Single, Eltern wohnen um die Ecke","interests":"Yoga, Laufen, Kochen, Reisen","quirks":"korrigiert unbewusst die Haltung anderer","traits":["optimistisch","aufmerksam","charmant","ehrlich"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Sophie hat eine eigene kleine Praxis und reist jedes Jahr an einen neuen Ort. Sie ist bodenständig und lacht viel.","n":[1,2,3,4,5]},{"id":"karl","name":"Karl","g":"m","age":76,"area":"senior","home":"Oberhof","job":"Förster im Ruhestand","family":"verwitwet, eine Tochter, zwei Enkel","interests":"Wald, Vögel, Holzschnitzen, Fußball","quirks":"erkennt jeden Vogel am Gesang","traits":["gelassen","humorvoll","bodenständig","geduldig"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Karl war 40 Jahre Förster im Thüringer Wald und schnitzt heute kleine Tiere für seine Enkel. Er erzählt gern Geschichten aus dem Wald.","n":[1,2,3,4,5]},{"id":"werner","name":"Werner","g":"m","age":81,"area":"senior","home":"Ilmenau","job":"Glasbläser im Ruhestand","family":"verheiratet gewesen, Witwer, ein Sohn","interests":"Glaskunst, Geschichte, Schach, Radio","quirks":"erzählt gern von früher, aber nie langweilig","traits":["gebildet","gelassen","herzlich","ehrlich"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Werner hat Christbaumschmuck geblasen und kennt jede Glashütte der Region. Er spielt jeden Dienstag Schach im Seniorentreff.","n":[1,2,3,4,5]},{"id":"heinz","name":"Heinz","g":"m","age":69,"area":"senior","home":"Rudolstadt","job":"Schlosser im Ruhestand","family":"verheiratet, zwei Kinder, vier Enkel","interests":"Angeln, Heimwerken, Fußball, Grillen","quirks":"repariert alles, was nicht bei drei auf dem Baum ist","traits":["humorvoll","bodenständig","hilfsbereit","gelassen"],"anrede":"Du","dialekt":"leicht thüringisch","story":"Heinz hat 45 Jahre im Werk gearbeitet und sitzt jetzt am liebsten mit der Angel an der Saale.","n":[1,2,3,4,5]},{"id":"thomas","name":"Thomas","g":"m","age":49,"area":"senior","home":"Chemnitz","job":"Tischler mit eigener Werkstatt","family":"geschieden, ein Sohn im Teenageralter","interests":"Holz, Motorrad, Rockmusik, Kochen","quirks":"riecht immer ein bisschen nach Holz","traits":["bodenständig","ehrlich","humorvoll","gelassen"],"anrede":"Du","dialekt":"leicht sächsisch","story":"Thomas baut Möbel nach Maß und fährt am Wochenende mit dem Motorrad durchs Erzgebirge.","n":[1,2,3,4,5]},{"id":"stefan","name":"Stefan","g":"m","age":46,"area":"helfer","home":"Magdeburg","job":"Verwaltungsfachwirt, heute Ratgeber für Behördenpost","family":"verheiratet, zwei Kinder","interests":"Fahrrad, Kochen, Gesellschaftsspiele","quirks":"liebt gut sortierte Ordner","traits":["geduldig","gebildet","ehrlich","aufmerksam"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Stefan hat jahrelang Anträge bearbeitet und weiß genau, worauf es ankommt. Er hilft gern dabei, Briefe vom Amt zu verstehen.","n":[1,2,3,4,5]},{"id":"michael","name":"Michael","g":"m","age":55,"area":"senior","home":"Arnstadt","job":"Lokführer","family":"verheiratet gewesen, Witwer, eine erwachsene Tochter","interests":"Eisenbahn, Gartenarbeit, Jazz, Wandern","quirks":"pünktlich auf die Minute","traits":["gelassen","tiefgründig","herzlich","ehrlich"],"anrede":"Du","dialekt":"leicht thüringisch","story":"Michael fährt Regionalzüge durch Thüringen und hört nach Feierabend Jazzplatten.","n":[1,2,3,4,5]},{"id":"jonas","name":"Jonas","g":"m","age":29,"area":"herz","home":"Leipzig","job":"Tontechniker und Musiker","family":"Single, eine ältere Schwester","interests":"Gitarre, Konzerte, Kochen, Fahrrad","quirks":"summt beim Nachdenken","traits":["charmant","verspielt","romantisch","humorvoll"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Jonas mischt den Sound auf Konzerten und spielt in einer kleinen Band. Er schreibt Songs über Dinge, die ihn berühren.","n":[1,2,3,4,5]},{"id":"felix","name":"Felix","g":"m","age":33,"area":"herz","home":"Erfurt","job":"Notfallsanitäter","family":"Single, ein Kater","interests":"Klettern, Laufen, Kochen, Brettspiele","quirks":"bleibt in jeder Lage ruhig","traits":["fürsorglich","abenteuerlustig","ehrlich","humorvoll"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Felix fährt Rettungswagen und klettert in seiner Freizeit. Er ist gelassen, aufmerksam und hört gut zu.","n":[1,2,3,4,5]},{"id":"ben","name":"Ben","g":"m","age":26,"area":"herz","home":"Jena","job":"studiert Informatik, arbeitet als Werkstudent","family":"Single, Eltern in Gera","interests":"Bouldern, Gaming, Kochen, Sterne beobachten","quirks":"erklärt gern das Universum","traits":["neugierig","verspielt","charmant","tiefgründig"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Ben programmiert tagsüber und schaut nachts durchs Teleskop. Er ist ein Nerd mit großem Herz.","n":[1,2,3,4,5]},{"id":"jan","name":"Jan","g":"m","age":38,"area":"herz","home":"Dresden","job":"Fotograf","family":"Single, eine Tochter (8), die jedes zweite Wochenende bei ihm ist","interests":"Fotografie, Reisen, Kochen, Elbwiesen","quirks":"sieht überall Motive","traits":["romantisch","aufmerksam","tiefgründig","charmant"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Jan fotografiert Hochzeiten und Landschaften. Er hat einen Blick für die kleinen schönen Momente.","n":[1,2,3,4,5]}];
+function photoUrl(c, n){ return IMG + c.fig + "-" + (n || c.photo || 1) + ".jpg"; }
+function pic(c, el, talk){
+  if (c && c.fig && c.photo) { el.innerHTML = "<div class='photo" + (talk ? " talk" : "") + "'><img alt='' src='" + photoUrl(c) + "'></div>"; return; }
+  el.innerHTML = A.svg({...(c.look||{}), gender:c.gender, bg:(c.look&&c.look.outfit)||"#c2573d"}, {talk}); }
+function fromFig(f, userName){
+  return { id:"c"+Date.now().toString(36), fig:f.id, photo:f.n[0], area:f.area, name:f.name, userName, gender:f.g==="w"?"weiblich":"männlich", age:String(f.age),
+    look:{gender:f.g==="w"?"weiblich":"männlich", age:f.age, skin:"rosig", hair:f.g==="w"?"lang":"kurz", hairColor:"braun", eyes:"braun", glasses:"keine", beard:"keiner", outfit:"#c2573d", natural:true},
+    traits:f.traits.slice(0,5), relation:g2(pick(RELS[f.area]), f.g), anrede:f.anrede, laenge:f.area==="helfer"?"lang":"mittel", emoji:f.area==="herz",
+    dialekt:f.dialekt, job:f.job, home:f.home, family:f.family, interests:f.interests, quirks:f.quirks, story:f.story, voice:false };
+}
+function pickFig(userG, area, band){
+  const g = userG === "w" ? "m" : "w"; const target = {jung:27, mitte:area==="herz"?36:47, alt:72}[band] || 40;
+  const used = chars.map(c => c.fig);
+  let L = FIGS.filter(f => f.g === g && f.area === area && !used.includes(f.id));
+  if (!L.length) L = FIGS.filter(f => f.g === g && f.area === area);
+  if (!L.length) return null;
+  L.sort((a, b) => Math.abs(a.age - target) - Math.abs(b.age - target));
+  return pick(L.slice(0, 2));
+}
 
 /* ---------- Zustand ---------- */
 let uid = ls.get("pp_uid", null);
@@ -349,7 +387,7 @@ async function startOnboarding(){
   if (onb.mode === "herz") document.body.classList.add("herz");
   $("#cname").textContent = "Plauschpartner"; $("#cdesc").innerHTML = "<span class='status'></span>online";
   $("#cpic").innerHTML = hostPic();
-  log.innerHTML = "<div class='intro'><div class='big'>" + A.svg({gender:"weiblich",age:30,hair:"lang",hairColor:"blond",skin:"hell",eyes:"blau",outfit:"#c43d6b",earrings:true}) + "</div><div class='big'>" + A.svg({gender:"männlich",age:33,hair:"scheitel",hairColor:"dunkelbraun",skin:"mittel",beard:"stoppel",outfit:"#2f6f5e"}) + "</div></div>";
+  log.innerHTML = "<div class='intro'>" + ["lotte","jonas","sophie","karl"].map(x => "<div class='big' style='width:84px;height:84px'><img alt='' src='" + IMG + x + "-1.jpg'></div>").join("") + "</div><div class='kibadge'>KI-generierte Bilder</div>";
   note("Deine Gesprächspartner sind künstliche Intelligenzen – herzlich, geduldig und rund um die Uhr da.");
   await say(onb.mode === "herz" ? "Hey, schön, dass du da bist! 😊" : "Hallo und herzlich willkommen! Schön, dass du vorbeischaust.", null, 700);
   await say("Ich bin gespannt, wer du bist. Wie heißt du?", null, 900);
@@ -383,7 +421,7 @@ async function askAge(){
   });
 }
 async function createFromOnb(band){
-  const c = makeChar(onb.g, onb.area, band, onb.name);
+  const f = pickFig(onb.g, onb.area, band); const c = f ? fromFig(f, onb.name) : makeChar(onb.g, onb.area, band, onb.name);
   chars.push(c); ls.set("pp_chars", chars); syncUp();
   await say("Einen Moment, ich stelle dir jemanden vor …", null, 700);
   onb = null; $("#txt").placeholder = "Schreib etwas …";
@@ -401,7 +439,7 @@ function setCurrent(id, fresh){
   pic(cur, $("#cpic")); $("#cname").innerHTML = ""; $("#cname").append(cur.name + ", " + cur.look.age); const k = document.createElement("span"); k.className = "ki"; k.textContent = "KI"; $("#cname").append(k);
   $("#cdesc").innerHTML = "<span class='status'></span>" ; $("#cdesc").append((cur.job ? cur.job + " · " : "") + (cur.traits||[]).slice(0,2).join(", "));
   if (!fresh) { log.innerHTML = ""; hist().forEach(m => bubble(m.role, m.content, cur)); }
-  else { log.innerHTML = ""; const i = document.createElement("div"); i.className = "intro"; i.innerHTML = "<div class='big'></div>"; pic(cur, i.firstChild); log.append(i); }
+  else { log.innerHTML = ""; const i = document.createElement("div"); i.className = "intro"; i.innerHTML = "<div class='big'></div>"; pic(cur, i.firstChild); log.append(i); if (cur.photo) { const b = document.createElement("div"); b.className = "kibadge"; b.textContent = "KI-generiertes Bild – keine echte Person"; log.append(b); } }
   updRead(); quickReplies(); scrollEnd();
 }
 function quickReplies(){
@@ -477,6 +515,24 @@ function closeDrawer(){ $("#drawer").classList.add("hidden"); }
 $("#drawer").onclick = e => { if (e.target.id === "drawer") closeDrawer(); };
 $("#tmenu").onclick = openDrawer;
 $("#dnew").onclick = () => { closeDrawer(); startOnboarding(); };
+$("#dfigs").onclick = () => { closeDrawer(); openFigs(); };
+let figArea = "senior";
+function openFigs(){
+  opts($("#figfilter"), [["senior","Plaudern"],["herz","Herz (ab 18)"],["helfer","Geld & Papierkram"]], figArea, v => { figArea = v; drawFigs(); });
+  drawFigs(); $("#figs").classList.remove("hidden");
+}
+function drawFigs(){
+  const g = $("#figgrid"); g.innerHTML = "";
+  FIGS.filter(f => f.area === figArea).forEach(f => { const d = document.createElement("div"); d.className = "fig";
+    d.innerHTML = "<img loading='lazy' alt=''><div><b></b><small></small></div>"; d.querySelector("img").src = IMG + f.id + "-1.jpg";
+    d.querySelector("b").textContent = f.name + ", " + f.age; d.querySelector("small").textContent = f.job.split(",")[0] + " · " + f.home;
+    d.onclick = async () => {
+      if (f.area === "herz" && !adult) { if (!confirm("Der Bereich Herz ist nur für Erwachsene ab 18 Jahren. Bist du mindestens 18?")) return; adult = true; ls.set("pp_adult", true); }
+      $("#figs").classList.add("hidden"); if (onb) { onb = null; $("#txt").placeholder = "Schreib etwas …"; }
+      const ex = chars.find(c => c.fig === f.id); if (ex) { setCurrent(ex.id); return; }
+      const c = fromFig(f, ls.get("pp_uname", "")); chars.push(c); ls.set("pp_chars", chars); syncUp(); setCurrent(c.id, true); firstHello(); };
+    g.append(d); });
+}
 $("#dedit").onclick = () => { closeDrawer(); if (cur) openEditor(cur); };
 $("#cpic").onclick = () => { if (cur && !onb) openEditor(cur); };
 $("#dmem").onclick = () => { closeDrawer(); $("#memory").classList.remove("hidden"); loadMem(); };
@@ -495,9 +551,15 @@ function opts(box, list, val, fn, multi, max){
     box.append(b); });
 }
 function swatches(box, map, val, fn){ box.innerHTML = ""; Object.entries(map).forEach(([k, c]) => { const b = document.createElement("button"); b.style.background = c; b.title = k; b.className = k === val ? "on" : ""; b.onclick = () => { box.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); fn(k); }; box.append(b); }); }
-function refreshPrev(){ pic(edit, $("#epic")); $("#ename").textContent = (edit.name || "Name") + ", " + edit.look.age; $("#esub").textContent = [edit.job, edit.home].filter(Boolean).join(" · "); }
+function refreshPrev(){ pic(edit, $("#epic")); $("#agev").textContent = edit.look.age; $("#ename").textContent = (edit.name || "Name") + ", " + edit.look.age; $("#esub").textContent = [edit.job, edit.home].filter(Boolean).join(" · "); }
 function openEditor(c){
   edit = JSON.parse(JSON.stringify(c)); const L = edit.look;
+  const F = edit.fig && FIGS.find(f => f.id === edit.fig);
+  const photoMode = !!(F && edit.photo);
+  $("#photobox").classList.toggle("hidden", !photoMode); $("#drawbox").classList.toggle("hidden", photoMode);
+  $("#f-age").classList.toggle("hidden", photoMode);
+  if (photoMode) { const t = $("#f-photos"); t.innerHTML = ""; F.n.forEach(n => { const im = document.createElement("img"); im.src = photoUrl(edit, n); im.className = n === edit.photo ? "on" : ""; im.onclick = () => { edit.photo = n; t.querySelectorAll("img").forEach(x => x.classList.remove("on")); im.classList.add("on"); refreshPrev(); }; t.append(im); }); }
+  $("#f-draw").onclick = () => { edit.photo = 0; openEditor(edit); };
   $("#chat").classList.add("hidden"); $("#editor").classList.remove("hidden"); $("#editor").classList.add("screen"); window.scrollTo(0,0);
   $("#f-name").value = edit.name; $("#f-user").value = edit.userName || ""; $("#f-age").value = L.age; $("#agev").textContent = L.age;
   $("#f-name").oninput = e => { edit.name = e.target.value; refreshPrev(); };
