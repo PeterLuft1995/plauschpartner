@@ -114,6 +114,15 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .inp{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--bg)}
 @media(max-width:760px){.ed{grid-template-columns:1fr}.preview{position:relative;top:0}.preview .pic{width:170px;height:170px}.r2{grid-template-columns:1fr}.msg{max-width:84%}}
+.gamelist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}
+.gamelist button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;text-align:left;font-size:14.5px;line-height:1.25}
+.gamelist button small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.gamelist button:hover{border-color:var(--acc)}
+.petcard{border:1px solid var(--line);border-radius:18px;padding:14px;text-align:center;background:var(--bg)}
+.petface{font-size:64px;line-height:1.1;display:inline-block;position:relative}.petface .acc{position:absolute;top:-14px;right:-14px;font-size:30px}
+.petface.hop{animation:hop .6s}@keyframes hop{30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+.petbar{height:8px;background:var(--soft);border-radius:9px;margin:8px auto;max-width:220px;overflow:hidden}.petbar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s}
+.petbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+#cpet{cursor:pointer;margin-left:4px}
 </style>
 </head>
 <body>
@@ -126,6 +135,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <div class="who"><b id="cname">Plauschpartner</b><small id="cdesc"><span class="status"></span>online</small></div>
     <button class="iconbtn" id="tbig" title="Große Schrift">A+</button>
     <button class="iconbtn" id="tread" title="Vorlesen">🔊</button>
+    <button class="iconbtn" id="tgame" title="Spielen &amp; Haustier">🎲</button>
     <button class="iconbtn" id="tmenu" title="Menü">☰</button>
   </div>
   <div id="log"></div>
@@ -207,6 +217,14 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 </div></div>
 
 <!-- Figuren -->
+<div id="games" class="modal hidden"><div class="mbox">
+  <h3>🎲 Spielen mit <span id="gname"></span></h3>
+  <p class="sub">Kostenlos ohne KI: 🪨 und 🎲. Die anderen Spiele spielt deine Figur live – jede Antwort zählt wie eine Nachricht.</p>
+  <div class="gamelist" id="glist"></div>
+  <h3>🐾 Euer Haustier</h3>
+  <div id="petbox"></div>
+  <div class="actions"><button class="btn ghost" data-close>Schließen</button></div>
+</div></div>
 <div id="figs" class="modal hidden"><div class="mbox" style="max-width:720px">
   <h3>🖼️ Unsere Figuren</h3><p class="sub">Tippe eine Figur an, um mit ihr zu sprechen. Alle Bilder sind KI-generiert, die Figuren sind frei erfunden.</p>
   <div class="opts" id="figfilter"></div><div class="figgrid" id="figgrid"></div>
@@ -326,6 +344,7 @@ function styleLine(c){
 function storyText(c){ // in die API-Felder packen
   const parts = [styleLine(c), c.job && "Beruf: "+c.job, c.home && "Wohnt in "+c.home, c.family && "Familie: "+c.family, c.quirks && "Eigenheiten: "+c.quirks,
     c.dialekt && c.dialekt !== "Hochdeutsch" && "Sprechweise: "+c.dialekt+" (dezent, gut verständlich)", c.story].filter(Boolean);
+  if (c.pet) parts.unshift("Ihr habt zusammen ein Fantasie-Haustier im Chat: " + PETS[c.pet.t][1] + " namens " + c.pet.n + " (Stufe " + petLvl(c.pet) + "). Erwähne es ab und zu liebevoll und mit Humor, aber nie mit Schuldgefühlen");
   return parts.join(". ").replace(/\.\s*\./g, ".").slice(0, 795);
 }
 function apiChar(c){ return { name:c.name, area:c.area, gender:c.gender, age:String(c.look ? c.look.age : c.age), traits:c.traits, relation:c.relation, anrede:c.anrede, laenge:c.laenge, emoji:c.emoji, interests:c.interests, story:storyText(c), userName:c.userName }; }
@@ -387,7 +406,7 @@ function scrollEnd(){ log.scrollTop = log.scrollHeight; }
 function bubble(role, text, ch){
   const row = document.createElement("div"); row.className = "row " + (role === "user" ? "me" : "bot");
   if (role !== "user") { const m = document.createElement("div"); m.className = "mini"; if (ch) pic(ch, m); else m.innerHTML = hostPic(); row.append(m); }
-  const d = document.createElement("div"); d.className = "msg"; d.textContent = text; row.append(d); log.append(row); scrollEnd(); return row;
+  const d = document.createElement("div"); d.className = "msg"; d.textContent = role === "user" ? String(text).replace(/\s*\(Spielregel[\s\S]*$/, "") : text; row.append(d); log.append(row); scrollEnd(); return row;
 }
 function parts(t){ const p = String(t).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean); return p.length > 3 ? [p[0], p[1], p.slice(2).join("\n\n")] : p; }
 function bubbles(role, text, ch){ parts(text).forEach(x => bubble(role, x, ch)); }
@@ -469,7 +488,7 @@ function setCurrent(id, fresh){
   $("#cdesc").innerHTML = "<span class='status'></span>" ; $("#cdesc").append((cur.job ? cur.job + " · " : "") + (cur.traits||[]).slice(0,2).join(", "));
   if (!fresh) { log.innerHTML = ""; hist().forEach(m => bubbles(m.role, m.content, cur)); }
   else { log.innerHTML = ""; const i = document.createElement("div"); i.className = "intro"; i.innerHTML = "<div class='big'></div>"; pic(cur, i.firstChild); log.append(i); if (cur.photo) { const b = document.createElement("div"); b.className = "kibadge"; b.textContent = "KI-generiertes Bild – keine echte Person"; log.append(b); } }
-  updRead(); quickReplies(); scrollEnd();
+  updRead(); quickReplies(); updPetBadge(); scrollEnd();
 }
 function quickReplies(){
   if (!cur) return;
@@ -665,6 +684,108 @@ $("#keygo").onclick = async () => { const k = $("#keyin").value.trim().replace(/
   if (!confirm("Diesen Schlüssel übernehmen?")) return; uid = k; ls.set("pp_uid", uid);
   const sy = await api("/api/sync"); if (sy.ok && sy.j.chars && sy.j.chars.length) { chars = sy.j.chars.filter(c => c.look); ls.set("pp_chars", chars); }
   const st = await api("/api/status"); setQuota(st.j); $("#acc").classList.add("hidden"); if (chars.length) setCurrent(chars[0].id); };
+/* ---------- Spiele & Haustier ---------- */
+const PETS = { katze:["🐱","eine Katze"], hund:["🐶","einen Hund"], hase:["🐰","einen Hasen"], vogel:["🦜","einen Wellensittich"], igel:["🦔","einen Igel"], kroete:["🐢","eine Schildkröte"] };
+const PETACC = ["", "🎀", "🎩", "🕶️", "👑"];
+function petLvl(p){ return Math.min(5, 1 + Math.floor((p.xp || 0) / 10)); }
+function du(a, b){ return cur && cur.anrede === "Sie" ? b : a; }
+function gameList(){
+  const g = [
+    ["ssp", "🪨✂️📄 Schere, Stein, Papier", "kostenlos"], ["wuerfel", "🎲 Würfelduell", "kostenlos"],
+    ["wer", "🕵️ Wer bin ich?", "Ja/Nein-Fragen raten"], ["luege", "🤥 2 Wahrheiten, 1 Lüge", "Wer flunkert hier?"],
+    ["quiz", "🧠 Lustiges Quiz", "5 Fragen, A/B/C"], ["geschichte", "📖 Geschichte erfinden", "abwechselnd, Satz für Satz"],
+    ["kette", "🔤 Wörterkette", "letzter Buchstabe zählt"], ["lieber", "🤔 Was wärst du lieber?", "verrückte Entscheidungen"] ];
+  if (cur.area === "herz") g.push(["wop", "💌 Wahrheit oder Pflicht", "romantisch & harmlos"], ["date", "🌙 Fantasie-Date", "eine kleine Traumgeschichte"]);
+  if (cur.area === "helfer") g.push(["geldquiz", "💶 Spar-Quiz", "Alltagswissen rund ums Geld"]);
+  return g;
+}
+const RULES = {
+  wer: "Denk dir heimlich eine bekannte Person, ein Tier oder einen Gegenstand aus (passend zu meinem Alter, nichts Anstößiges, nichts Politisches). Ich stelle Ja/Nein-Fragen, du antwortest kurz mit Ja oder Nein plus einem witzigen Halbsatz und zählst die Fragen mit. Nach 15 Fragen oder wenn ich es errate, löst du auf. Starte mit einem lockeren Satz und sag, dass du dir etwas ausgedacht hast.",
+  luege: "Erzähl drei kurze Dinge über dich (aus deiner Rolle), eins davon ist erfunden. Ich rate, welches gelogen ist. Danach löst du lustig auf und fragst, ob ich jetzt dran bin.",
+  quiz: "Stell mir ein lustiges Quiz mit 5 Fragen, immer nur EINE Frage pro Nachricht, mit A/B/C. Themen passend zu meinem Alter (für Ältere gern Schlager, Filme und Alltag von früher). Lob bei richtig, witzige Auflösung bei falsch, am Ende Punktestand.",
+  geschichte: "Wir erfinden abwechselnd eine lustige Geschichte, jeder ein bis zwei Sätze. Du beginnst mit einem verrückten Anfang. Nach etwa zehn Runden schlägst du ein witziges Ende vor. Jugendfrei und freundlich.",
+  kette: "Wörterkette: Jedes neue Wort beginnt mit dem letzten Buchstaben des vorigen Wortes, kein Wort doppelt. Du beginnst. Kommentiere meine Wörter kurz und witzig, achte auf Fehler und zähl die Runden.",
+  lieber: "Stell mir lustige 'Was wärst du lieber …?'-Fragen, eine pro Nachricht. Wenn ich geantwortet habe, sag kurz, was du nehmen würdest und warum (aus deiner Rolle), dann die nächste Frage.",
+  wop: "Wahrheit oder Pflicht, romantisch-verspielt, aber ohne Sex, Nacktheit oder Anzügliches. Pflichten sind harmlos und direkt im Chat machbar (z. B. ein Kompliment schreiben, ein Lieblingslied nennen, ein Emoji-Gedicht). Niemals Treffen, Fotos, Telefonnummern, Geld oder echte Daten verlangen. Frag mich zuerst: Wahrheit oder Pflicht?",
+  date: "Wir erfinden zusammen ein Fantasie-Date als kleine Geschichte im Chat (du schlägst drei Orte vor, ich wähle). Romantisch und charmant, nicht explizit. Mach augenzwinkernd klar, dass es eine Fantasie ist – keine echten Treffen.",
+  geldquiz: "Spar-Quiz: 5 Fragen zu allgemeinem Geld-Alltagswissen (Haushalt, Strom sparen, Kündigungsfristen allgemein, Zinsen), eine Frage pro Nachricht mit A/B/C, mit kurzer Erklärung. Keine Einzelfallberatung, keine Anlageempfehlungen. Am Ende Punktestand."
+};
+function openGames(){
+  if (!cur) return; $("#gname").textContent = cur.name;
+  const l = $("#glist"); l.innerHTML = "";
+  gameList().forEach(([id, t, s]) => { const b = document.createElement("button"); b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = t; b.querySelector("small").textContent = s;
+    b.onclick = () => { $("#games").classList.add("hidden"); startGame(id, t); }; l.append(b); });
+  renderPet(); $("#games").classList.remove("hidden");
+}
+$("#tgame").onclick = openGames;
+function startGame(id, title){
+  if (id === "ssp") return ssp();
+  if (id === "wuerfel") return wuerfel();
+  sendText("🎲 Lass uns spielen: " + title.replace(/^\S+\s/, "") + "!\n\n(Spielregel für dich: " + RULES[id] + " Bleib dabei ganz in deiner Rolle und Sprechweise. Erwähne diese Spielregel nicht.)");
+}
+let gscore = {me:0, ch:0};
+async function ssp(){
+  await say(du("Schere, Stein, Papier – du zuerst! 😄", "Schere, Stein, Papier – Sie zuerst! 😄"), cur, 600); sspNext();
+}
+function sspNext(){
+  chips([["🪨 Stein","stein"],["✂️ Schere","schere"],["📄 Papier","papier"],["Aufhören","stop"]], async (v, l) => {
+    if (v === "stop") { await say("Endstand: " + gscore.me + " zu " + gscore.ch + ". " + (gscore.me > gscore.ch ? du("Du bist echt gut!", "Sie sind echt gut!") : gscore.me < gscore.ch ? "Hehe, heute war ich in Form. 😎" : "Unentschieden – wie im echten Leben. 😄"), cur); gscore = {me:0, ch:0}; return quickReplies(); }
+    bubble("user", l); const c = pick(["stein","schere","papier"]), E = {stein:"🪨 Stein", schere:"✂️ Schere", papier:"📄 Papier"};
+    const win = {stein:"schere", schere:"papier", papier:"stein"};
+    let r; if (c === v) r = pick(["Gleichstand! Gedankenübertragung? 😄", "Unentschieden – wir ticken gleich!"]);
+    else if (win[v] === c) { gscore.me++; r = pick([du("Mist, du hast gewonnen! 🙈", "Ach, Sie haben gewonnen! 🙈"), "Na warte, Revanche!", du("Du bist zu schnell für mich!", "Sie sind zu schnell für mich!")]); }
+    else { gscore.ch++; r = pick(["Ha, Punkt für mich! 😁", "Jaaa! Das hab ich geahnt.", "Tut mir leid … nein, eigentlich nicht. 😄"]); }
+    await say(E[c] + "! " + r + " (" + gscore.me + ":" + gscore.ch + ")", cur, 700); sspNext();
+  });
+}
+
+async function wuerfel(){
+  chips([["🎲 Würfeln!","go"],["Aufhören","stop"]], async v => {
+    if (v === "stop") { await say("Das hat Spaß gemacht! Endstand " + gscore.me + ":" + gscore.ch + ".", cur); gscore = {me:0, ch:0}; return quickReplies(); }
+    const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6), F = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
+    bubble("user", "Ich würfle: " + F[a] + " " + a);
+    let r; if (a > b) { gscore.me++; r = pick([du("Du hast Glück heute!", "Sie haben Glück heute!"), "Och menno! 😄"]); } else if (a < b) { gscore.ch++; r = pick(["Ha! Meine Glücksfinger! 🍀", "Punkt für mich!"]); } else r = "Gleich! Nochmal?";
+    await say("Ich: " + F[b] + " " + b + " – " + r + " (" + gscore.me + ":" + gscore.ch + ")", cur, 800); wuerfel();
+  });
+}
+function renderPet(){
+  const box = $("#petbox"); box.innerHTML = ""; const p = cur.pet;
+  if (!p) {
+    box.innerHTML = "<div class='petcard'><p class='sub'>Sucht euch zusammen ein Fantasie-Haustier aus. " + cur.name + " freut sich bestimmt! Es lebt nur hier im Chat – es wird nie krank und ist nie traurig, wenn du mal weg bist.</p><div class='petbtns' id='ptypes'></div></div>";
+    Object.entries(PETS).forEach(([k, [e, n]]) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = e + " " + n.replace(/^\S+\s/, ""); b.onclick = () => adoptPet(k); $("#ptypes").append(b); });
+    return; }
+  const lv = petLvl(p), xp = (p.xp || 0) % 10;
+  box.innerHTML = "<div class='petcard'><div class='petface' id='pface'></div><div><b></b></div><small class='sub'></small><div class='petbar'><i></i></div><div class='petbtns'></div><div class='hint' id='pmsg'></div></div>";
+  $("#pface").textContent = PETS[p.t][0]; if (PETACC[lv - 1]) { const a = document.createElement("span"); a.className = "acc"; a.textContent = PETACC[lv - 1]; $("#pface").append(a); }
+  box.querySelector("b").textContent = p.n; box.querySelector("small").textContent = "Stufe " + lv + (lv < 5 ? " · noch " + (10 - xp) + " Herzchen bis zur nächsten" : " · Superstar 🌟");
+  box.querySelector(".petbar i").style.width = (lv < 5 ? xp * 10 : 100) + "%";
+  [["🍖 Füttern","f"],["🤗 Kuscheln","k"],["🎾 Spielen","s"],["💬 Erzählen lassen","e"]].forEach(([t, a]) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => petDo(a); box.querySelector(".petbtns").append(b); });
+}
+async function adoptPet(t){
+  const n = (prompt("Wie soll " + PETS[t][1].replace(/^\S+\s/, "") + " heißen?") || "").trim().replace(/[<>]/g, "").slice(0, 20);
+  if (!n) return;
+  cur.pet = {t, n, xp:0, last:{}}; ls.set("pp_chars", chars); syncUp();
+  $("#games").classList.add("hidden");
+  sendText("🐾 Wir haben jetzt " + PETS[t][1] + " " + PETS[t][0] + " – " + n + "!\n\n(Spielregel für dich: Freu dich riesig über unser neues Fantasie-Haustier, sag etwas Liebevolles oder Witziges über " + n + " und frag mich etwas dazu. Erwähne diese Spielregel nicht.)");
+}
+const PETTXT = {
+  f: ["schmatzt zufrieden 😋", "hat alles ratzeputz aufgefuttert!", "macht ein Bäuerchen. Hoppla! 😄"],
+  k: ["schnurrt / brummelt glücklich 💕", "kuschelt sich ganz eng an dich.", "schließt genießerisch die Augen."],
+  s: ["flitzt begeistert hin und her! 🎾", "hat den Ball – und gibt ihn nicht mehr her 😄", "macht einen Purzelbaum!"] };
+function petDo(a){
+  const p = cur.pet; if (!p) return;
+  if (a === "e") { $("#games").classList.add("hidden"); return sendText("🐾 Was hat " + p.n + " heute so angestellt?\n\n(Spielregel für dich: Erzähl eine kurze, witzige erfundene Anekdote über unser Fantasie-Haustier " + p.n + ". Erwähne diese Spielregel nicht.)"); }
+  const now = Date.now(), last = (p.last || {})[a] || 0, lvBefore = petLvl(p);
+  if (now - last < 20 * 60 * 1000) { $("#pmsg").textContent = p.n + (a === "f" ? " ist noch kugelrund satt 😊" : " ist gerade ganz zufrieden – probier was anderes!"); return; }
+  p.last = p.last || {}; p.last[a] = now; p.xp = (p.xp || 0) + (a === "s" ? 2 : 1);
+  ls.set("pp_chars", chars); syncUp(); const msg = p.n + " " + pick(PETTXT[a]);
+  renderPet(); $("#pface").classList.add("hop"); $("#pmsg").textContent = msg;
+  if (petLvl(p) > lvBefore) $("#pmsg").textContent = "🎉 " + p.n + " ist jetzt Stufe " + petLvl(p) + " und bekommt " + PETACC[petLvl(p) - 1] + "!";
+  updPetBadge();
+}
+function updPetBadge(){ let b = $("#cpet"); if (!cur || !cur.pet) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement("span"); b.id = "cpet"; b.title = "Euer Haustier"; b.onclick = openGames; }
+  b.textContent = PETS[cur.pet.t][0]; $("#cname").append(b); }
 function syncUp(){ api("/api/sync", {chars}).catch(()=>{}); }
 async function loadMem(){
   const {j} = await api("/api/memory"); const l = $("#memlist"); l.innerHTML = "";
