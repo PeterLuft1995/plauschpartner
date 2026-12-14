@@ -493,6 +493,10 @@ async function sendText(t){
   if (onb) { bubble("user", t); return onbInput(t); }
   if (!cur) return;
   $("#quick").innerHTML = "";
+  if (cur.area === "herz" && /\b(?:ich bin|bin)\b(?:\s+[a-zäöüß]+){0,2}?\s+(?:1[0-7]|[1-9])\b(?!\s*(?:min|uhr|std|stund|tag|woch|monat|euro|€|km|mal|kilo|kg|%|cm|m\b|grad|°)|[.,]\d)|\b(?:1[0-7]|[1-9])\s*(?:jahre|j\.)\s*alt\b|\bunter 18\b|\bminderjährig/i.test(t)) {
+    bubble("user", t); adult = false; ls.set("pp_adult", false);
+    note("Der Bereich Herz ist nur für Erwachsene ab 18. Deshalb endet dieses Gespräch hier. Im Bereich Plaudern findest du nette Gesprächspartner für alles andere – tippe oben auf ☰ und wähle „Alle Figuren ansehen“.");
+    $("#txt").value = ""; return; }
   const h = hist(); h.push({role:"user", content:t}); setHist(h); bubble("user", t);
   $("#send").disabled = true; await sleep(400 + Math.random() * 700); const w = typing(cur); setStatus(cur, "schreibt …");
   const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:h.slice(-24)});
