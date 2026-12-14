@@ -1,10 +1,31 @@
 /* Plauschpartner – Charakter-Porträts (SVG, altersabhängig, animiert) */
 (function () {
   const SKIN = { hell: "#f6d7c3", rosig: "#f1c4ab", mittel: "#e0ac88", oliv: "#c98f65", braun: "#a06a45", dunkel: "#6e452c" };
-  const HAIR = { schwarz: "#22201f", dunkelbraun: "#4a3122", braun: "#7a5236", hellbraun: "#a8784f", blond: "#d9b56f", rot: "#b5502b", grau: "#a9a6a2", weiss: "#e6e3de" };
+  const HAIR = { pink: "#e47fb0", blau: "#4f7fd6", lila: "#8f5fc8", schwarz: "#22201f", dunkelbraun: "#4a3122", braun: "#7a5236", hellbraun: "#a8784f", blond: "#d9b56f", rot: "#b5502b", grau: "#a9a6a2", weiss: "#e6e3de" };
   const EYES = { braun: "#5b3a24", blau: "#4f7fb8", gruen: "#5c8a52", grau: "#7d8690", hasel: "#8a6a3a" };
   const OUTFIT = ["#c2573d", "#2f6f5e", "#4a6fa5", "#8a5a9e", "#c43d6b", "#b8862b", "#5b6770", "#2b2622"];
 
+  const heart = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 3 C0 -2 -7 -3 -7 2 C-7 6 0 10 0 12 C0 10 7 6 7 2 C7 -3 0 -2 0 3Z"/>`;
+  const star = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -8 L2.4 -2.4 L8 -2.4 L3.6 1.2 L5.2 7 L0 3.6 L-5.2 7 L-3.6 1.2 L-8 -2.4 L-2.4 -2.4Z"/>`;
+  const PAT = {
+    herzen: `<g fill="#fff" opacity=".35">${[[22,30,1.3],[170,24,1],[30,120,1],[176,110,1.4],[14,74,.8],[186,64,.8],[60,14,.8],[142,14,1.1]].map(a => heart(...a)).join("")}</g>`,
+    sterne: `<g fill="#fff6c8" opacity=".55">${[[24,26,1.2],[172,30,1],[28,118,.9],[178,112,1.3],[12,70,.7],[188,70,.8],[62,12,.8],[140,12,1]].map(a => star(...a)).join("")}</g>`
+  };
+  const HAT = {
+    muetze: `<g><path d="M46 72 C44 18 156 18 154 72Z" fill="#c4413d"/><path d="M60 40 C80 30 120 30 140 40" stroke="#a8322f" stroke-width="3" fill="none"/><rect x="42" y="62" width="116" height="16" rx="8" fill="#efe7dc"/><circle cx="100" cy="17" r="11" fill="#f5efe7"/></g>`,
+    hut: `<g><ellipse cx="100" cy="58" rx="82" ry="15" fill="#d2a85c"/><path d="M62 58 C60 16 140 16 138 58Z" fill="#e2bf78"/><rect x="61" y="44" width="78" height="10" fill="#9b3b2e"/><ellipse cx="100" cy="58" rx="82" ry="15" fill="none" stroke="#b98d43" stroke-width="2"/></g>`,
+    cap: `<g><path d="M50 66 C48 20 152 20 150 66Z" fill="#3b6fa8"/><path d="M100 26 L100 66 M72 32 C76 46 78 56 78 66 M128 32 C124 46 122 56 122 66" stroke="#2f5c8e" stroke-width="2" fill="none"/><path d="M96 64 C120 58 160 60 166 70 C150 76 110 74 96 70Z" fill="#2c5683"/><circle cx="100" cy="25" r="4.5" fill="#2c5683"/></g>`,
+    krone: `<g><path d="M60 60 L56 24 L77 42 L90 14 L100 36 L110 14 L123 42 L144 24 L140 60Z" fill="#f0c02e" stroke="#b8860b" stroke-width="2.5" stroke-linejoin="round"/><rect x="59" y="52" width="82" height="10" rx="3" fill="#e0aa18"/><circle cx="100" cy="47" r="5" fill="#d6336c"/><circle cx="78" cy="49" r="3.5" fill="#2f8fd6"/><circle cx="122" cy="49" r="3.5" fill="#2fae6a"/></g>`
+  };
+  const DEKO = {
+    blume: `<g transform="translate(142 52)">${[0,72,144,216,288].map(a => `<circle cx="${(8*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(8*Math.sin(a*Math.PI/180)).toFixed(1)}" r="7" fill="#f28db2"/>`).join("")}<circle r="5" fill="#f7d35b"/></g>`,
+    schleife: `<g transform="translate(140 44) rotate(18)"><path d="M0 0 L-16 -10 L-16 10Z M0 0 L16 -10 L16 10Z" fill="#d6336c" stroke="#a61e4d" stroke-width="1.5" stroke-linejoin="round"/><circle r="4.5" fill="#a61e4d"/></g>`
+  };
+  const NECK = {
+    schal: `<g><path d="M58 160 C80 176 120 176 142 160 L146 176 C122 194 78 194 54 176Z" fill="#d99a2b"/><path d="M112 178 L130 180 L126 214 L108 212Z" fill="#c4861f"/><path d="M62 168 L140 168 M58 176 L144 176" stroke="#f2c46a" stroke-width="2" opacity=".6"/></g>`,
+    kette: `<g fill="#fbf8f2" stroke="#d9cfc0" stroke-width=".8">${Array.from({length: 13}, (_, i) => { const t = i / 12, x = 70 + 60 * t, y = 158 + 20 * Math.sin(Math.PI * t); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/>`; }).join("")}</g>`,
+    fliege: `<g transform="translate(100 166)"><path d="M0 0 L-17 -10 L-17 10Z M0 0 L17 -10 L17 10Z" fill="#26262b" stroke="#111" stroke-width="1" stroke-linejoin="round"/><rect x="-4.5" y="-5" width="9" height="10" rx="2.5" fill="#3a3a42"/></g>`
+  };
   function hex(c) { c = c.replace("#", ""); return [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16)); }
   function mix(a, b, t) { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); }
   const shade = (c, t) => mix(c, "#000000", t), light = (c, t) => mix(c, "#ffffff", t);
@@ -16,7 +37,7 @@
       gender: l.gender || "weiblich", age: clamp(parseInt(l.age) || 35, 18, 95),
       skin: l.skin || "rosig", hair: l.hair || (l.gender === "männlich" ? "kurz" : "lang"), hairColor: l.hairColor || "braun",
       eyes: l.eyes || "braun", glasses: l.glasses || "keine", beard: l.beard || "keiner", outfit: l.outfit || "#c2573d",
-      earrings: !!l.earrings, natural: l.natural !== false, bg: l.bg || l.outfit || "#c2573d"
+      earrings: !!l.earrings, natural: l.natural !== false, bg: l.bg || l.outfit || "#c2573d", hat: l.hat || "", deko: l.deko || "", neck: l.neck || "", sun: !!l.sun, pattern: l.pattern || ""
     };
   }
 
@@ -25,7 +46,7 @@
     const age = L.age, male = L.gender === "männlich";
     const skin = SKIN[L.skin] || SKIN.rosig, skinD = shade(skin, .14), skinDD = shade(skin, .28);
     let hc = HAIR[L.hairColor] || HAIR.braun;
-    if (L.natural && L.hairColor !== "grau" && L.hairColor !== "weiss") hc = mix(hc, age > 75 ? "#e2dfda" : "#aeaaa5", clamp((age - 42) / 30, 0, 1) * 0.92);
+    if (L.natural && !["grau","weiss","pink","blau","lila"].includes(L.hairColor)) hc = mix(hc, age > 75 ? "#e2dfda" : "#aeaaa5", clamp((age - 42) / 30, 0, 1) * 0.92);
     const hcD = shade(hc, .25), brow = shade(hc, age > 60 ? .05 : .2);
     const w = (a0, a1) => clamp((age - a0) / (a1 - a0), 0, 1); // Faltenstärke
     const fw = w(38, 75), cw = w(42, 72), nw = w(32, 70), bw = w(55, 85), sag = w(50, 90);
@@ -39,6 +60,7 @@
       <linearGradient id="${id}hr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(hc, .12)}"/><stop offset="1" stop-color="${hcD}"/></linearGradient>
       <clipPath id="${id}c"><circle cx="100" cy="100" r="100"/></clipPath></defs>`);
     p.push(`<g clip-path="url(#${id}c)"><rect width="200" height="200" fill="url(#${id}bg)"/>`);
+    if (L.pattern) p.push(PAT[L.pattern] || "");
     // Haare hinten
     const longBack = { lang: `<path d="M46 92 C40 150 52 190 70 200 L130 200 C148 190 160 150 154 92 C150 50 50 50 46 92Z" fill="url(#${id}hr)"/>`,
       bob: `<path d="M48 90 C44 125 50 140 60 146 L140 146 C150 140 156 125 152 90 C148 52 52 52 48 90Z" fill="url(#${id}hr)"/>`,
@@ -50,6 +72,7 @@
       <path d="M78 156 L100 176 L122 156 C114 152 86 152 78 156Z" fill="${shade(L.outfit, .18)}"/>
       <rect x="86" y="128" width="28" height="30" rx="10" fill="${skinD}"/>
       <path d="M86 150 C92 160 108 160 114 150 L114 158 C108 166 92 166 86 158Z" fill="${skinDD}" opacity=".35"/></g>`);
+    if (L.neck) p.push(NECK[L.neck] || "");
     p.push(`</g><g transform="translate(100 104) scale(1.12) translate(-100 -100)"><g class="pp-head">`);
     // Ohren
     p.push(`<ellipse cx="53" cy="${eyeY + 6}" rx="8" ry="12" fill="${skinD}"/><ellipse cx="147" cy="${eyeY + 6}" rx="8" ry="12" fill="${skinD}"/>`);
@@ -103,6 +126,9 @@
       const shape = L.glasses === "rund" ? (x => `<circle cx="${x}" cy="${eyeY}" r="12"/>`) : (x => `<rect x="${x - 13}" y="${eyeY - 9}" width="26" height="18" rx="6"/>`);
       p.push(`<g fill="#ffffff" fill-opacity=".12" stroke="${gc}" stroke-width="2.6">${shape(eyeL)}${shape(eyeR)}<path d="M${eyeL + 12} ${eyeY - 2} Q100 ${eyeY - 7} ${eyeR - 12} ${eyeY - 2}" fill="none"/><path d="M${eyeL - 13} ${eyeY - 2} L55 ${eyeY - 4} M${eyeR + 13} ${eyeY - 2} L145 ${eyeY - 4}" fill="none"/></g>`);
     }
+    if (L.sun) p.push(`<g><rect x="${eyeL - 16}" y="${eyeY - 9}" width="32" height="18" rx="8" fill="#1c1c1f" opacity=".93"/><rect x="${eyeR - 16}" y="${eyeY - 9}" width="32" height="18" rx="8" fill="#1c1c1f" opacity=".93"/><path d="M${eyeL + 16} ${eyeY - 3} L${eyeR - 16} ${eyeY - 3} M${eyeL - 16} ${eyeY - 4} L52 ${eyeY - 7} M${eyeR + 16} ${eyeY - 4} L148 ${eyeY - 7}" stroke="#1c1c1f" stroke-width="3" fill="none"/><path d="M${eyeL - 10} ${eyeY - 4} l6 -3 M${eyeR - 10} ${eyeY - 4} l6 -3" stroke="#fff" stroke-width="2" opacity=".5"/></g>`);
+    if (L.deko) p.push(DEKO[L.deko] || "");
+    if (L.hat) p.push(HAT[L.hat] || "");
     p.push(`</g></g></g></svg>`);
     return p.join("");
   }

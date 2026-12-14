@@ -123,6 +123,17 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .petbar{height:8px;background:var(--soft);border-radius:9px;margin:8px auto;max-width:220px;overflow:hidden}.petbar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s}
 .petbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 #cpet{cursor:pointer;margin-left:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font-size:14px}.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.coins{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 10px;font-weight:600}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.items button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 4px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px}
+.items button .em{font-size:28px}.items button small{color:var(--muted)}.items button.ask{border-color:var(--acc);background:var(--soft)}.items button.own small{color:#2f7d4f}
+.avprev{width:120px;height:120px;border-radius:50%;overflow:hidden;margin:0 auto 6px}
+.opts button.lock{opacity:.85}.opts button.ask{border-color:var(--acc);background:var(--soft)}
+.shelf{font-size:24px;letter-spacing:2px;text-align:center;margin:6px 0}
+.photo{position:relative}.wearb{position:absolute;right:6%;bottom:6%;font-size:.9em;line-height:1;background:#fff;border-radius:999px;padding:1px 2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.row.me .mini{order:2}
+</style>
 </style>
 </head>
 <body>
@@ -206,6 +217,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <button id="dmem">💭 Was ich über dich weiß</button>
     <button id="dbuy">💳 Guthaben aufladen</button>
     <button id="dgift">🎁 Geschenkcode einlösen</button>
+    <button id="dshop">🛍️ Shop &amp; Münzen</button>
+    <button id="dme">🧑 Mein Avatar</button>
     <button id="dgive">🎀 Gesprächszeit verschenken</button>
     <button id="dacc">🔑 Mein Zugang (Gerät wechseln)</button>
     <button onclick="location.href='info.html'">🏠 Über Plauschpartner</button>
@@ -217,9 +230,17 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 </div></div>
 
 <!-- Figuren -->
+<div id="shop" class="modal hidden"><div class="mbox">
+  <h3>🛍️ Shop <span class="coins" id="scoins">🪙 0</span></h3>
+  <p class="sub">1 Münze ≈ 1 Cent. Vieles ist gratis – Extras kosten meist 20–50 Münzen. Zum Kaufen zweimal tippen.</p>
+  <div class="tabs" id="stabs"></div>
+  <div id="sbody"></div><div class="hint" id="smsg"></div>
+  <div class="actions"><button class="btn ghost" data-close>Schließen</button></div>
+</div></div>
 <div id="games" class="modal hidden"><div class="mbox">
   <h3>🎲 Spielen mit <span id="gname"></span></h3>
   <p class="sub">Kostenlos ohne KI: 🪨 und 🎲. Die anderen Spiele spielt deine Figur live – jede Antwort zählt wie eine Nachricht.</p>
+  <button class="btn sec" id="gshop" style="width:100%;margin-bottom:8px">🛍️ Shop: Avatar, Geschenke &amp; Haustier-Sachen</button>
   <div class="gamelist" id="glist"></div>
   <h3>🐾 Euer Haustier</h3>
   <div id="petbox"></div>
@@ -286,7 +307,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 
 <script>
 const API = "https://plauschpartner.peter-luft.workers.dev";
-const PAY = { gut: "https://buy.stripe.com/test_eVq8wO84z8qC4Gschf5c402", pass: "https://buy.stripe.com/test_14AdR870v9uGa0Ma975c403", voice: "https://buy.stripe.com/test_dRm3cu0C74am5Kw9535c404" };
+const PAY = { gut: "https://buy.stripe.com/test_eVq8wO84z8qC4Gschf5c402", pass: "https://buy.stripe.com/test_14AdR870v9uGa0Ma975c403", voice: "https://buy.stripe.com/test_dRm3cu0C74am5Kw9535c404", m200: "https://buy.stripe.com/test_14A3cudoTeP04Gs5SR5c405", m550: "https://buy.stripe.com/test_4gM4gyfx136i5Kwftr5c406", m1200: "https://buy.stripe.com/test_28EfZg84zeP07SEbdb5c407" };
 const SITE = location.origin + location.pathname;
 const A = window.PPAvatar;
 const $ = s => document.querySelector(s);
@@ -344,7 +365,8 @@ function styleLine(c){
 function storyText(c){ // in die API-Felder packen
   const parts = [styleLine(c), c.job && "Beruf: "+c.job, c.home && "Wohnt in "+c.home, c.family && "Familie: "+c.family, c.quirks && "Eigenheiten: "+c.quirks,
     c.dialekt && c.dialekt !== "Hochdeutsch" && "Sprechweise: "+c.dialekt+" (dezent, gut verständlich)", c.story].filter(Boolean);
-  if (c.pet) parts.unshift("Ihr habt zusammen ein Fantasie-Haustier im Chat: " + PETS[c.pet.t][1] + " namens " + c.pet.n + " (Stufe " + petLvl(c.pet) + "). Erwähne es ab und zu liebevoll und mit Humor, aber nie mit Schuldgefühlen");
+  const gs = giftText(c); if (gs) parts.unshift(gs);
+  if (c.pet) parts.unshift("Ihr habt zusammen ein Fantasie-Haustier im Chat: " + PETS[c.pet.t][1] + " namens " + c.pet.n + " (Stufe " + petLvl(c.pet) + "). Erwähne es ab und zu liebevoll und mit Humor, aber nie mit Schuldgefühlen" + petItemsText(c.pet));
   return parts.join(". ").replace(/\.\s*\./g, ".").slice(0, 795);
 }
 function apiChar(c){ return { name:c.name, area:c.area, gender:c.gender, age:String(c.look ? c.look.age : c.age), traits:c.traits, relation:c.relation, anrede:c.anrede, laenge:c.laenge, emoji:c.emoji, interests:c.interests, story:storyText(c), userName:c.userName }; }
@@ -359,8 +381,8 @@ function playIntro(fid, ch, btn){ try { if (introAudio) { introAudio.pause(); do
 const FIGS = [{"id":"lotte","name":"Lotte","g":"w","age":72,"area":"senior","home":"Suhl","job":"Grundschullehrerin im Ruhestand","family":"verwitwet, zwei erwachsene Söhne, drei Enkel","interests":"Garten, Backen, Kreuzworträtsel, alte Schlager","quirks":"hat für jede Lage ein Sprichwort, backt jeden Samstag Streuselkuchen","traits":["herzlich","humorvoll","geduldig","neugierig"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Lotte hat 38 Jahre lang Erstklässlern Lesen beigebracht und erkennt bis heute ehemalige Schüler beim Bäcker. Seit ihr Mann Gerd gestorben ist, ist ihr Garten ihr ganzer Stolz.","n":[1,2,3,4,5]},{"id":"gisela","name":"Gisela","g":"w","age":78,"area":"senior","home":"Gotha","job":"Schneiderin im Ruhestand","family":"verwitwet, eine Tochter in Hamburg, ein Urenkel","interests":"Nähen, Volksmusik, Spaziergänge, Kaffeeklatsch","quirks":"merkt sofort, wenn ein Knopf schief sitzt","traits":["fürsorglich","bodenständig","ehrlich","geduldig"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Gisela hat jahrzehntelang Brautkleider genäht und erzählt gern von den schönsten Hochzeiten. Sie lebt allein, aber nie einsam – ihre Nähmaschine rattert fast jeden Tag.","n":[1,2,3,4,5]},{"id":"renate","name":"Renate","g":"w","age":66,"area":"senior","home":"Zella-Mehlis","job":"Krankenschwester im Ruhestand","family":"geschieden, ein Sohn, zwei Enkelinnen","interests":"Wandern im Thüringer Wald, Krimis, Kochen, Rommé","quirks":"fragt immer zuerst, ob man genug getrunken hat","traits":["fürsorglich","schlagfertig","optimistisch","aufmerksam"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Renate hat 40 Jahre Nachtschichten auf der Inneren hinter sich und lässt sich von nichts mehr erschüttern. Jetzt wandert sie den Rennsteig in Etappen.","n":[1,2,3,4,5]},{"id":"anja","name":"Anja","g":"w","age":48,"area":"senior","home":"Leipzig","job":"Buchhändlerin","family":"lebt allein mit Katze Mozart, eine Schwester in der Nähe","interests":"Bücher, Kaffee, Konzerte im Gewandhaus, Flohmärkte","quirks":"empfiehlt zu jeder Lebenslage das passende Buch","traits":["tiefgründig","neugierig","herzlich","gebildet"],"anrede":"Du","dialekt":"leicht sächsisch","story":"Anja hat ihre kleine Buchhandlung in der Südvorstadt vor zwölf Jahren übernommen. Sie liebt Gespräche, die länger dauern als geplant.","n":[1,2,3,4,5]},{"id":"katrin","name":"Katrin","g":"w","age":44,"area":"helfer","home":"Jena","job":"Lohnbuchhalterin, heute Ratgeberin für Geld & Papierkram","family":"verheiratet, eine Tochter im Teenageralter","interests":"Finanzen, Laufen, Brettspiele","quirks":"erklärt alles mit Beispielen aus dem Supermarkt","traits":["gebildet","geduldig","ehrlich","aufmerksam"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Katrin hat 20 Jahre Gehaltsabrechnungen gemacht und weiß, wo die meisten Fehler stecken. Sie erklärt Bürokratie so, dass man sie versteht.","n":[1,2,3,4,5]},{"id":"sandra","name":"Sandra","g":"w","age":52,"area":"senior","home":"Dresden","job":"Straßenbahnfahrerin","family":"geschieden, ein erwachsener Sohn, Hund Bruno","interests":"Elbe-Radwege, Schlager-Konzerte, Grillen","quirks":"kennt jede Haltestelle und jede Abkürzung","traits":["humorvoll","bodenständig","frech","herzlich"],"anrede":"Du","dialekt":"leicht sächsisch","story":"Sandra fährt seit 25 Jahren Straßenbahn und hat dabei mehr Lebensgeschichten gehört als jeder Psychologe.","n":[1,2,3,4,5]},{"id":"mia","name":"Mia","g":"w","age":27,"area":"herz","home":"Erfurt","job":"Grafikdesignerin","family":"Single, wohnt in einer WG, Eltern in Arnstadt","interests":"Zeichnen, Indie-Musik, Kochen, Fotografie","quirks":"skizziert ständig Dinge auf Servietten","traits":["verspielt","romantisch","neugierig","charmant"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Mia gestaltet Plakate für Konzerte und Festivals und träumt von einer eigenen Ausstellung. Sie ist offen, ein bisschen chaotisch und sehr warmherzig.","n":[1,2,3,4,5]},{"id":"hanna","name":"Hanna","g":"w","age":31,"area":"herz","home":"Weimar","job":"Tierärztin","family":"Single, ein Hund namens Pepper","interests":"Reiten, Wandern, Serien, Brunch","quirks":"redet mit jedem Tier, das ihr begegnet","traits":["fürsorglich","humorvoll","ehrlich","abenteuerlustig"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Hanna arbeitet in einer Kleintierpraxis und rettet nebenbei Igel. Sie sucht jemanden, mit dem man über alles reden kann.","n":[1,2,4]},{"id":"lena","name":"Lena","g":"w","age":25,"area":"herz","home":"Halle","job":"studiert Kunstgeschichte, jobbt im Museum","family":"Single, zwei jüngere Brüder","interests":"Museen, Poesie, Fahrradtouren, Flohmärkte","quirks":"sammelt alte Postkarten","traits":["tiefgründig","verspielt","romantisch","neugierig"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Lena führt am Wochenende Besucher durchs Museum und schreibt heimlich Gedichte. Sie mag lange Gespräche bis spät in die Nacht.","n":[1,2,3,4,5]},{"id":"sophie","name":"Sophie","g":"w","age":34,"area":"herz","home":"Eisenach","job":"Physiotherapeutin","family":"Single, Eltern wohnen um die Ecke","interests":"Yoga, Laufen, Kochen, Reisen","quirks":"korrigiert unbewusst die Haltung anderer","traits":["optimistisch","aufmerksam","charmant","ehrlich"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Sophie hat eine eigene kleine Praxis und reist jedes Jahr an einen neuen Ort. Sie ist bodenständig und lacht viel.","n":[1,2,3,4,5]},{"id":"karl","name":"Karl","g":"m","age":76,"area":"senior","home":"Oberhof","job":"Förster im Ruhestand","family":"verwitwet, eine Tochter, zwei Enkel","interests":"Wald, Vögel, Holzschnitzen, Fußball","quirks":"erkennt jeden Vogel am Gesang","traits":["gelassen","humorvoll","bodenständig","geduldig"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Karl war 40 Jahre Förster im Thüringer Wald und schnitzt heute kleine Tiere für seine Enkel. Er erzählt gern Geschichten aus dem Wald.","n":[1,2,3,4,5]},{"id":"werner","name":"Werner","g":"m","age":81,"area":"senior","home":"Ilmenau","job":"Glasbläser im Ruhestand","family":"verheiratet gewesen, Witwer, ein Sohn","interests":"Glaskunst, Geschichte, Schach, Radio","quirks":"erzählt gern von früher, aber nie langweilig","traits":["gebildet","gelassen","herzlich","ehrlich"],"anrede":"Sie","dialekt":"leicht thüringisch","story":"Werner hat Christbaumschmuck geblasen und kennt jede Glashütte der Region. Er spielt jeden Dienstag Schach im Seniorentreff.","n":[1,2,3,4,5]},{"id":"heinz","name":"Heinz","g":"m","age":69,"area":"senior","home":"Rudolstadt","job":"Schlosser im Ruhestand","family":"verheiratet, zwei Kinder, vier Enkel","interests":"Angeln, Heimwerken, Fußball, Grillen","quirks":"repariert alles, was nicht bei drei auf dem Baum ist","traits":["humorvoll","bodenständig","hilfsbereit","gelassen"],"anrede":"Du","dialekt":"leicht thüringisch","story":"Heinz hat 45 Jahre im Werk gearbeitet und sitzt jetzt am liebsten mit der Angel an der Saale.","n":[1,2,3,4,5]},{"id":"thomas","name":"Thomas","g":"m","age":49,"area":"senior","home":"Chemnitz","job":"Tischler mit eigener Werkstatt","family":"geschieden, ein Sohn im Teenageralter","interests":"Holz, Motorrad, Rockmusik, Kochen","quirks":"riecht immer ein bisschen nach Holz","traits":["bodenständig","ehrlich","humorvoll","gelassen"],"anrede":"Du","dialekt":"leicht sächsisch","story":"Thomas baut Möbel nach Maß und fährt am Wochenende mit dem Motorrad durchs Erzgebirge.","n":[1,2,3,4,5]},{"id":"stefan","name":"Stefan","g":"m","age":46,"area":"helfer","home":"Magdeburg","job":"Verwaltungsfachwirt, heute Ratgeber für Behördenpost","family":"verheiratet, zwei Kinder","interests":"Fahrrad, Kochen, Gesellschaftsspiele","quirks":"liebt gut sortierte Ordner","traits":["geduldig","gebildet","ehrlich","aufmerksam"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Stefan hat jahrelang Anträge bearbeitet und weiß genau, worauf es ankommt. Er hilft gern dabei, Briefe vom Amt zu verstehen.","n":[1,2,3,4,5]},{"id":"michael","name":"Michael","g":"m","age":55,"area":"senior","home":"Arnstadt","job":"Lokführer","family":"verheiratet gewesen, Witwer, eine erwachsene Tochter","interests":"Eisenbahn, Gartenarbeit, Jazz, Wandern","quirks":"pünktlich auf die Minute","traits":["gelassen","tiefgründig","herzlich","ehrlich"],"anrede":"Du","dialekt":"leicht thüringisch","story":"Michael fährt Regionalzüge durch Thüringen und hört nach Feierabend Jazzplatten.","n":[1,2,3,4,5]},{"id":"jonas","name":"Jonas","g":"m","age":29,"area":"herz","home":"Leipzig","job":"Tontechniker und Musiker","family":"Single, eine ältere Schwester","interests":"Gitarre, Konzerte, Kochen, Fahrrad","quirks":"summt beim Nachdenken","traits":["charmant","verspielt","romantisch","humorvoll"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Jonas mischt den Sound auf Konzerten und spielt in einer kleinen Band. Er schreibt Songs über Dinge, die ihn berühren.","n":[1,2,3,4,5]},{"id":"felix","name":"Felix","g":"m","age":33,"area":"herz","home":"Erfurt","job":"Notfallsanitäter","family":"Single, ein Kater","interests":"Klettern, Laufen, Kochen, Brettspiele","quirks":"bleibt in jeder Lage ruhig","traits":["fürsorglich","abenteuerlustig","ehrlich","humorvoll"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Felix fährt Rettungswagen und klettert in seiner Freizeit. Er ist gelassen, aufmerksam und hört gut zu.","n":[1,2,3,4,5]},{"id":"ben","name":"Ben","g":"m","age":26,"area":"herz","home":"Jena","job":"studiert Informatik, arbeitet als Werkstudent","family":"Single, Eltern in Gera","interests":"Bouldern, Gaming, Kochen, Sterne beobachten","quirks":"erklärt gern das Universum","traits":["neugierig","verspielt","charmant","tiefgründig"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Ben programmiert tagsüber und schaut nachts durchs Teleskop. Er ist ein Nerd mit großem Herz.","n":[1,2,3,4,5]},{"id":"jan","name":"Jan","g":"m","age":38,"area":"herz","home":"Dresden","job":"Fotograf","family":"Single, eine Tochter (8), die jedes zweite Wochenende bei ihm ist","interests":"Fotografie, Reisen, Kochen, Elbwiesen","quirks":"sieht überall Motive","traits":["romantisch","aufmerksam","tiefgründig","charmant"],"anrede":"Du","dialekt":"Hochdeutsch","story":"Jan fotografiert Hochzeiten und Landschaften. Er hat einen Blick für die kleinen schönen Momente.","n":[1,2,3,4,5]}];
 function photoUrl(c, n){ return IMG + c.fig + "-" + (n || c.photo || 1) + ".jpg"; }
 function pic(c, el, talk){
-  if (c && c.fig && c.photo) { el.innerHTML = "<div class='photo" + (talk ? " talk" : "") + "'><img alt='' src='" + photoUrl(c) + "'></div>"; return; }
-  el.innerHTML = A.svg({...(c.look||{}), gender:c.gender, bg:(c.look&&c.look.outfit)||"#c2573d"}, {talk}); }
+  if (c && c.fig && c.photo) { el.innerHTML = "<div class='photo" + (talk ? " talk" : "") + "'><img alt='' src='" + photoUrl(c) + "'></div>"; const wb = wearBadge(c); if (wb) { const b = document.createElement("span"); b.className = "wearb"; b.textContent = wb; el.firstChild.append(b); } return; }
+  el.innerHTML = A.svg({...(c.look||{}), ...(c.wear||{}), gender:c.gender, bg:(c.look&&c.look.outfit)||"#c2573d"}, {talk}); }
 function fromFig(f, userName){
   return { id:"c"+Date.now().toString(36), fig:f.id, photo:f.n[0], area:f.area, name:f.name, userName, gender:f.g==="w"?"weiblich":"männlich", age:String(f.age),
     look:{gender:f.g==="w"?"weiblich":"männlich", age:f.age, skin:"rosig", hair:f.g==="w"?"lang":"kurz", hairColor:"braun", eyes:"braun", glasses:"keine", beard:"keiner", outfit:"#c2573d", natural:true},
@@ -397,7 +419,8 @@ function setQuota(q){ if(!q) return; quota = q; let t;
   else t = q.freeLeft + " Gratis-Nachrichten";
   if (q.voice) t += " · 🔊 " + q.voice + " Sprachnachrichten";
   $("#cq").innerHTML = ""; $("#cq").append(t + " · "); const a = document.createElement("a"); a.textContent = "aufladen"; a.onclick = () => openBuy(); $("#cq").append(a);
-  const b = document.createElement("a"); b.textContent = " · 🎁 Code einlösen"; b.onclick = openRedeem; $("#cq").append(b); }
+  const b = document.createElement("a"); b.textContent = " · 🎁 Code einlösen"; b.onclick = openRedeem; $("#cq").append(b);
+  const c = document.createElement("a"); c.textContent = " · 🪙 " + (q.coins ?? 50); c.onclick = () => openShop("gifts"); $("#cq").append(c); }
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.add("hidden"));
 
 /* ---------- Chat-Darstellung ---------- */
@@ -406,6 +429,7 @@ function scrollEnd(){ log.scrollTop = log.scrollHeight; }
 function bubble(role, text, ch){
   const row = document.createElement("div"); row.className = "row " + (role === "user" ? "me" : "bot");
   if (role !== "user") { const m = document.createElement("div"); m.className = "mini"; if (ch) pic(ch, m); else m.innerHTML = hostPic(); row.append(m); }
+  else if (me) { const m = document.createElement("div"); m.className = "mini"; m.innerHTML = A.svg(me); row.append(m); }
   const d = document.createElement("div"); d.className = "msg"; d.textContent = role === "user" ? String(text).replace(/\s*\(Spielregel[\s\S]*$/, "") : text; row.append(d); log.append(row); scrollEnd(); return row;
 }
 function parts(t){ const p = String(t).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean); return p.length > 3 ? [p[0], p[1], p.slice(2).join("\n\n")] : p; }
@@ -613,6 +637,8 @@ $("#cpic").onclick = () => { if (cur && !onb) openEditor(cur); };
 $("#dmem").onclick = () => { closeDrawer(); $("#memory").classList.remove("hidden"); loadMem(); };
 $("#dbuy").onclick = () => { closeDrawer(); openBuy(); };
 $("#dgift").onclick = () => { closeDrawer(); openRedeem(); };
+$("#dshop").onclick = () => { closeDrawer(); openShop("gifts"); };
+$("#dme").onclick = () => { closeDrawer(); openShop("me"); };
 $("#dgive").onclick = () => { closeDrawer(); openBuy("Gesprächszeit verschenken"); $("#giftchk").checked = true; };
 $("#dacc").onclick = () => { closeDrawer(); $("#mykey").textContent = uid; $("#acc").classList.remove("hidden"); };
 
@@ -756,10 +782,13 @@ function renderPet(){
     return; }
   const lv = petLvl(p), xp = (p.xp || 0) % 10;
   box.innerHTML = "<div class='petcard'><div class='petface' id='pface'></div><div><b></b></div><small class='sub'></small><div class='petbar'><i></i></div><div class='petbtns'></div><div class='hint' id='pmsg'></div></div>";
-  $("#pface").textContent = PETS[p.t][0]; if (PETACC[lv - 1]) { const a = document.createElement("span"); a.className = "acc"; a.textContent = PETACC[lv - 1]; $("#pface").append(a); }
+  $("#pface").textContent = PETS[p.t][0]; const pa = p.wear || PETACC[lv - 1]; if (pa) { const a = document.createElement("span"); a.className = "acc"; a.textContent = pa; $("#pface").append(a); }
   box.querySelector("b").textContent = p.n; box.querySelector("small").textContent = "Stufe " + lv + (lv < 5 ? " · noch " + (10 - xp) + " Herzchen bis zur nächsten" : " · Superstar 🌟");
   box.querySelector(".petbar i").style.width = (lv < 5 ? xp * 10 : 100) + "%";
   [["🍖 Füttern","f"],["🤗 Kuscheln","k"],["🎾 Spielen","s"],["💬 Erzählen lassen","e"]].forEach(([t, a]) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = t; b.onclick = () => petDo(a); box.querySelector(".petbtns").append(b); });
+  const own = PETSHOP.filter(i => i.wear === undefined && i.once && owns(i.id)).map(i => i.e).join(" ");
+  const extra = document.createElement("div"); extra.className = "hint"; extra.textContent = own ? "Ausstattung: " + own : ""; box.querySelector(".petcard").append(extra);
+  const sb = document.createElement("button"); sb.className = "chip"; sb.textContent = "🛍️ Sachen für " + p.n; sb.onclick = () => { $("#games").classList.add("hidden"); openShop("pet"); }; box.querySelector(".petbtns").append(sb);
 }
 async function adoptPet(t){
   const n = (prompt("Wie soll " + PETS[t][1].replace(/^\S+\s/, "") + " heißen?") || "").trim().replace(/[<>]/g, "").slice(0, 20);
@@ -778,7 +807,9 @@ function petDo(a){
   const now = Date.now(), last = (p.last || {})[a] || 0, lvBefore = petLvl(p);
   if (now - last < 20 * 60 * 1000) { $("#pmsg").textContent = p.n + (a === "f" ? " ist noch kugelrund satt 😊" : " ist gerade ganz zufrieden – probier was anderes!"); return; }
   p.last = p.last || {}; p.last[a] = now; p.xp = (p.xp || 0) + (a === "s" ? 2 : 1);
-  ls.set("pp_chars", chars); syncUp(); const msg = p.n + " " + pick(PETTXT[a]);
+  ls.set("pp_chars", chars); syncUp(); let msg = p.n + " " + pick(PETTXT[a]);
+  if (a === "s" && owns("p_ball") && Math.random() < .5) msg = p.n + " jagt dem neuen Ball hinterher! 🎾";
+  if (a === "k" && owns("p_korb") && Math.random() < .5) msg = p.n + " rollt sich gemütlich im Körbchen zusammen. 🧺";
   renderPet(); $("#pface").classList.add("hop"); $("#pmsg").textContent = msg;
   if (petLvl(p) > lvBefore) $("#pmsg").textContent = "🎉 " + p.n + " ist jetzt Stufe " + petLvl(p) + " und bekommt " + PETACC[petLvl(p) - 1] + "!";
   updPetBadge();
@@ -786,6 +817,155 @@ function petDo(a){
 function updPetBadge(){ let b = $("#cpet"); if (!cur || !cur.pet) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("span"); b.id = "cpet"; b.title = "Euer Haustier"; b.onclick = openGames; }
   b.textContent = PETS[cur.pet.t][0]; $("#cname").append(b); }
+/* ---------- Shop: Münzen, Avatar, Geschenke, Haustier ---------- */
+let me = ls.get("pp_me", null);
+const AVSHOP = [
+  {id:"a_hut", k:"hat", v:"hut", n:"Strohhut", e:"👒", pr:30}, {id:"a_cap", k:"hat", v:"cap", n:"Cap", e:"🧢", pr:20}, {id:"a_krone", k:"hat", v:"krone", n:"Krone", e:"👑", pr:50},
+  {id:"a_blume", k:"deko", v:"blume", n:"Blume", e:"🌸", pr:20}, {id:"a_schleife", k:"deko", v:"schleife", n:"Schleife", e:"🎀", pr:20},
+  {id:"a_schal", k:"neck", v:"schal", n:"Schal", e:"🧣", pr:30}, {id:"a_kette", k:"neck", v:"kette", n:"Perlenkette", e:"📿", pr:30}, {id:"a_fliege", k:"neck", v:"fliege", n:"Fliege", e:"🎩", pr:20},
+  {id:"a_sonne", k:"sun", v:true, n:"Sonnenbrille", e:"🕶️", pr:30},
+  {id:"a_pink", k:"hairColor", v:"pink", n:"Pink", pr:20}, {id:"a_blau", k:"hairColor", v:"blau", n:"Blau", pr:20}, {id:"a_lila", k:"hairColor", v:"lila", n:"Lila", pr:20},
+  {id:"a_herzen", k:"pattern", v:"herzen", n:"Herzen", e:"💕", pr:30}, {id:"a_sterne", k:"pattern", v:"sterne", n:"Sterne", e:"✨", pr:30} ];
+const GIFTS = [
+  {id:"g_kaffee", n:"Kaffee", a:"einen Kaffee", e:"☕", pr:20}, {id:"g_kuchen", n:"Kuchen", a:"ein Stück Kuchen", e:"🍰", pr:30}, {id:"g_schoko", n:"Schokolade", a:"Schokolade", e:"🍫", pr:30},
+  {id:"g_rose", n:"Rose", a:"eine Rose", e:"🌹", pr:30}, {id:"g_buch", n:"Buch", a:"ein Buch", e:"📚", pr:40}, {id:"g_blumen", n:"Blumenstrauß", a:"einen Blumenstrauß", e:"💐", pr:50},
+  {id:"g_teddy", n:"Teddy", a:"einen Teddy", e:"🧸", pr:50}, {id:"g_pralinen", n:"Pralinen", a:"Pralinen", e:"🍬", pr:50} ];
+const WEARS = [
+  {id:"f_hut", k:"hat", v:"hut", n:"Strohhut", a:"einen Strohhut", e:"👒", pr:30}, {id:"f_krone", k:"hat", v:"krone", n:"Krone", a:"eine Krone", e:"👑", pr:50},
+  {id:"f_blume", k:"deko", v:"blume", n:"Haarblume", a:"eine Blume fürs Haar", e:"🌸", pr:20}, {id:"f_schleife", k:"deko", v:"schleife", n:"Schleife", a:"eine Schleife", e:"🎀", pr:20},
+  {id:"f_schal", k:"neck", v:"schal", n:"Schal", a:"einen Schal", e:"🧣", pr:30}, {id:"f_kette", k:"neck", v:"kette", n:"Perlenkette", a:"eine Perlenkette", e:"📿", pr:30},
+  {id:"f_fliege", k:"neck", v:"fliege", n:"Fliege", a:"eine Fliege", e:"🎩", pr:20}, {id:"f_sonne", k:"sun", v:true, n:"Sonnenbrille", a:"eine Sonnenbrille", e:"🕶️", pr:30} ];
+const PETSHOP = [
+  {id:"p_leckerli", n:"Leckerli", e:"🦴", pr:20}, {id:"p_ball", n:"Ball", e:"🎾", pr:20, once:1}, {id:"p_korb", n:"Körbchen", e:"🧺", pr:40, once:1}, {id:"p_halsband", n:"Halsband", e:"💠", pr:30, once:1},
+  {id:"p_schleife", n:"Schleife", e:"🎀", pr:20, once:1, wear:"🎀"}, {id:"p_hut", n:"Zylinder", e:"🎩", pr:30, once:1, wear:"🎩"}, {id:"p_brille", n:"Sonnenbrille", e:"🕶️", pr:30, once:1, wear:"🕶️"}, {id:"p_krone", n:"Krone", e:"👑", pr:50, once:1, wear:"👑"} ];
+const owns = id => !!(quota && (quota.items || []).includes(id));
+const coins = () => quota ? (quota.coins ?? 50) : 50;
+const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+function wearBadge(c){ if (!c.wear) return ""; return WEARS.filter(w => c.wear[w.k] === w.v).map(w => w.e).join(""); }
+function giftText(c){
+  const g = c.gifts || {}, l = GIFTS.filter(x => g[x.id]).map(x => (g[x.id] > 1 ? g[x.id] + "× " : "") + x.n);
+  const w = WEARS.filter(x => c.wear && c.wear[x.k] === x.v).map(x => x.n);
+  let t = ""; if (l.length) t += "Geschenke, die du von deinem Gegenüber im Chat bekommen hast: " + l.join(", ") + ". ";
+  if (w.length) t += "Du trägst im Chat: " + w.join(", ") + " (Geschenk). ";
+  if (me) { const m = AVSHOP.filter(x => me[x.k] === x.v && x.k !== "pattern").map(x => x.n); if (m.length) t += "Dein Gegenüber trägt als Avatar: " + m.join(", ") + " (darfst du nett kommentieren). "; }
+  return t ? (t + "Bitte nie um Geschenke.").trim() : "";
+}
+function petItemsText(p){ const o = PETSHOP.filter(i => i.once && owns(i.id)).map(i => i.n); return o.length ? ". Zubehör des Haustiers: " + o.join(", ") : ""; }
+async function buyItem(id){
+  const {ok, status, j} = await api("/api/buy", {item:id});
+  if (j && j.coins !== undefined) setQuota(j);
+  if (ok) return true;
+  if (status === 402) { $("#smsg").textContent = "Dafür reichen deine Münzen nicht – hier kannst du nachladen:"; shopTab("coins"); }
+  else $("#smsg").textContent = "❌ " + (j.error || "Fehler");
+  return false;
+}
+let askEl = null, askT = null;
+function twoTap(btn, label, fn){ // erster Tipp: nachfragen, zweiter: kaufen
+  if (askEl === btn) { clearTimeout(askT); askEl = null; btn.classList.remove("ask"); return fn(); }
+  if (askEl) { askEl.classList.remove("ask"); askEl.innerHTML = askEl.dataset.h; }
+  askEl = btn; btn.dataset.h = btn.innerHTML; btn.classList.add("ask"); btn.textContent = label;
+  askT = setTimeout(() => { if (askEl === btn) { btn.classList.remove("ask"); btn.innerHTML = btn.dataset.h; askEl = null; } }, 4000);
+}
+let shopCur = "gifts";
+function openShop(tab){ $("#smsg").textContent = ""; $("#scoins").textContent = "🪙 " + coins(); shopTab(tab || "gifts"); $("#shop").classList.remove("hidden"); }
+$("#gshop").onclick = () => { $("#games").classList.add("hidden"); openShop("gifts"); };
+function shopTab(t){
+  shopCur = t; askEl = null; $("#scoins").textContent = "🪙 " + coins();
+  const tabs = [["me","🧑 Mein Avatar"],["gifts","🎁 Geschenke" + (cur ? " für " + cur.name : "")],["pet","🐾 Haustier"],["coins","🪙 Münzen"]];
+  $("#stabs").innerHTML = ""; tabs.forEach(([k, l]) => { const b = document.createElement("button"); b.textContent = l; b.className = k === t ? "on" : ""; b.onclick = () => { $("#smsg").textContent = ""; shopTab(k); }; $("#stabs").append(b); });
+  const B = $("#sbody"); B.innerHTML = "";
+  if (t === "coins") {
+    B.innerHTML = "<div class='plans'>" + [["m200","200 Münzen","1,99 €",""],["m550","550 Münzen","4,99 €","10 % extra"],["m1200","1.200 Münzen","9,99 €","20 % extra"]].map(([k,n,p,x]) => "<div class='plan'><div><b>🪙 " + n + "</b><div class='hint'>" + (x || "zum Reinschnuppern") + " · kein Abo</div></div><button class='btn' data-cbuy='" + k + "'>" + p + "</button></div>").join("") + "</div>"
+      + "<label class='check'><input type='checkbox' id='agbchk2'> Ich akzeptiere die <a href='agb.html' target='_blank'>AGB</a> und stimme ausdrücklich zu, dass meine Münzen sofort – vor Ablauf der Widerrufsfrist – freigeschaltet werden. Mir ist bekannt, dass ich dadurch mein Widerrufsrecht verliere.</label><p class='hint'>Münzen sind nur für Extras im Shop, nicht für Nachrichten. Testphase: Es wird nichts echt abgebucht.</p>";
+    B.querySelectorAll("[data-cbuy]").forEach(b => b.onclick = () => { if (!$("#agbchk2").checked) { alert("Bitte bestätige zuerst die AGB und die sofortige Freischaltung."); return; } location.href = PAY[b.dataset.cbuy] + "?client_reference_id=" + uid; });
+    return;
+  }
+  if (t === "me") return renderMe(B);
+  if (t === "gifts") {
+    if (!cur) { B.textContent = "Wähle zuerst einen Gesprächspartner."; return; }
+    const shelf = GIFTS.filter(g => (cur.gifts || {})[g.id]).map(g => g.e).join("");
+    B.innerHTML = "<p class='sub'>Kleine Aufmerksamkeiten für " + cur.name + ":</p><div class='items' id='gi1'></div><p class='sub'>Zum Anziehen" + (cur.photo ? " (erscheint als kleines Zeichen am Foto)" : "") + ":</p><div class='items' id='gi2'></div>" + (shelf ? "<p class='sub'>Geschenke-Regal:</p><div class='shelf'>" + shelf + "</div>" : "");
+    GIFTS.forEach(g => itemBtn($("#gi1"), g, false, () => giveGift(g)));
+    WEARS.forEach(w => { const on = cur.wear && cur.wear[w.k] === w.v; itemBtn($("#gi2"), w, on, on ? () => { delete cur.wear[w.k]; saveCur(); shopTab("gifts"); } : () => giveWear(w)); });
+    return;
+  }
+  if (t === "pet") {
+    if (!cur || !cur.pet) { B.innerHTML = "<p class='sub'>Sucht euch zuerst ein Haustier aus (🎲 oben → Euer Haustier).</p>"; return; }
+    const p = cur.pet; B.innerHTML = "<p class='sub'>Für " + p.n + " " + PETS[p.t][0] + ":</p><div class='items' id='pi'></div>";
+    PETSHOP.forEach(i => { const o = i.once && owns(i.id), on = i.wear && p.wear === i.wear;
+      itemBtn($("#pi"), i, o, () => petBuy(i), o ? (i.wear ? (on ? "trägt es ✓" : "anziehen") : "hat " + p.n + " ✓") : null); });
+  }
+}
+function itemBtn(box, it, owned, fn, ownLabel){
+  const b = document.createElement("button"); b.innerHTML = "<span class='em'></span><span></span><small></small>";
+  b.children[0].textContent = it.e || "🎨"; b.children[1].textContent = it.n; b.children[2].textContent = owned ? (ownLabel || "✓ an") : it.pr + " 🪙";
+  if (owned) { b.classList.add("own"); b.onclick = fn; } else b.onclick = () => twoTap(b, "Für " + it.pr + " 🪙 kaufen?", fn);
+  box.append(b);
+}
+function saveCur(){ ls.set("pp_chars", chars); syncUp(); if (cur) pic(cur, $("#cpic")); }
+const THX = {
+  du: ["Oh, {a} für mich? Das ist ja lieb von dir! 🥰", "Wie aufmerksam – {a}! Danke dir, da freu ich mich wirklich.", "Hach, {a}! Du weißt, wie man jemandem den Tag versüßt. 😊"],
+  Sie: ["Oh, {a} für mich? Das ist aber lieb von Ihnen!", "Wie aufmerksam – {a}! Vielen Dank, da freue ich mich wirklich.", "Ach, {a}! Damit haben Sie mir den Tag versüßt. 😊"],
+  herz: ["{A} für mich? Jetzt werd ich ja fast rot … 😳💕", "Du bist echt süß, weißt du das? Danke für {a}! 😘", "Mit {a} hast du mich gerade um den Finger gewickelt. 💕"] };
+const THXW = { du: ["{A}! Steht mir das? 😄 Ich zieh's gleich an – danke dir!", "Wie schick! Danke für {a}, ich fühl mich gleich wie neu. ✨"], Sie: ["{A}! Steht mir das? 😄 Vielen Dank, ich zieh's gleich an!", "Wie schick! Danke für {a}, ich fühle mich gleich wie neu. ✨"], herz: ["{A} – für dich mach ich mich doch gern hübsch. 😏💕", "Und? Gefall ich dir so? 😘 Danke für {a}!"] };
+function thanks(T, it){ const k = cur.area === "herz" ? "herz" : (cur.anrede === "Sie" ? "Sie" : "du"); return pick(T[k]).replace("{a}", it.a).replace("{A}", cap1(it.a)); }
+async function giveGift(g){
+  if (!await buyItem(g.id)) return;
+  cur.gifts = cur.gifts || {}; cur.gifts[g.id] = (cur.gifts[g.id] || 0) + 1; saveCur();
+  $("#shop").classList.add("hidden"); bubble("user", "🎁 " + g.e + " " + g.n + " für dich!");
+  const h = hist(); h.push({role:"user", content:"🎁 " + g.e + " " + g.n + " für dich!"}); const t = thanks(THX, g); h.push({role:"assistant", content:t}); setHist(h);
+  await say(t, cur);
+}
+async function giveWear(w){
+  if (!await buyItem(w.id)) return;
+  cur.wear = cur.wear || {}; cur.wear[w.k] = w.v; saveCur();
+  $("#shop").classList.add("hidden"); bubble("user", "🎁 " + w.e + " " + w.n + " für dich!");
+  const h = hist(); h.push({role:"user", content:"🎁 " + w.e + " " + w.n + " für dich!"}); const t = thanks(THXW, w); h.push({role:"assistant", content:t}); setHist(h);
+  await say(t, cur);
+}
+async function petBuy(i){
+  const p = cur.pet; if (!p) return;
+  if (i.once && owns(i.id)) { if (i.wear) { p.wear = p.wear === i.wear ? "" : i.wear; saveCur(); } return shopTab("pet"); }
+  if (!await buyItem(i.id)) return;
+  if (i.id === "p_leckerli") { p.xp = (p.xp || 0) + 2; $("#smsg").textContent = p.n + " schnappt sich das Leckerli – mmmh! +2 Herzchen 💕"; }
+  else { if (i.wear) p.wear = i.wear; $("#smsg").textContent = "🎉 " + p.n + " hat jetzt: " + i.n + "!"; }
+  saveCur(); updPetBadge(); shopTab("pet");
+}
+function meDefault(){ const g = nameGender(ls.get("pp_uname", "") || ""); return {gender: g === "m" ? "männlich" : "weiblich", age: 35, skin:"rosig", hair: g === "m" ? "kurz" : "lang", hairColor:"braun", eyes:"braun", glasses:"keine", beard:"keiner", outfit:"#4a6fa5", bg:"#4a6fa5", natural:false}; }
+function renderMe(B){
+  const L = me ? {...me} : meDefault();
+  B.innerHTML = "<div class='avprev' id='mprev'></div><p class='hint' style='text-align:center'>So erscheinst du im Chat. Deine Figuren sehen deine Extras und dürfen sie kommentieren.</p><div id='mrows'></div><div class='actions'><button class='btn' id='msave'>Speichern</button>" + (me ? "<button class='btn ghost' id='mdel'>Avatar ausblenden</button>" : "") + "</div>";
+  const prev = () => { $("#mprev").innerHTML = A.svg(L); };
+  const free = (arr) => arr.map(x => Array.isArray(x) ? x : [x, x]);
+  const rows = [
+    ["Ich bin", "gender", free([["Frau","weiblich"],["Mann","männlich"]])],
+    ["Haut", "skin", free(Object.keys(A.SKIN))],
+    ["Frisur", "hair", free(["kurz","lang","bob","zopf","scheitel","glatze"])],
+    ["Haarfarbe", "hairColor", free(["schwarz","dunkelbraun","braun","hellbraun","blond","rot","grau","weiss"]).concat(AVSHOP.filter(x => x.k === "hairColor").map(x => [x.n, x.v, x]))],
+    ["Bart", "beard", free(["keiner","stoppel","schnauzer","vollbart"])],
+    ["Brille", "glasses", free(["keine","rund","gold"])],
+    ["Sonnenbrille", "sun", [["ohne", false]].concat(AVSHOP.filter(x => x.k === "sun").map(x => [x.e + " " + x.n, x.v, x]))],
+    ["Kopf", "hat", [["nichts", ""], ["🧶 Mütze", "muetze"]].concat(AVSHOP.filter(x => x.k === "hat").map(x => [x.e + " " + x.n, x.v, x]))],
+    ["Im Haar", "deko", [["nichts", ""]].concat(AVSHOP.filter(x => x.k === "deko").map(x => [x.e + " " + x.n, x.v, x]))],
+    ["Am Hals", "neck", [["nichts", ""]].concat(AVSHOP.filter(x => x.k === "neck").map(x => [x.e + " " + x.n, x.v, x]))],
+    ["Kleidung", "outfit", A.OUTFIT.map(c => ["●", c])],
+    ["Hintergrund", "bg", A.OUTFIT.map(c => ["●", c])],
+    ["Muster", "pattern", [["ohne", ""]].concat(AVSHOP.filter(x => x.k === "pattern").map(x => [x.e + " " + x.n, x.v, x]))] ];
+  rows.forEach(([lab, key, opts]) => {
+    const w = document.createElement("div"); w.innerHTML = "<label></label><div class='opts'></div>"; w.firstChild.textContent = lab;
+    opts.forEach(([l, v, it]) => { const b = document.createElement("button"); const locked = it && !owns(it.id);
+      b.textContent = (l === "●" ? "" : l) + (locked ? " 🔒" + it.pr : ""); if (l === "●") { b.style.background = v; b.style.width = "30px"; b.style.height = "30px"; }
+      if (locked) b.classList.add("lock"); if (L[key] === v) b.classList.add("on");
+      const set = () => { L[key] = v; if (key === "outfit" && !me) L.bg = v; prev(); w.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); };
+      b.onclick = locked ? () => twoTap(b, "Für " + it.pr + " 🪙 kaufen?", async () => { if (await buyItem(it.id)) { $("#smsg").textContent = "🎉 " + it.n + " gehört jetzt dir!"; L[key] = v; me = {...L}; ls.set("pp_me", me); renderMe(B); } }) : set;
+      w.lastChild.append(b); });
+    $("#mrows").append(w);
+  });
+  prev();
+  $("#msave").onclick = () => { const bad = AVSHOP.find(x => L[x.k] === x.v && !owns(x.id)); if (bad) { $("#smsg").textContent = bad.n + " ist noch nicht gekauft."; return; }
+    me = {...L}; ls.set("pp_me", me); $("#smsg").textContent = "✅ Gespeichert – so siehst du jetzt im Chat aus."; if (cur) setCurrent(cur.id); };
+  if ($("#mdel")) $("#mdel").onclick = () => { me = null; localStorage.removeItem("pp_me"); if (cur) setCurrent(cur.id); shopTab("me"); };
+}
 function syncUp(){ api("/api/sync", {chars}).catch(()=>{}); }
 async function loadMem(){
   const {j} = await api("/api/memory"); const l = $("#memlist"); l.innerHTML = "";
