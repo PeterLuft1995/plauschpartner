@@ -313,10 +313,19 @@ function makeChar(userG, area, ageBand, userName){
     traits: tr, relation: g2(pick(RELS[area]), g), anrede: (area==="senior" && band==="alt") ? "Sie" : "Du", laenge: area==="helfer"?"lang":"mittel", emoji: area==="herz",
     dialekt: pick(["Hochdeutsch","Hochdeutsch","leicht thüringisch"]), job, home, family:fam, interests:ints, quirks, story, voice:false };
 }
+function nowLine(){
+  const d = new Date(), h = d.getHours(), tag = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][d.getDay()];
+  const zeit = h < 5 ? "mitten in der Nacht" : h < 10 ? "morgens" : h < 12 ? "vormittags" : h < 14 ? "mittags" : h < 18 ? "nachmittags" : h < 22 ? "abends" : "spätabends";
+  return "Jetzt ist " + tag + " " + zeit + ", etwa " + h + " Uhr.";
+}
+function styleLine(c){
+  if (c.area === "helfer") return nowLine() + " Erklär verständlich wie ein hilfsbereiter Bekannter, nicht wie ein Amt. Trenn längere Antworten mit Leerzeilen in kurze Abschnitte.";
+  return nowLine() + " Du hast einen eigenen Alltag, der zu deinem Leben passt, und erwähnst ab und zu beiläufig, was du gerade gemacht hast oder gleich vorhast. Schreib wie in einem echten Chat: locker, umgangssprachlich, ruhig mal ein unvollständiger Satz, keine Floskeln, nicht jede Antwort mit einer Frage beenden, nicht überschwänglich. Bei zwei Gedanken trenn sie mit einer Leerzeile.";
+}
 function storyText(c){ // in die API-Felder packen
-  const parts = [c.job && "Beruf: "+c.job, c.home && "Wohnt in "+c.home, c.family && "Familie: "+c.family, c.quirks && "Eigenheiten: "+c.quirks,
+  const parts = [styleLine(c), c.job && "Beruf: "+c.job, c.home && "Wohnt in "+c.home, c.family && "Familie: "+c.family, c.quirks && "Eigenheiten: "+c.quirks,
     c.dialekt && c.dialekt !== "Hochdeutsch" && "Sprechweise: "+c.dialekt+" (dezent, gut verständlich)", c.story].filter(Boolean);
-  return parts.join(". ").slice(0, 790);
+  return parts.join(". ").replace(/\.\s*\./g, ".").slice(0, 795);
 }
 function apiChar(c){ return { name:c.name, area:c.area, gender:c.gender, age:String(c.look ? c.look.age : c.age), traits:c.traits, relation:c.relation, anrede:c.anrede, laenge:c.laenge, emoji:c.emoji, interests:c.interests, story:storyText(c), userName:c.userName }; }
 const IMG = "https://pp-bilder.peter-luft.workers.dev/img/";
@@ -371,6 +380,17 @@ function bubble(role, text, ch){
   if (role !== "user") { const m = document.createElement("div"); m.className = "mini"; if (ch) pic(ch, m); else m.innerHTML = hostPic(); row.append(m); }
   const d = document.createElement("div"); d.className = "msg"; d.textContent = text; row.append(d); log.append(row); scrollEnd(); return row;
 }
+function parts(t){ const p = String(t).split(/\n\s*\n/).map(x => x.trim()).filter(Boolean); return p.length > 3 ? [p[0], p[1], p.slice(2).join("\n\n")] : p; }
+function bubbles(role, text, ch){ parts(text).forEach(x => bubble(role, x, ch)); }
+async function deliver(text, ch){
+  const ps = parts(text);
+  for (let i = 0; i < ps.length; i++) {
+    if (i > 0) { const t = typing(ch); setStatus(ch, "schreibt …"); await sleep(Math.min(2600, 700 + ps[i].length * 22)); t.remove(); }
+    bubble("assistant", ps[i], ch);
+  }
+  setStatus(ch);
+}
+function setStatus(ch, txt){ if (!ch || ch !== cur) return; const d = $("#cdesc"); d.innerHTML = "<span class='status'></span>"; d.append(txt || ((ch.job ? ch.job + " · " : "") + (ch.traits||[]).slice(0,2).join(", "))); }
 function note(t){ const n = document.createElement("div"); n.className = "note"; n.textContent = t; log.append(n); scrollEnd(); }
 function typing(ch){ const row = document.createElement("div"); row.className = "row bot"; const m = document.createElement("div"); m.className = "mini"; if (ch) pic(ch, m, true); else m.innerHTML = hostPic(); row.append(m);
   const d = document.createElement("div"); d.className = "msg"; d.innerHTML = "<span class='typing'><i></i><i></i><i></i></span>"; row.append(d); log.append(row); scrollEnd();
@@ -438,7 +458,7 @@ function setCurrent(id, fresh){
   document.body.classList.toggle("herz", cur.area === "herz");
   pic(cur, $("#cpic")); $("#cname").innerHTML = ""; $("#cname").append(cur.name + ", " + cur.look.age); const k = document.createElement("span"); k.className = "ki"; k.textContent = "KI"; $("#cname").append(k);
   $("#cdesc").innerHTML = "<span class='status'></span>" ; $("#cdesc").append((cur.job ? cur.job + " · " : "") + (cur.traits||[]).slice(0,2).join(", "));
-  if (!fresh) { log.innerHTML = ""; hist().forEach(m => bubble(m.role, m.content, cur)); }
+  if (!fresh) { log.innerHTML = ""; hist().forEach(m => bubbles(m.role, m.content, cur)); }
   else { log.innerHTML = ""; const i = document.createElement("div"); i.className = "intro"; i.innerHTML = "<div class='big'></div>"; pic(cur, i.firstChild); log.append(i); if (cur.photo) { const b = document.createElement("div"); b.className = "kibadge"; b.textContent = "KI-generiertes Bild – keine echte Person"; log.append(b); } }
   updRead(); quickReplies(); scrollEnd();
 }
@@ -455,7 +475,7 @@ async function firstHello(){
   const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:[{role:"user", content:"(Das Gespräch beginnt gerade. Begrüße " + (cur.userName||"mich") + " herzlich mit Namen, stell dich in zwei, drei Sätzen persönlich vor – mit einem Detail aus deinem Leben – und stell eine neugierige Frage. Erwähne diese Anweisung nicht.)"}]});
   t.remove(); pic(cur, $("#cpic"));
   if (!ok) { if (status === 402) { setQuota(j); openBuy(j.error); } else note(j.error || "Fehler"); return; }
-  const h = [{role:"assistant", content:j.reply}]; setHist(h); bubble("assistant", j.reply, cur); speak(j.reply, cur); setQuota(j);
+  const h = [{role:"assistant", content:j.reply}]; setHist(h); speak(j.reply, cur); await deliver(j.reply, cur); setQuota(j);
   note("💡 Tipp: Tippe oben auf das Bild von " + cur.name + ", um Aussehen, Alter und Charakter anzupassen.");
 }
 async function sendText(t){
@@ -464,12 +484,12 @@ async function sendText(t){
   if (!cur) return;
   $("#quick").innerHTML = "";
   const h = hist(); h.push({role:"user", content:t}); setHist(h); bubble("user", t);
-  $("#send").disabled = true; const w = typing(cur);
+  $("#send").disabled = true; await sleep(400 + Math.random() * 700); const w = typing(cur); setStatus(cur, "schreibt …");
   const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:h.slice(-24)});
-  w.remove(); $("#send").disabled = false; pic(cur, $("#cpic"));
+  w.remove(); $("#send").disabled = false; pic(cur, $("#cpic")); setStatus(cur);
   if (!ok) { h.pop(); setHist(h); log.lastChild && log.lastChild.remove(); $("#txt").value = t;
     if (status === 402) { setQuota(j); openBuy(j.error); } else if (status !== 401) note(j.error || "Fehler."); return; }
-  h.push({role:"assistant", content:j.reply}); setHist(h); bubble("assistant", j.reply, cur); speak(j.reply, cur);
+  h.push({role:"assistant", content:j.reply}); setHist(h); speak(j.reply, cur); await deliver(j.reply, cur);
   if (j.learned && j.learned.length) note("💭 " + cur.name + " merkt sich das.");
   setQuota(j);
 }
