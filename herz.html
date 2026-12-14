@@ -26,8 +26,12 @@ h1{font-size:48px;line-height:1.1;margin:0 0 16px}h1 em{font-style:normal;backgr
 section{padding:40px 0}h2{font-size:32px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 22px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}.f b{display:block;margin:4px 0}.f p{margin:0;color:var(--muted);font-size:16px}
 .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.p{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}.p.top{border:2px solid var(--acc)}.p .pr{font-size:36px;font-weight:800}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.vs .col{border-radius:20px;padding:20px;border:1px solid var(--line);background:var(--card)}.vs .us{border:2px solid var(--acc)}
+.vs h3{margin:0 0 8px}.vs ul{list-style:none;padding:0;margin:0}.vs li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:16.5px}
+.vs .us li:before{content:"✓ ";color:#7be0b0;font-weight:800}.vs .them li:before{content:"✗ ";color:#ff7a7a;font-weight:800}
+.usp{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.usp span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14.5px;background:rgba(255,255,255,.04)}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:14px}footer a{color:var(--muted);margin-right:12px}
-@media(max-width:820px){.hero,.grid,.prices{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}h1{font-size:36px}}
+@media(max-width:820px){.vs,.hero,.grid,.prices{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}h1{font-size:36px}}
 </style>
 </head>
 <body>
@@ -37,7 +41,8 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
     <h1>Jemand, der <em>sich auf dich freut.</em></h1>
     <p class="lead">Gestalte deinen ganz eigenen Chat-Partner: Aussehen, Charakter, wie ihr zueinander steht. Er erinnert sich an deinen Tag, macht dir Komplimente und schreibt dir auf Deutsch – charmant, frech oder ganz romantisch.</p>
     <a class="btn" href="app.html?neu=herz">Kostenlos loslegen</a> <a class="btn sec" href="#preise">Preise</a>
-    <div class="small">20 Nachrichten gratis · ohne Anmeldung · ohne Abo · ab 18 · KI-Chat</div>
+    <div class="usp"><span>💬 Echtes Deutsch</span><span>💸 Kein Abo</span><span>🔒 Ohne Konto</span><span>💭 Echtes Gedächtnis</span><span>🎤 Sprachnachrichten</span><span>🎁 20 Nachrichten gratis</span></div>
+    <div class="small">Ab 18 · KI-Chat</div>
   </div>
   <div class="chat" aria-hidden="true">
     <div class="top"><div class="av">🌙</div><div><b>Mia</b><div class="small" style="margin:0">verspielt · romantisch · frech</div></div></div>
@@ -55,6 +60,29 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
     <div class="c"><div class="av" style="background:#4a6fa5">🎸</div><b>Jonas, 30</b><br><small>aufmerksam, schlagfertig, fürsorglich</small></div>
     <div class="c"><div class="av" style="background:#8a5a9e">🎨</div><b>Deine Idee</b><br><small>Name, Alter, Charakter, Geschichte</small></div>
     <div class="c"><div class="av" style="background:#b8862b">⭐</div><b>Beziehung</b><br><small>Flirt, frisch verliebt, Partner, Fernbeziehung</small></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Herz vs. die großen Companion-Apps</h2>
+  <p class="sub">Andere Apps wollen dich ins Abo holen. Wir wollen, dass du gern wiederkommst.</p>
+  <div class="vs">
+    <div class="col us"><h3>Plauschpartner Herz</h3><ul>
+      <li>Schreibt natürliches Deutsch – keine Übersetzung</li>
+      <li>Kein Abo: 4,99 € oder 9,99 € einmalig, endet von selbst</li>
+      <li>Direkt im Browser – keine App, kein Konto, keine E-Mail</li>
+      <li>Gedächtnis in der EU, du siehst und löschst alles selbst</li>
+      <li>Kein „Premium freischalten“-Druck mitten im Gespräch</li>
+      <li>Romantik mit Stil – ohne Schmuddel-Ecke</li>
+    </ul></div>
+    <div class="col them"><h3>Typische Companion-Apps</h3><ul>
+      <li>Meist Englisch oder holprig übersetzt</li>
+      <li>Monats- oder Jahresabo mit Kündigungsfrist</li>
+      <li>App-Download und Account Pflicht</li>
+      <li>Daten meist auf US-Servern</li>
+      <li>Häufig Kauf-Hinweise und gesperrte Funktionen im Chat</li>
+      <li>Oft fragwürdige Inhalte und Werbung</li>
+    </ul></div>
   </div>
 </div></section>
 

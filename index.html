@@ -40,9 +40,17 @@ th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}th{b
 .gift .i{font-size:64px}
 .herz{background:#2b1b26;color:#fff;border-radius:22px;padding:30px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .herz p{color:#e9d6df}.herz .btn{background:#c43d6b}
+.usp{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.usp .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;padding:16px 18px}
+.usp span{font-weight:700;font-size:16.5px;white-space:nowrap}.usp span:before{content:"✓ ";color:var(--acc2)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vs .col{border-radius:20px;padding:22px;border:1px solid var(--line)}
+.vs .us{background:#eef6f2;border:2px solid var(--acc2)}.vs .them{background:var(--card)}
+.vs h3{margin:0 0 10px;font-size:22px}.vs ul{list-style:none;padding:0;margin:0}.vs li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:17.5px}
+.vs .us li:before{content:"✓ ";color:var(--acc2);font-weight:800}.vs .them li:before{content:"✗ ";color:#a3261b;font-weight:800}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}summary{font-weight:700;cursor:pointer}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:15px}footer a{color:var(--muted);margin-right:14px}
-@media(max-width:820px){.hero,.grid,.steps,.prices,.gift{grid-template-columns:1fr}h1{font-size:36px}nav{display:none}}
+@media(max-width:820px){.vs,.hero,.grid,.steps,.prices,.gift{grid-template-columns:1fr}h1{font-size:36px}nav{display:none}}
 </style>
 </head>
 <body>
@@ -54,7 +62,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     <h1>Jemand zum Reden.<br><em>Wann immer Sie möchten.</em></h1>
     <p class="lead">Plauschpartner ist Ihr persönlicher Gesprächspartner – geduldig, herzlich und immer da. Er hört zu, erinnert sich an das, was Sie erzählen, und liest Ihnen auf Wunsch seine Antworten vor.</p>
     <div class="cta"><a class="btn" href="app.html">Jetzt kostenlos plaudern</a><a class="btn sec" href="#geschenk">🎁 Verschenken</a></div>
-    <div class="small">20 Nachrichten gratis · ohne Anmeldung · ohne Abo · auf Deutsch</div>
+    <div class="small"><b>20 Nachrichten gratis</b> · ohne Anmeldung · <b>ohne Abo</b> · auf Deutsch · für Handy, Tablet &amp; PC</div>
   </div>
   <div class="phone" aria-hidden="true">
     <div class="ph"><div class="av">🌷</div><div><b>Lotte</b><div style="font-size:13px;color:var(--muted)">herzlich, geduldig, humorvoll</div></div></div>
@@ -63,6 +71,35 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     <div class="m b">Wie schön! Das Rezept Ihrer Mutter – mit Streuseln, oder? Erzählen Sie, wer war denn alles da?</div>
   </div>
 </div>
+
+<div class="usp"><div class="wrap"><span>Auf Deutsch – auch mit „Sie“</span><span>Kein Abo, keine Kündigung</span><span>Ohne Anmeldung</span><span>Sprechen &amp; Vorlesen</span><span>Große Schrift</span><span>Als Geschenk</span><span>Gedächtnis in der EU</span></div></div>
+
+<section><div class="wrap">
+  <h2>Was Plauschpartner anders macht</h2>
+  <p class="sub">Die bekannten Begleiter-Apps sind für junge, englischsprachige Nutzer mit Abo gebaut. Plauschpartner ist für Menschen in Deutschland gemacht – und für die, die ihnen eine Freude machen wollen.</p>
+  <div class="vs">
+    <div class="col us"><h3>Plauschpartner</h3><ul>
+      <li>Spricht natürliches Deutsch und siezt, wenn Sie möchten</li>
+      <li>Einmal bezahlen – nichts verlängert sich, nichts zu kündigen</li>
+      <li>Sofort loslegen: keine App, kein Konto, keine E-Mail</li>
+      <li>Mikrofon statt Tippen, Antworten werden vorgelesen</li>
+      <li>Große Schrift mit einem Tipp – gemacht für Tablet und Brille</li>
+      <li>Geschenkcode für Eltern und Großeltern</li>
+      <li>Gedächtnis in der EU gespeichert, jederzeit einsehbar und löschbar</li>
+      <li>Keine Werbung, kein Kaufdruck im Gespräch</li>
+    </ul></div>
+    <div class="col them"><h3>Typische Begleiter-Apps</h3><ul>
+      <li>Oft nur Englisch oder holprig übersetzt</li>
+      <li>Monats- oder Jahresabo, das gekündigt werden muss</li>
+      <li>App-Download und Konto mit E-Mail nötig</li>
+      <li>Meist nur Tippen, kleine Schrift</li>
+      <li>Auf junge Zielgruppe ausgerichtet</li>
+      <li>Verschenken kaum vorgesehen</li>
+      <li>Daten meist auf Servern in den USA</li>
+      <li>Häufig Werbung oder Kauf-Hinweise im Chat</li>
+    </ul></div>
+  </div>
+</div></section>
 
 <section><div class="wrap">
   <h2>Ein Gesprächspartner, der zu Ihnen passt</h2>
@@ -87,19 +124,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <h2>Warum Plauschpartner?</h2>
-  <p class="sub">Viele Begleiter-Apps kommen aus den USA, sind auf Englisch und arbeiten mit Abos. Wir machen es anders.</p>
-  <table>
-    <tr><th></th><th>Plauschpartner</th><th>Typische Begleiter-Apps</th></tr>
-    <tr><td>Sprache</td><td class="y">Deutsch, auch mit „Sie“</td><td>meist Englisch</td></tr>
-    <tr><td>Bezahlung</td><td class="y">einmalig, kein Abo</td><td class="n">Monats- oder Jahresabo</td></tr>
-    <tr><td>Anmeldung</td><td class="y">nicht nötig</td><td>Konto mit E-Mail</td></tr>
-    <tr><td>Für Senioren gemacht</td><td class="y">große Schrift, Vorlesen, Spracheingabe</td><td>junge Zielgruppe</td></tr>
-    <tr><td>Als Geschenk</td><td class="y">Geschenkcode für Angehörige</td><td>selten</td></tr>
-    <tr><td>Werbung</td><td class="y">keine</td><td>oft Werbung oder Kaufdruck</td></tr>
-  </table>
-</div></section>
+
 
 <section id="preise"><div class="wrap">
   <h2>Preise</h2>
