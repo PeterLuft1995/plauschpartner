@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plauschpartner – Jemand zum Reden, wann immer Sie möchten</title>
+<meta name="description" content="Plauschpartner ist ein persönlicher Gesprächspartner auf Deutsch: hört zu, erinnert sich, liest vor. Ohne Abo, mit großer Schrift und Spracheingabe – ideal für Senioren und als Geschenk.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+<style>
+:root{--bg:#fbf7f1;--card:#fff;--ink:#2a2420;--muted:#6f655c;--acc:#c2573d;--acc-d:#9f4430;--acc2:#2f6f5e;--line:#ece2d6;--soft:#f6ede2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55}
+a{color:var(--acc)}.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{font-weight:700;font-size:23px;text-decoration:none;color:var(--ink)}.logo span{color:var(--acc)}
+nav{margin-left:auto;display:flex;gap:18px;font-size:16px}nav a{color:var(--ink);text-decoration:none}
+.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:14px;padding:14px 22px;font-weight:700;font-size:19px}
+.btn:hover{background:var(--acc-d)}.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+h1{font-size:46px;line-height:1.12;margin:0 0 16px;letter-spacing:-.5px}h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:21px;color:var(--muted);margin:0 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}.small{font-size:15px;color:var(--muted);margin-top:12px}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;box-shadow:0 14px 40px rgba(80,50,20,.12)}
+.ph{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:22px}
+.m{padding:9px 13px;border-radius:16px;margin:7px 0;font-size:16.5px;max-width:88%}
+.b{background:var(--soft)}.u{background:var(--acc2);color:#fff;margin-left:auto}
+section{padding:44px 0}h2{font-size:34px;margin:0 0 10px;letter-spacing:-.3px}.sub{color:var(--muted);margin:0 0 26px;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}.f .i{font-size:30px}.f b{display:block;margin:6px 0 4px;font-size:20px}.f p{margin:0;color:var(--muted);font-size:17px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.steps div:before{counter-increment:s;content:counter(s);display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);font-size:17px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft)}td.y{color:var(--acc2);font-weight:700}td.n{color:#a3261b}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
+.p.top{border:2px solid var(--acc)}.p .pr{font-size:38px;font-weight:800;margin:8px 0}.p ul{text-align:left;padding-left:20px;color:var(--muted);font-size:16.5px}
+.gift{background:linear-gradient(135deg,#fff3e8,#fbe3ec);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.gift .i{font-size:64px}
+.herz{background:#2b1b26;color:#fff;border-radius:22px;padding:30px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.herz p{color:#e9d6df}.herz .btn{background:#c43d6b}
+.usp{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.usp .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;padding:16px 18px}
+.usp span{font-weight:700;font-size:16.5px;white-space:nowrap}.usp span:before{content:"✓ ";color:var(--acc2)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vs .col{border-radius:20px;padding:22px;border:1px solid var(--line)}
+.vs .us{background:#eef6f2;border:2px solid var(--acc2)}.vs .them{background:var(--card)}
+.vs h3{margin:0 0 10px;font-size:22px}.vs ul{list-style:none;padding:0;margin:0}.vs li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:17.5px}
+.vs .us li:before{content:"✓ ";color:var(--acc2);font-weight:800}.vs .them li:before{content:"✗ ";color:#a3261b;font-weight:800}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:15px}footer a{color:var(--muted);margin-right:14px}
+@media(max-width:820px){.vs,.hero,.grid,.steps,.prices,.gift{grid-template-columns:1fr}h1{font-size:36px}nav{display:none}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.reveal.in{opacity:1;transform:none}
+.hero h1,.hero .lead,.hero .cta{animation:up .8s ease both}.hero .lead{animation-delay:.1s}.hero .cta{animation-delay:.2s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.phone{animation:up .9s .2s ease both}
+.faces{display:flex;justify-content:center;margin-bottom:12px}.faces div{width:84px;height:84px;border-radius:50%;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.15);margin-left:-14px;animation:up .8s ease both}
+.faces div:first-child{margin-left:0}.faces div:nth-child(2){animation-delay:.1s}.faces div:nth-child(3){animation-delay:.2s}.faces div:nth-child(4){animation-delay:.3s}
+.btn{transition:transform .15s,background .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(194,87,61,.3)}
+.f,.p,.steps div,.vs .col{transition:transform .2s,box-shadow .2s}.f:hover,.p:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(80,45,20,.1)}
+</style>
+<script src="avatar.js"></script>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="info.html">Plausch<span>partner</span></a>
+<nav><a href="#so-gehts">So geht's</a><a href="#preise">Preise</a><a href="#geschenk">Verschenken</a><a href="herz.html">Herz</a><a href="#fragen">Fragen</a><a href="./?einloesen" style="font-weight:700;color:var(--acc)">🎁 Code einlösen</a></nav></div></header>
+
+<div class="wrap hero">
+  <div>
+    <h1>Jemand zum Reden.<br><em>Wann immer Sie möchten.</em></h1>
+    <p class="lead">Plauschpartner ist Ihr persönlicher Gesprächspartner – geduldig, herzlich und immer da. Er hört zu, erinnert sich an das, was Sie erzählen, und liest Ihnen auf Wunsch seine Antworten vor.</p>
+    <div class="cta"><a class="btn" href="./">Jetzt kostenlos plaudern</a><a class="btn sec" href="#geschenk">🎁 Verschenken</a></div>
+    <div class="small"><b>20 Nachrichten gratis</b> · ohne Anmeldung · <b>ohne Abo</b> · auf Deutsch · für Handy, Tablet &amp; PC</div>
+  </div>
+  <div><div class="faces" id="faces"></div><div class="phone" aria-hidden="true">
+    <div class="ph"><div class="av" id="ph-av" style="background:none;overflow:hidden"></div><div><b>Lotte</b><div style="font-size:13px;color:var(--muted)">herzlich, geduldig, humorvoll</div></div></div>
+    <div class="m b">Guten Morgen, Herr Weber! Haben Sie gestern noch den Apfelkuchen gebacken, von dem Sie erzählt haben?</div>
+    <div class="m u">Ja, mit dem Rezept meiner Mutter. Die Enkel waren begeistert!</div>
+    <div class="m b">Wie schön! Das Rezept Ihrer Mutter – mit Streuseln, oder? Erzählen Sie, wer war denn alles da?</div>
+  </div></div>
+</div>
+
+<div class="usp"><div class="wrap"><span>Auf Deutsch – auch mit „Sie“</span><span>Kein Abo, keine Kündigung</span><span>Ohne Anmeldung</span><span>Sprechen &amp; Vorlesen</span><span>Große Schrift</span><span>Als Geschenk</span><span>Gedächtnis in der EU</span></div></div>
+
+<section><div class="wrap">
+  <h2>Was Plauschpartner anders macht</h2>
+  <p class="sub">Die bekannten Begleiter-Apps sind für junge, englischsprachige Nutzer mit Abo gebaut. Plauschpartner ist für Menschen in Deutschland gemacht – und für die, die ihnen eine Freude machen wollen.</p>
+  <div class="vs">
+    <div class="col us"><h3>Plauschpartner</h3><ul>
+      <li>Spricht natürliches Deutsch und siezt, wenn Sie möchten</li>
+      <li>Einmal bezahlen – nichts verlängert sich, nichts zu kündigen</li>
+      <li>Sofort loslegen: keine App, kein Konto, keine E-Mail</li>
+      <li>Mikrofon statt Tippen, Antworten werden vorgelesen</li>
+      <li>Große Schrift mit einem Tipp – gemacht für Tablet und Brille</li>
+      <li>Geschenkcode für Eltern und Großeltern</li>
+      <li>Gedächtnis in der EU gespeichert, jederzeit einsehbar und löschbar</li>
+      <li>Keine Werbung, kein Kaufdruck im Gespräch</li>
+    </ul></div>
+    <div class="col them"><h3>Typische Begleiter-Apps</h3><ul>
+      <li>Oft nur Englisch oder holprig übersetzt</li>
+      <li>Monats- oder Jahresabo, das gekündigt werden muss</li>
+      <li>App-Download und Konto mit E-Mail nötig</li>
+      <li>Meist nur Tippen, kleine Schrift</li>
+      <li>Auf junge Zielgruppe ausgerichtet</li>
+      <li>Verschenken kaum vorgesehen</li>
+      <li>Daten meist auf Servern in den USA</li>
+      <li>Häufig Werbung oder Kauf-Hinweise im Chat</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Ein Gesprächspartner, der zu Ihnen passt</h2>
+  <p class="sub">Sie bestimmen, wer Ihnen Gesellschaft leistet – und wie.</p>
+  <div class="grid">
+    <div class="f"><div class="i">🎨</div><b>Ein echtes Gegenüber</b><p>Jeder Gesprächspartner hat ein eigenes Gesicht, Alter, Beruf, Wohnort und eine Lebensgeschichte. Stellen Sie das Alter ein – das Gesicht altert mit.</p></div>
+    <div class="f"><div class="i">💭</div><b>Erinnert sich an Sie</b><p>Enkel, Garten, Lieblingsrezept: Plauschpartner merkt sich, was Ihnen wichtig ist, und fragt später nach.</p></div>
+    <div class="f"><div class="i">🎤</div><b>Sprechen statt tippen</b><p>Einfach aufs Mikrofon tippen und erzählen. Die Antworten werden auf Wunsch vorgelesen.</p></div>
+    <div class="f"><div class="i">🔎</div><b>Große Schrift</b><p>Mit einem Tipp auf „A+“ wird alles größer und leichter lesbar – ideal am Tablet.</p></div>
+    <div class="f"><div class="i">🇩🇪</div><b>Deutsch &amp; datensparsam</b><p>Keine Anmeldung, keine E-Mail nötig. Ihr Gedächtnis-Speicher liegt in der EU und lässt sich jederzeit löschen.</p></div>
+    <div class="f"><div class="i">🤝</div><b>Fair statt Abo-Falle</b><p>Kein Abo, keine Kündigung, keine automatische Verlängerung. Sie zahlen nur, wenn Sie weiterplaudern möchten.</p></div>
+  </div>
+</div></section>
+
+<section id="so-gehts"><div class="wrap">
+  <h2>So einfach geht's</h2>
+  <p class="sub">Kein Konto, keine App aus dem Store – es läuft direkt im Browser auf Handy, Tablet oder Computer.</p>
+  <div class="steps">
+    <div><b>Seite öffnen</b><br>plauschpartner.de aufrufen – Sie werden sofort begrüßt.</div>
+    <div><b>Namen sagen</b><br>Ein, zwei Fragen antippen – schon stellt sich Ihr persönlicher Gesprächspartner vor.</div>
+    <div><b>Losplaudern</b><br>Schreiben oder sprechen. Die ersten 20 Nachrichten sind gratis.</div>
+  </div>
+</div></section>
+
+
+
+<section id="preise"><div class="wrap">
+  <h2>Preise</h2>
+  <p class="sub">Einmal bezahlen, kein Abo, nichts verlängert sich von allein.</p>
+  <div class="prices">
+    <div class="p"><b>Kennenlernen</b><div class="pr">0 €</div><ul><li>20 Nachrichten</li><li>alle Funktionen</li><li>ohne Anmeldung</li></ul><a class="btn sec" href="./">Ausprobieren</a></div>
+    <div class="p"><b>Guthaben</b><div class="pr">4,99 €</div><ul><li>300 Nachrichten</li><li>12 Monate gültig</li><li>für alle Gesprächspartner</li></ul><a class="btn sec" href="./">Auswählen</a></div>
+    <div class="p top"><b>30 Tage frei plaudern</b><div class="pr">9,99 €</div><ul><li>bis 150 Nachrichten am Tag</li><li>endet automatisch</li><li>beliebt als Geschenk</li></ul><a class="btn" href="./">Auswählen</a></div>
+  </div>
+  <p class="small">Preise inkl. aller Abgaben (Kleinunternehmer nach § 19 UStG). Bezahlung sicher über Stripe.</p>
+</div></section>
+
+<section id="geschenk"><div class="wrap"><div class="gift">
+  <div class="i">🎁</div>
+  <div><h2>Gesellschaft verschenken</h2>
+  <p>Ihre Mutter, Ihr Vater oder die Großeltern sind viel allein? Schenken Sie ihnen einen Gesprächspartner, der zuhört und nachfragt. Sie kaufen das Guthaben, bekommen einen Geschenkcode – und richten alles in fünf Minuten gemeinsam auf dem Tablet ein.</p>
+  <a class="btn" href="./">Geschenk kaufen</a> <a class="btn sec" href="./?einloesen">🎁 Geschenkcode einlösen</a>
+  <p class="small">So geht's: In der App auf „Selbst verschenken“ tippen, bezahlen – Sie erhalten einen Code und einen Link. Den Link einfach per WhatsApp oder E-Mail schicken: Beim Öffnen wird das Guthaben automatisch eingelöst.</p></div>
+</div></div></section>
+
+<section><div class="wrap"><div class="herz">
+  <div style="flex:1;min-width:260px"><h2 style="margin:0 0 6px">Lust auf ein bisschen Romantik? 💗</h2>
+  <p style="margin:0">Bei <b>Plauschpartner Herz</b> gestaltest du deinen persönlichen Chat-Partner zum Flirten, Lachen und Reden – charmant, aufmerksam und ganz nach deinem Geschmack. Ab 18.</p></div>
+  <a class="btn" href="herz.html">Zu Herz</a>
+</div></div></section>
+
+<section id="fragen"><div class="wrap">
+  <h2>Häufige Fragen</h2>
+  <details><summary>Spreche ich mit einem echten Menschen?</summary><p>Nein. Plauschpartner ist eine künstliche Intelligenz (KI). Er ist darauf ausgelegt, freundlich, geduldig und aufmerksam zu sein – ersetzt aber keine echten Menschen, keine Ärztin und keinen Therapeuten.</p></details>
+  <details><summary>Was passiert mit meinen Daten?</summary><p>Sie brauchen kein Konto und keine E-Mail. Ihre Gespräche liegen auf Ihrem Gerät. Was sich Plauschpartner über Sie merkt, sehen und löschen Sie jederzeit unter „Was ich über dich weiß“. Einzelheiten stehen in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
+  <details><summary>Muss ich etwas kündigen?</summary><p>Nein. Es gibt kein Abo. Guthaben und 30-Tage-Pass enden von selbst.</p></details>
+  <details><summary>Funktioniert das auf dem Tablet meiner Mutter?</summary><p>Ja – auf jedem Handy, Tablet oder Computer mit Internet und aktuellem Browser. Tipp: Seite auf dem Startbildschirm ablegen, dann öffnet sie sich wie eine App.</p></details>
+  <details><summary>Kann ich auf ein anderes Gerät wechseln?</summary><p>Ja. Unter ⚙︎ „Mein Zugang“ finden Sie Ihren persönlichen Schlüssel. Auf dem neuen Gerät eingeben – Guthaben, Gedächtnis und Gesprächspartner sind wieder da.</p></details>
+  <details><summary>Was, wenn es mir richtig schlecht geht?</summary><p>Bitte wenden Sie sich an Menschen: Die Telefonseelsorge ist rund um die Uhr kostenlos erreichbar unter 0800 111 0 111 oder 0800 111 0 222. Im Notfall: 112.</p></details>
+</div></section>
+
+<footer><div class="wrap"><a href="agb.html">AGB &amp; Widerruf</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><br>© 2026 Plauschpartner · Ein Angebot von Peter Luft, Schmalkalden · Plauschpartner ist eine KI und ersetzt keine Beratung.</div></footer>
+<script>
+const A=window.PPAvatar;
+document.getElementById("ph-av").innerHTML=A.svg({gender:"weiblich",age:68,hair:"dutt",hairColor:"braun",skin:"rosig",eyes:"blau",glasses:"gold",earrings:true,outfit:"#c2573d"});
+const F=[{gender:"männlich",age:74,hair:"glatze",skin:"hell",beard:"schnauzer",glasses:"rund",outfit:"#b8862b"},{gender:"weiblich",age:29,hair:"lang",hairColor:"blond",skin:"hell",eyes:"blau",earrings:true,outfit:"#c43d6b"},{gender:"männlich",age:36,hair:"scheitel",hairColor:"dunkelbraun",skin:"mittel",beard:"stoppel",outfit:"#2f6f5e"},{gender:"weiblich",age:52,hair:"bob",hairColor:"braun",skin:"oliv",glasses:"eckig",outfit:"#4a6fa5"}];
+document.getElementById("faces").innerHTML=F.map(l=>"<div>"+A.svg(l)+"</div>").join("");
+document.querySelectorAll("section .f,section .steps div,section .vs .col,section .p,.gift,.herz,details,section h2").forEach(e=>e.classList.add("reveal"));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
+</script>
+</body>
+</html>

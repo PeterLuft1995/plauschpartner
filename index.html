@@ -2,165 +2,579 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plauschpartner – Jemand zum Reden, wann immer Sie möchten</title>
-<meta name="description" content="Plauschpartner ist ein persönlicher Gesprächspartner auf Deutsch: hört zu, erinnert sich, liest vor. Ohne Abo, mit großer Schrift und Spracheingabe – ideal für Senioren und als Geschenk.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c2573d"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Plauschpartner</title>
+<script src="avatar.js"></script>
 <style>
-:root{--bg:#fbf7f1;--card:#fff;--ink:#2a2420;--muted:#6f655c;--acc:#c2573d;--acc-d:#9f4430;--acc2:#2f6f5e;--line:#ece2d6;--soft:#f6ede2}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55}
-a{color:var(--acc)}.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
-header{background:var(--card);border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;gap:16px;height:64px}
-.logo{font-weight:700;font-size:23px;text-decoration:none;color:var(--ink)}.logo span{color:var(--acc)}
-nav{margin-left:auto;display:flex;gap:18px;font-size:16px}nav a{color:var(--ink);text-decoration:none}
-.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:14px;padding:14px 22px;font-weight:700;font-size:19px}
-.btn:hover{background:var(--acc-d)}.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
-h1{font-size:46px;line-height:1.12;margin:0 0 16px;letter-spacing:-.5px}h1 em{font-style:normal;color:var(--acc)}
-.lead{font-size:21px;color:var(--muted);margin:0 0 26px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}.small{font-size:15px;color:var(--muted);margin-top:12px}
-.phone{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;box-shadow:0 14px 40px rgba(80,50,20,.12)}
-.ph{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
-.av{width:44px;height:44px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:22px}
-.m{padding:9px 13px;border-radius:16px;margin:7px 0;font-size:16.5px;max-width:88%}
-.b{background:var(--soft)}.u{background:var(--acc2);color:#fff;margin-left:auto}
-section{padding:44px 0}h2{font-size:34px;margin:0 0 10px;letter-spacing:-.3px}.sub{color:var(--muted);margin:0 0 26px;font-size:20px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}.f .i{font-size:30px}.f b{display:block;margin:6px 0 4px;font-size:20px}.f p{margin:0;color:var(--muted);font-size:17px}
-.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.steps div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.steps div:before{counter-increment:s;content:counter(s);display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);font-size:17px}
-th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft)}td.y{color:var(--acc2);font-weight:700}td.n{color:#a3261b}
-.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.p{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
-.p.top{border:2px solid var(--acc)}.p .pr{font-size:38px;font-weight:800;margin:8px 0}.p ul{text-align:left;padding-left:20px;color:var(--muted);font-size:16.5px}
-.gift{background:linear-gradient(135deg,#fff3e8,#fbe3ec);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
-.gift .i{font-size:64px}
-.herz{background:#2b1b26;color:#fff;border-radius:22px;padding:30px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
-.herz p{color:#e9d6df}.herz .btn{background:#c43d6b}
-.usp{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.usp .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;padding:16px 18px}
-.usp span{font-weight:700;font-size:16.5px;white-space:nowrap}.usp span:before{content:"✓ ";color:var(--acc2)}
-.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.vs .col{border-radius:20px;padding:22px;border:1px solid var(--line)}
-.vs .us{background:#eef6f2;border:2px solid var(--acc2)}.vs .them{background:var(--card)}
-.vs h3{margin:0 0 10px;font-size:22px}.vs ul{list-style:none;padding:0;margin:0}.vs li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:17.5px}
-.vs .us li:before{content:"✓ ";color:var(--acc2);font-weight:800}.vs .them li:before{content:"✗ ";color:#a3261b;font-weight:800}
-details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}summary{font-weight:700;cursor:pointer}
-footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:15px}footer a{color:var(--muted);margin-right:14px}
-@media(max-width:820px){.vs,.hero,.grid,.steps,.prices,.gift{grid-template-columns:1fr}h1{font-size:36px}nav{display:none}}
+:root{--bg:#fbf6f0;--card:#fff;--ink:#2a2420;--muted:#7a6f66;--acc:#c2573d;--acc-d:#a3452f;--acc2:#2f6f5e;--line:#eee3d6;--soft:#f6ece1;--shadow:0 10px 30px rgba(80,45,20,.10)}
+body.herz{--bg:#1d1219;--card:#2a1b25;--ink:#fbeef4;--muted:#cdb0bf;--acc:#e0477b;--acc-d:#c43d6b;--acc2:#7a3f62;--line:#3d2836;--soft:#352330;--shadow:0 10px 30px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.45;transition:background .4s,color .4s}
+body.big{font-size:20px}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit;color:var(--ink)}
+.hidden{display:none!important}
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.35;z-index:-1;animation:float 18s ease-in-out infinite}
+.b1{width:340px;height:340px;background:#f3b49c;top:-80px;left:-80px}.b2{width:300px;height:300px;background:#a9d4c3;bottom:-60px;right:-60px;animation-delay:-6s}
+body.herz .b1{background:#7a1f48}body.herz .b2{background:#4a2b6b}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,40px) scale(1.1)}}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:11px 18px;font-weight:650;transition:transform .15s,background .2s,box-shadow .2s;box-shadow:0 4px 14px rgba(194,87,61,.25)}
+.btn:hover{background:var(--acc-d);transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.sec{background:var(--soft);color:var(--ink);box-shadow:none}.btn.ghost{background:none;box-shadow:none;color:var(--acc);padding:8px 10px}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;font-size:17px;transition:transform .15s}
+.iconbtn:hover{transform:translateY(-1px)}.iconbtn.on{background:var(--soft);border-color:var(--acc)}
+.screen{animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Chat */
+#chat{display:flex;flex-direction:column;height:100dvh;max-width:860px;margin:0 auto}
+.chead{display:flex;align-items:center;gap:12px;padding:10px 14px;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+.chead .pic{width:52px;height:52px;flex:none;border-radius:50%;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,.15);cursor:pointer;transition:transform .2s}
+.chead .pic:hover{transform:scale(1.05)}
+.chead .who{flex:1;min-width:0}.chead b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chead small{color:var(--muted);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3cb371;margin-right:5px;vertical-align:1px;box-shadow:0 0 0 3px rgba(60,179,113,.2)}
+.ki{font-size:10.5px;border:1px solid var(--line);border-radius:5px;padding:0 5px;color:var(--muted);margin-left:6px;vertical-align:2px;font-weight:500}
+#log{flex:1;overflow-y:auto;padding:16px 14px 8px;scroll-behavior:smooth}
+.row{display:flex;gap:8px;align-items:flex-end;margin:8px 0;animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+.row.me{justify-content:flex-end}
+.row .mini{width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.msg{max-width:78%;padding:10px 14px;border-radius:20px;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.bot .msg{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.me .msg{background:linear-gradient(135deg,var(--acc2),color-mix(in srgb,var(--acc2) 75%,#000));color:#fff;border-bottom-right-radius:6px}
+.note{font-size:12.5px;color:var(--muted);text-align:center;margin:10px 0;animation:fadeIn .4s}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.5;animation:b 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 14px 8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:15px;transition:all .15s;animation:pop .35s}
+.chip:hover{border-color:var(--acc);transform:translateY(-1px)}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.cfoot{padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.inrow{display:flex;gap:8px;align-items:flex-end}
+.inrow textarea{flex:1;border:1px solid var(--line);border-radius:22px;padding:11px 16px;resize:none;height:46px;max-height:140px;background:var(--card);transition:border .2s}
+.inrow textarea:focus{outline:none;border-color:var(--acc)}
+.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:19px;transition:transform .15s}.send:active{transform:scale(.9)}.send:disabled{opacity:.5}
+.mic{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:19px}
+.mic.on{background:#fbe3e0;border-color:var(--acc);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(194,87,61,.15)}}
+.quota{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}.quota a{color:var(--acc);cursor:pointer}
+.intro{display:flex;justify-content:center;gap:-10px;margin:18px 0 6px}
+.intro .big{width:120px;height:120px;border-radius:50%;overflow:hidden;box-shadow:var(--shadow);animation:pop .6s}
+.intro .big+.big{margin-left:-24px;animation-delay:.1s}
+/* Drawer */
+.drawer{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(20,10,5,.35);animation:fadeIn .2s}
+.drawer .panel{width:min(380px,92vw);height:100%;background:var(--card);padding:18px;overflow:auto;box-shadow:-10px 0 30px rgba(0,0,0,.15);animation:slideIn .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:none}}
+.drawer h3{margin:4px 0 12px}
+.plist{display:grid;gap:8px;margin-bottom:16px}
+.pitem{display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;border:1px solid var(--line);cursor:pointer;transition:background .15s}
+.pitem:hover,.pitem.cur{background:var(--soft)}.pitem .mini{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none}
+.pitem small{display:block;color:var(--muted);font-size:13px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 6px;border-bottom:1px solid var(--line);font-size:16px}
+.menu button:hover{color:var(--acc)}
+/* Editor */
+#editor{max-width:980px;margin:0 auto;padding:14px}
+.ed{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+.preview{position:sticky;top:14px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;text-align:center;box-shadow:var(--shadow)}
+.preview .pic{width:220px;height:220px;margin:0 auto;border-radius:50%;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.preview h2{margin:12px 0 2px}.preview p{margin:0;color:var(--muted);font-size:14.5px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.box h3{margin:0 0 10px;font-size:17px}
+.box label{display:block;font-weight:600;margin:12px 0 6px;font-size:14.5px}
+.box input[type=text],.box textarea,.box select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.box textarea{min-height:78px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);transition:transform .15s}
+.sw button.on{box-shadow:0 0 0 3px var(--acc);transform:scale(1.08)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px}
+.opts button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.edfoot{display:flex;gap:10px;position:sticky;bottom:0;padding:14px 0 18px;background:linear-gradient(transparent,var(--bg) 35%)}.edfoot .btn{flex:1}
+/* Modals */
+.modal{position:fixed;inset:0;background:rgba(30,20,10,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:14px;animation:fadeIn .2s}
+.mbox{background:var(--card);border-radius:22px;max-width:460px;width:100%;padding:22px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .3s}
+.mbox h3{margin:0 0 8px}.sub{color:var(--muted);margin:0 0 12px}
+.plans{display:grid;gap:10px;margin:14px 0}
+.plan{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;transition:border .2s}
+.plan:hover{border-color:var(--acc)}.plan b{font-size:17px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--muted);margin:8px 0}.check input{margin-top:3px}
+.code{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:2px;background:var(--soft);padding:10px;border-radius:12px;text-align:center;user-select:all;word-break:break-all}
+.memli{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:7px 0;font-size:15px}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.inp{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--bg)}
+@media(max-width:760px){.ed{grid-template-columns:1fr}.preview{position:relative;top:0}.preview .pic{width:170px;height:170px}.r2{grid-template-columns:1fr}.msg{max-width:84%}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="./">Plausch<span>partner</span></a>
-<nav><a href="#so-gehts">So geht's</a><a href="#preise">Preise</a><a href="#geschenk">Verschenken</a><a href="herz.html">Herz</a><a href="#fragen">Fragen</a><a href="app.html?einloesen" style="font-weight:700;color:var(--acc)">🎁 Code einlösen</a></nav></div></header>
+<div class="blob b1"></div><div class="blob b2"></div>
 
-<div class="wrap hero">
-  <div>
-    <h1>Jemand zum Reden.<br><em>Wann immer Sie möchten.</em></h1>
-    <p class="lead">Plauschpartner ist Ihr persönlicher Gesprächspartner – geduldig, herzlich und immer da. Er hört zu, erinnert sich an das, was Sie erzählen, und liest Ihnen auf Wunsch seine Antworten vor.</p>
-    <div class="cta"><a class="btn" href="app.html">Jetzt kostenlos plaudern</a><a class="btn sec" href="#geschenk">🎁 Verschenken</a></div>
-    <div class="small"><b>20 Nachrichten gratis</b> · ohne Anmeldung · <b>ohne Abo</b> · auf Deutsch · für Handy, Tablet &amp; PC</div>
+<!-- CHAT -->
+<div id="chat" class="screen">
+  <div class="chead">
+    <div class="pic" id="cpic" title="Aussehen &amp; Charakter anpassen"></div>
+    <div class="who"><b id="cname">Plauschpartner</b><small id="cdesc"><span class="status"></span>online</small></div>
+    <button class="iconbtn" id="tbig" title="Große Schrift">A+</button>
+    <button class="iconbtn" id="tread" title="Vorlesen">🔊</button>
+    <button class="iconbtn" id="tmenu" title="Menü">☰</button>
   </div>
-  <div class="phone" aria-hidden="true">
-    <div class="ph"><div class="av">🌷</div><div><b>Lotte</b><div style="font-size:13px;color:var(--muted)">herzlich, geduldig, humorvoll</div></div></div>
-    <div class="m b">Guten Morgen, Herr Weber! Haben Sie gestern noch den Apfelkuchen gebacken, von dem Sie erzählt haben?</div>
-    <div class="m u">Ja, mit dem Rezept meiner Mutter. Die Enkel waren begeistert!</div>
-    <div class="m b">Wie schön! Das Rezept Ihrer Mutter – mit Streuseln, oder? Erzählen Sie, wer war denn alles da?</div>
+  <div id="log"></div>
+  <div class="chips" id="quick"></div>
+  <div class="cfoot">
+    <div class="inrow">
+      <button class="mic hidden" id="mic" aria-label="Sprechen">🎤</button>
+      <textarea id="txt" rows="1" placeholder="Schreib etwas …"></textarea>
+      <button class="send" id="send" aria-label="Senden">➤</button>
+    </div>
+    <div class="quota" id="cq"></div>
   </div>
 </div>
 
-<div class="usp"><div class="wrap"><span>Auf Deutsch – auch mit „Sie“</span><span>Kein Abo, keine Kündigung</span><span>Ohne Anmeldung</span><span>Sprechen &amp; Vorlesen</span><span>Große Schrift</span><span>Als Geschenk</span><span>Gedächtnis in der EU</span></div></div>
-
-<section><div class="wrap">
-  <h2>Was Plauschpartner anders macht</h2>
-  <p class="sub">Die bekannten Begleiter-Apps sind für junge, englischsprachige Nutzer mit Abo gebaut. Plauschpartner ist für Menschen in Deutschland gemacht – und für die, die ihnen eine Freude machen wollen.</p>
-  <div class="vs">
-    <div class="col us"><h3>Plauschpartner</h3><ul>
-      <li>Spricht natürliches Deutsch und siezt, wenn Sie möchten</li>
-      <li>Einmal bezahlen – nichts verlängert sich, nichts zu kündigen</li>
-      <li>Sofort loslegen: keine App, kein Konto, keine E-Mail</li>
-      <li>Mikrofon statt Tippen, Antworten werden vorgelesen</li>
-      <li>Große Schrift mit einem Tipp – gemacht für Tablet und Brille</li>
-      <li>Geschenkcode für Eltern und Großeltern</li>
-      <li>Gedächtnis in der EU gespeichert, jederzeit einsehbar und löschbar</li>
-      <li>Keine Werbung, kein Kaufdruck im Gespräch</li>
-    </ul></div>
-    <div class="col them"><h3>Typische Begleiter-Apps</h3><ul>
-      <li>Oft nur Englisch oder holprig übersetzt</li>
-      <li>Monats- oder Jahresabo, das gekündigt werden muss</li>
-      <li>App-Download und Konto mit E-Mail nötig</li>
-      <li>Meist nur Tippen, kleine Schrift</li>
-      <li>Auf junge Zielgruppe ausgerichtet</li>
-      <li>Verschenken kaum vorgesehen</li>
-      <li>Daten meist auf Servern in den USA</li>
-      <li>Häufig Werbung oder Kauf-Hinweise im Chat</li>
-    </ul></div>
+<!-- EDITOR -->
+<div id="editor" class="hidden">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><button class="btn ghost" id="edback">← Zurück zum Gespräch</button></div>
+  <div class="ed">
+    <div class="preview"><div class="pic" id="epic"></div><h2 id="ename">Name</h2><p id="esub"></p></div>
+    <div>
+      <div class="box"><h3>👤 Wer ist es?</h3>
+        <div class="r2"><div><label>Name</label><input type="text" id="f-name" maxlength="30"></div>
+        <div><label>Wie soll er/sie dich nennen?</label><input type="text" id="f-user" maxlength="30"></div></div>
+        <label>Geschlecht</label><div class="opts" id="f-gender"><button data-v="weiblich">Frau</button><button data-v="männlich">Mann</button></div>
+        <label>Alter: <span id="agev">35</span> Jahre</label><input type="range" id="f-age" min="18" max="90" value="35">
+        <div class="hint">Das Gesicht verändert sich mit dem Alter – Falten, graue Haare und mehr.</div>
+        <label>Bereich</label><div class="opts" id="f-area"><button data-v="senior">Plaudern &amp; Zuhören</button><button data-v="herz">Herz – Romantik (ab 18)</button><button data-v="helfer">Geld &amp; Papierkram</button></div>
+      </div>
+      <div class="box"><h3>🎨 Aussehen</h3>
+        <label>Hautton</label><div class="sw" id="f-skin"></div>
+        <label>Frisur</label><div class="opts" id="f-hair"></div>
+        <label>Haarfarbe</label><div class="sw" id="f-hc"></div>
+        <label><input type="checkbox" id="f-natural" checked> Natürlich ergrauen mit dem Alter</label>
+        <label>Augenfarbe</label><div class="sw" id="f-eyes"></div>
+        <div class="r2"><div><label>Brille</label><div class="opts" id="f-glasses"></div></div><div id="beardwrap"><label>Bart</label><div class="opts" id="f-beard"></div></div></div>
+        <label><input type="checkbox" id="f-earrings"> Ohrringe</label>
+        <label>Kleidung</label><div class="sw" id="f-outfit"></div>
+      </div>
+      <div class="box"><h3>💛 Persönlichkeit</h3>
+        <label>Charakter (bis zu 5)</label><div class="opts" id="f-traits"></div>
+        <div class="r2"><div><label>Eure Beziehung</label><select id="f-rel"></select></div><div><label>Anrede</label><select id="f-anrede"><option>Du</option><option>Sie</option></select></div></div>
+        <div class="r2"><div><label>Antworten</label><select id="f-len"><option value="kurz">kurz &amp; locker</option><option value="mittel">mittel</option><option value="lang">ausführlich</option></select></div>
+        <div><label>Sprechweise</label><select id="f-dialekt"><option>Hochdeutsch</option><option>leicht thüringisch</option><option>leicht sächsisch</option><option>leicht bayerisch</option><option>leicht schwäbisch</option><option>berlinerisch</option><option>norddeutsch-trocken</option><option>rheinisch-fröhlich</option></select></div></div>
+        <label><input type="checkbox" id="f-emoji"> Emojis verwenden</label>
+        <label><input type="checkbox" id="f-voice"> Antworten automatisch vorlesen</label>
+      </div>
+      <div class="box"><h3>📖 Steckbrief &amp; Lebensgeschichte</h3>
+        <div class="r2"><div><label>Beruf</label><input type="text" id="f-job" maxlength="60"></div><div><label>Wohnort</label><input type="text" id="f-home" maxlength="60"></div></div>
+        <label>Familie &amp; Menschen</label><input type="text" id="f-family" maxlength="100">
+        <label>Interessen &amp; Hobbys</label><input type="text" id="f-int" maxlength="160">
+        <label>Eigenheiten &amp; kleine Macken</label><input type="text" id="f-quirks" maxlength="120">
+        <label>Lebensgeschichte</label><textarea id="f-story" maxlength="400"></textarea>
+        <div class="hint">Je mehr hier steht, desto lebendiger und persönlicher wird das Gespräch.</div>
+      </div>
+      <div class="edfoot"><button class="btn" id="save">Speichern &amp; weiterplaudern</button><button class="btn sec" id="del">Löschen</button></div>
+    </div>
   </div>
-</div></section>
+</div>
 
-<section><div class="wrap">
-  <h2>Ein Gesprächspartner, der zu Ihnen passt</h2>
-  <p class="sub">Sie bestimmen, wer Ihnen Gesellschaft leistet – und wie.</p>
-  <div class="grid">
-    <div class="f"><div class="i">🎨</div><b>Ganz persönlich gestaltet</b><p>Name, Alter, Charakter, Interessen und Lebensgeschichte – oder einfach eine fertige Vorlage wie „Lotte“ oder „Karl“ wählen.</p></div>
-    <div class="f"><div class="i">💭</div><b>Erinnert sich an Sie</b><p>Enkel, Garten, Lieblingsrezept: Plauschpartner merkt sich, was Ihnen wichtig ist, und fragt später nach.</p></div>
-    <div class="f"><div class="i">🎤</div><b>Sprechen statt tippen</b><p>Einfach aufs Mikrofon tippen und erzählen. Die Antworten werden auf Wunsch vorgelesen.</p></div>
-    <div class="f"><div class="i">🔎</div><b>Große Schrift</b><p>Mit einem Tipp auf „A+“ wird alles größer und leichter lesbar – ideal am Tablet.</p></div>
-    <div class="f"><div class="i">🇩🇪</div><b>Deutsch &amp; datensparsam</b><p>Keine Anmeldung, keine E-Mail nötig. Ihr Gedächtnis-Speicher liegt in der EU und lässt sich jederzeit löschen.</p></div>
-    <div class="f"><div class="i">🤝</div><b>Fair statt Abo-Falle</b><p>Kein Abo, keine Kündigung, keine automatische Verlängerung. Sie zahlen nur, wenn Sie weiterplaudern möchten.</p></div>
+<!-- Drawer -->
+<div id="drawer" class="drawer hidden"><div class="panel">
+  <h3>Deine Gesprächspartner</h3><div class="plist" id="plist"></div>
+  <button class="btn" id="dnew" style="width:100%;margin-bottom:14px">+ Neuen Gesprächspartner</button>
+  <div class="menu">
+    <button id="dedit">✏️ Aussehen &amp; Charakter anpassen</button>
+    <button id="dmem">💭 Was ich über dich weiß</button>
+    <button id="dbuy">💳 Guthaben aufladen</button>
+    <button id="dgift">🎁 Geschenkcode einlösen</button>
+    <button id="dgive">🎀 Gesprächszeit verschenken</button>
+    <button id="dacc">🔑 Mein Zugang (Gerät wechseln)</button>
+    <button onclick="location.href='info.html'">🏠 Über Plauschpartner</button>
+    <button onclick="location.href='agb.html'">📄 AGB &amp; Widerruf</button>
+    <button onclick="location.href='datenschutz.html'">🔒 Datenschutz</button>
+    <button onclick="location.href='impressum.html'">ℹ️ Impressum</button>
   </div>
-</div></section>
+  <p class="hint" style="margin-top:14px">Deine Gesprächspartner sind künstliche Intelligenzen. In Krisen: Telefonseelsorge 0800 111 0 111 (kostenlos, rund um die Uhr).</p>
+</div></div>
 
-<section id="so-gehts"><div class="wrap">
-  <h2>So einfach geht's</h2>
-  <p class="sub">Kein Konto, keine App aus dem Store – es läuft direkt im Browser auf Handy, Tablet oder Computer.</p>
-  <div class="steps">
-    <div><b>Seite öffnen</b><br>plauschpartner.de aufrufen und „Jetzt kostenlos plaudern“ tippen.</div>
-    <div><b>Gesprächspartner wählen</b><br>Eine Vorlage nehmen oder einen eigenen gestalten – das dauert eine Minute.</div>
-    <div><b>Losplaudern</b><br>Schreiben oder sprechen. Die ersten 20 Nachrichten sind gratis.</div>
+<!-- Testzugang -->
+<div id="gate" class="modal hidden"><div class="mbox">
+  <h3>Testzugang</h3><p class="sub">Plauschpartner ist noch in der Testphase. Bitte gib den Zugangscode ein.</p>
+  <input id="gcode" class="inp" type="text" placeholder="Zugangscode">
+  <div class="actions"><button class="btn" id="gok">Weiter</button></div><div id="gerr" class="hint" style="color:#c0392b"></div>
+</div></div>
+
+<!-- Kaufen -->
+<div id="buy" class="modal hidden"><div class="mbox">
+  <h3 id="buyt">Weiter plaudern</h3><p class="sub">Kein Abo, keine automatische Verlängerung.</p>
+  <div class="plans">
+    <div class="plan"><div><b>300 Nachrichten</b><div class="hint">einmalig, 12 Monate gültig</div></div><button class="btn" data-buy="gut">4,99 €</button></div>
+    <div class="plan"><div><b>30 Tage frei plaudern</b><div class="hint">bis 150 Nachrichten am Tag</div></div><button class="btn" data-buy="pass">9,99 €</button></div>
   </div>
-</div></section>
+  <label class="check"><input type="checkbox" id="giftchk"> 🎁 Als Geschenk kaufen – du bekommst einen Code und einen Link zum Verschicken.</label>
+  <label class="check"><input type="checkbox" id="agbchk"> Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> und verlange die sofortige Freischaltung. Mir ist bekannt, dass mein Widerrufsrecht damit erlischt.</label>
+  <p class="hint">Sicher bezahlen über Stripe. Testphase: Es wird nichts echt abgebucht.</p>
+  <div class="actions"><button class="btn sec" data-close>Schließen</button></div>
+</div></div>
 
+<!-- Geschenkcode einlösen -->
+<div id="redeem" class="modal hidden"><div class="mbox">
+  <h3>🎁 Geschenkcode einlösen</h3><p class="sub">Gib den Code ein, den du bekommen hast (z. B. ABCD-2345).</p>
+  <input id="rcode" type="text" placeholder="ABCD-2345" autocomplete="off" class="inp" style="border:2px solid var(--acc);font-size:22px;letter-spacing:2px;text-align:center;text-transform:uppercase">
+  <div id="rmsg" class="hint" style="margin-top:8px"></div>
+  <div class="actions"><button class="btn" id="rgo">Jetzt einlösen</button><button class="btn sec" data-close>Schließen</button></div>
+</div></div>
 
+<!-- Geschenk-Ergebnis -->
+<div id="giftres" class="modal hidden"><div class="mbox">
+  <h3>🎁 Dein Geschenk ist bereit</h3><p class="sub">Schick einfach diesen Link – beim Öffnen wird das Guthaben automatisch eingelöst:</p>
+  <div class="code" id="giftlink" style="font-size:14px;letter-spacing:0"></div>
+  <p class="hint">Oder den Code weitergeben:</p><div class="code" id="giftcode"></div>
+  <div class="actions"><button class="btn" id="giftshare">Link teilen</button><button class="btn sec" data-close>Fertig</button></div>
+</div></div>
 
-<section id="preise"><div class="wrap">
-  <h2>Preise</h2>
-  <p class="sub">Einmal bezahlen, kein Abo, nichts verlängert sich von allein.</p>
-  <div class="prices">
-    <div class="p"><b>Kennenlernen</b><div class="pr">0 €</div><ul><li>20 Nachrichten</li><li>alle Funktionen</li><li>ohne Anmeldung</li></ul><a class="btn sec" href="app.html">Ausprobieren</a></div>
-    <div class="p"><b>Guthaben</b><div class="pr">4,99 €</div><ul><li>300 Nachrichten</li><li>12 Monate gültig</li><li>für alle Gesprächspartner</li></ul><a class="btn sec" href="app.html">Auswählen</a></div>
-    <div class="p top"><b>30 Tage frei plaudern</b><div class="pr">9,99 €</div><ul><li>bis 150 Nachrichten am Tag</li><li>endet automatisch</li><li>beliebt als Geschenk</li></ul><a class="btn" href="app.html">Auswählen</a></div>
-  </div>
-  <p class="small">Preise inkl. aller Abgaben (Kleinunternehmer nach § 19 UStG). Bezahlung sicher über Stripe.</p>
-</div></section>
+<!-- Gedächtnis -->
+<div id="memory" class="modal hidden"><div class="mbox">
+  <h3>💭 Was ich über dich weiß</h3><p class="sub">Das haben sich deine Gesprächspartner gemerkt. Du kannst alles löschen.</p>
+  <div id="memlist"></div>
+  <div class="actions"><button class="btn sec" id="memclear">Alles vergessen</button><button class="btn" data-close>Schließen</button></div>
+</div></div>
 
-<section id="geschenk"><div class="wrap"><div class="gift">
-  <div class="i">🎁</div>
-  <div><h2>Gesellschaft verschenken</h2>
-  <p>Ihre Mutter, Ihr Vater oder die Großeltern sind viel allein? Schenken Sie ihnen einen Gesprächspartner, der zuhört und nachfragt. Sie kaufen das Guthaben, bekommen einen Geschenkcode – und richten alles in fünf Minuten gemeinsam auf dem Tablet ein.</p>
-  <a class="btn" href="app.html">Geschenk kaufen</a> <a class="btn sec" href="app.html?einloesen">🎁 Geschenkcode einlösen</a>
-  <p class="small">So geht's: In der App auf „Selbst verschenken“ tippen, bezahlen – Sie erhalten einen Code und einen Link. Den Link einfach per WhatsApp oder E-Mail schicken: Beim Öffnen wird das Guthaben automatisch eingelöst.</p></div>
-</div></div></section>
+<!-- Zugang -->
+<div id="acc" class="modal hidden"><div class="mbox">
+  <h3>🔑 Mein Zugang</h3><p class="sub">Mit diesem Schlüssel nimmst du Guthaben, Gedächtnis und Gesprächspartner auf ein anderes Gerät mit. Gib ihn niemandem weiter.</p>
+  <div class="code" id="mykey" style="font-size:14px"></div>
+  <label style="display:block;font-weight:600;margin:16px 0 6px">Schlüssel von einem anderen Gerät übernehmen</label>
+  <div style="display:flex;gap:8px"><input id="keyin" class="inp" type="text" placeholder="Schlüssel einfügen"><button class="btn" id="keygo">OK</button></div>
+  <div class="actions"><button class="btn sec" data-close>Schließen</button></div>
+</div></div>
 
-<section><div class="wrap"><div class="herz">
-  <div style="flex:1;min-width:260px"><h2 style="margin:0 0 6px">Lust auf ein bisschen Romantik? 💗</h2>
-  <p style="margin:0">Bei <b>Plauschpartner Herz</b> gestaltest du deinen persönlichen Chat-Partner zum Flirten, Lachen und Reden – charmant, aufmerksam und ganz nach deinem Geschmack. Ab 18.</p></div>
-  <a class="btn" href="herz.html">Zu Herz</a>
-</div></div></section>
+<script>
+const API = "https://plauschpartner.peter-luft.workers.dev";
+const PAY = { gut: "https://buy.stripe.com/test_9B65kCckP0Ya5Kwgxv5c400", pass: "https://buy.stripe.com/test_dRm5kCfx17my5Kwbdb5c401" };
+const SITE = location.origin + location.pathname;
+const A = window.PPAvatar;
+const $ = s => document.querySelector(s);
+const ls = { get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const urlp = new URLSearchParams(location.search);
 
-<section id="fragen"><div class="wrap">
-  <h2>Häufige Fragen</h2>
-  <details><summary>Spreche ich mit einem echten Menschen?</summary><p>Nein. Plauschpartner ist eine künstliche Intelligenz (KI). Er ist darauf ausgelegt, freundlich, geduldig und aufmerksam zu sein – ersetzt aber keine echten Menschen, keine Ärztin und keinen Therapeuten.</p></details>
-  <details><summary>Was passiert mit meinen Daten?</summary><p>Sie brauchen kein Konto und keine E-Mail. Ihre Gespräche liegen auf Ihrem Gerät. Was sich Plauschpartner über Sie merkt, sehen und löschen Sie jederzeit unter „Was ich über dich weiß“. Einzelheiten stehen in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
-  <details><summary>Muss ich etwas kündigen?</summary><p>Nein. Es gibt kein Abo. Guthaben und 30-Tage-Pass enden von selbst.</p></details>
-  <details><summary>Funktioniert das auf dem Tablet meiner Mutter?</summary><p>Ja – auf jedem Handy, Tablet oder Computer mit Internet und aktuellem Browser. Tipp: Seite auf dem Startbildschirm ablegen, dann öffnet sie sich wie eine App.</p></details>
-  <details><summary>Kann ich auf ein anderes Gerät wechseln?</summary><p>Ja. Unter ⚙︎ „Mein Zugang“ finden Sie Ihren persönlichen Schlüssel. Auf dem neuen Gerät eingeben – Guthaben, Gedächtnis und Gesprächspartner sind wieder da.</p></details>
-  <details><summary>Was, wenn es mir richtig schlecht geht?</summary><p>Bitte wenden Sie sich an Menschen: Die Telefonseelsorge ist rund um die Uhr kostenlos erreichbar unter 0800 111 0 111 oder 0800 111 0 222. Im Notfall: 112.</p></details>
-</div></section>
+/* ---------- Namen → Geschlecht ---------- */
+const FEM = "anna,anne,anja,andrea,angelika,anke,annette,antje,astrid,barbara,beate,bettina,birgit,brigitte,carina,carmen,carolin,charlotte,christa,christiane,christin,christina,claudia,cornelia,dagmar,daniela,doris,edith,elena,elisabeth,elke,ella,emilia,emily,emma,erika,eva,franziska,frieda,gabriele,gaby,gerda,gertrud,gisela,greta,hanna,hannah,heidi,heike,helena,helga,hildegard,ilse,inge,ingrid,irene,iris,jana,janina,jasmin,jennifer,jessica,johanna,julia,juliane,jutta,karin,karla,katharina,kathrin,katja,katrin,kerstin,klara,kristina,laura,lea,lena,leonie,lina,lisa,lotte,luise,lydia,maja,manuela,mareike,margarete,margit,maria,marie,marion,marlene,martina,melanie,melissa,mia,michelle,miriam,monika,nadine,natalie,nicole,nina,paula,petra,renate,rita,rosemarie,ruth,sabine,sabrina,sandra,sarah,silke,simone,sofia,sophie,stefanie,steffi,susanne,svenja,tanja,tina,ursula,ute,valentina,vanessa,vera,veronika,waltraud,yvonne".split(",");
+const MAS = "adrian,alexander,andreas,anton,armin,axel,ben,benjamin,bernd,bernhard,bjoern,björn,christian,christoph,daniel,david,dennis,detlef,dieter,dirk,dominik,elias,emil,erik,erich,ernst,fabian,felix,finn,florian,frank,franz,friedrich,georg,gerd,gerhard,günter,günther,hans,harald,heiko,heinz,helmut,henrik,herbert,holger,horst,ingo,jan,jens,joachim,jochen,johannes,jonas,jörg,julian,jürgen,kai,karl,karsten,klaus,kurt,lars,leon,lukas,lutz,manfred,marc,marcel,marco,mario,markus,martin,matthias,max,maximilian,michael,moritz,niklas,nico,noah,norbert,olaf,oliver,pascal,patrick,paul,peter,philipp,rainer,ralf,reinhard,rene,robert,rolf,roland,rudolf,sascha,sebastian,simon,stefan,steffen,stephan,sven,thomas,thorsten,tim,tobias,tom,torsten,udo,uwe,volker,walter,werner,wolfgang".split(",");
+function nameGender(n){ const f = n.trim().split(/\s+/)[0].toLowerCase(); if (FEM.includes(f)) return "w"; if (MAS.includes(f)) return "m"; return ""; }
 
-<footer><div class="wrap"><a href="agb.html">AGB &amp; Widerruf</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><br>© 2026 Plauschpartner · Ein Angebot von Peter Luft, Schmalkalden · Plauschpartner ist eine KI und ersetzt keine Beratung.</div></footer>
+/* ---------- Charakter-Generator ---------- */
+const POOL = {
+  w:{ jung:["Mia","Lena","Sophie","Hanna","Emma","Lea"], mitte:["Anja","Katrin","Sandra","Nicole","Julia"], alt:["Lotte","Gisela","Renate","Helga","Ingrid"] },
+  m:{ jung:["Jonas","Felix","Ben","Lukas","Tim","Niklas"], mitte:["Thomas","Stefan","Michael","Markus","Jan"], alt:["Karl","Werner","Heinz","Günter","Walter"] } };
+const JOBS = { jung:["Grafikdesigner/in","Physiotherapeut/in","Studierende/r der Sozialen Arbeit","Erzieher/in","Mechatroniker/in","Fotograf/in"], mitte:["Krankenpfleger/in","Tischler/in","Lehrer/in","Buchhalter/in","Gärtner/in","Busfahrer/in"], alt:["im Ruhestand, früher Grundschullehrer/in","im Ruhestand, früher Schlosser/in","im Ruhestand, früher Verkäufer/in","im Ruhestand, früher Förster/in"] };
+const HOMES = ["einem kleinen Ort im Thüringer Wald","Erfurt","Leipzig","einem Dorf an der Werra","Dresden","Eisenach","einem Fachwerkhaus in Meiningen","Weimar"];
+const TRAITS = ["herzlich","humorvoll","fürsorglich","gelassen","neugierig","geduldig","schlagfertig","frech","verspielt","romantisch","tiefgründig","optimistisch","ehrlich","abenteuerlustig","gebildet","bodenständig","aufmerksam","charmant"];
+const RELS = { senior:["gute/r Freund/in","Nachbar/in zum Plaudern","geduldige/r Zuhörer/in","Vertraute/r"], herz:["Verliebt am Anfang","Partner/in","Flirt","Fernbeziehung"], helfer:["Ratgeber/in","Kumpel, der sich auskennt","Coach"] };
+const HAIRS = { w:["lang","bob","locken","dutt","zopf","kurz"], m:["kurz","scheitel","locken","glatze"] };
+const HN = {lang:"lang",bob:"Bob",locken:"Locken",dutt:"Dutt",zopf:"Zopf",kurz:"kurz",scheitel:"Seitenscheitel",glatze:"Glatze"};
+function g2(t, g){ // "Lehrer/in" -> Lehrer | Lehrerin, "gute/r" -> gute | guter
+  return t.replace(/([A-Za-zÄÖÜäöüß]+)\/([a-zäöüß]+)/g, (m, a, b) => b === "in" ? (g === "w" ? a + "in" : a) : b === "r" ? (g === "w" ? a : a + "r") : (g === "w" ? a + b : a)); }
+function makeChar(userG, area, ageBand, userName){
+  const g = userG === "w" ? "m" : "w";
+  const band = ageBand || (area === "senior" ? "alt" : "jung");
+  const age = { jung: 24 + Math.floor(Math.random()*9), mitte: 38 + Math.floor(Math.random()*14), alt: 64 + Math.floor(Math.random()*12) }[band];
+  const name = pick(POOL[g][band]);
+  const skin = pick(["hell","rosig","rosig","mittel","hell","oliv"]);
+  const hairC = pick(g === "w" ? ["blond","braun","dunkelbraun","hellbraun","rot","schwarz"] : ["braun","dunkelbraun","schwarz","blond","hellbraun"]);
+  const hair = band === "alt" ? (g === "w" ? pick(["dutt","bob","kurz"]) : pick(["kurz","glatze","scheitel"])) : pick(HAIRS[g]);
+  const outfit = pick(A.OUTFIT.slice(0,7));
+  const tr = area === "herz" ? ["romantisch","aufmerksam","charmant",pick(["verspielt","frech","tiefgründig"])] : area === "helfer" ? ["gebildet","geduldig","ehrlich"] : ["herzlich","humorvoll","neugierig",pick(["geduldig","gelassen","tiefgründig"])];
+  const job = area === "helfer" ? (g==="w"?"Finanzberaterin im Ruhestand, heute Ratgeberin":"Finanzberater im Ruhestand, heute Ratgeber") : g2(pick(JOBS[band]), g);
+  const home = pick(HOMES);
+  const fam = band === "alt" ? (g==="w"?"verwitwet, zwei erwachsene Kinder, drei Enkel":"verwitwet, eine Tochter, zwei Enkel") : band === "mitte" ? pick(["geschieden, ein Sohn im Teenageralter","Single, eine Katze namens Mozart","lebt allein, große Familie in der Nähe"]) : pick(["Single, WG mit einer Freundin","Single, ein Hund namens Bruno","Single, Eltern wohnen um die Ecke"]);
+  const ints = area === "helfer" ? "Gehalt, Finanzen, Nebenkosten, Verträge, Behördenbriefe" : band === "alt" ? pick(["Garten, Backen, Schlager, Wandern","Angeln, Fußball, Heimwerken, Geschichte","Kreuzworträtsel, Volksmusik, Kochen, Spaziergänge"]) : pick(["Musik, Reisen, Kochen, Serien","Sport, Natur, Fotografie, Konzerte","Bücher, Kaffee, Spaziergänge, Kino"]);
+  const quirks = pick(["summt beim Nachdenken","hat für jede Lage ein Sprichwort","lacht über die eigenen Witze","ist ein bisschen neugierig","vergisst nie einen Geburtstag","redet gern über das Wetter"]);
+  const story = band === "alt" ? `${name} hat ein langes, bewegtes Leben hinter sich, erinnert sich gern an früher und interessiert sich ehrlich für die Geschichten anderer.` : area === "herz" ? `${name} ist warmherzig, verspielt und freut sich jedes Mal, von ${userName || "dir"} zu hören.` : `${name} ist offen, aufmerksam und hat immer ein offenes Ohr.`;
+  return { id:"c"+Date.now().toString(36), area, name, userName, gender: g==="w"?"weiblich":"männlich", age:String(age),
+    look:{ gender:g==="w"?"weiblich":"männlich", age, skin, hair, hairColor:hairC, eyes:pick(["braun","blau","gruen","grau","hasel"]), glasses: band==="alt"?pick(["gold","rund","eckig","keine"]):pick(["keine","keine","keine","eckig"]), beard: g==="m"?pick(band==="jung"?["keiner","stoppel","keiner"]:["keiner","stoppel","vollbart","schnauzer"]):"keiner", outfit, earrings: g==="w" && Math.random()<.6, natural:true },
+    traits: tr, relation: g2(pick(RELS[area]), g), anrede: (area==="senior" && band==="alt") ? "Sie" : "Du", laenge: area==="helfer"?"lang":"mittel", emoji: area==="herz",
+    dialekt: pick(["Hochdeutsch","Hochdeutsch","leicht thüringisch"]), job, home, family:fam, interests:ints, quirks, story, voice:false };
+}
+function storyText(c){ // in die API-Felder packen
+  const parts = [c.job && "Beruf: "+c.job, c.home && "Wohnt in "+c.home, c.family && "Familie: "+c.family, c.quirks && "Eigenheiten: "+c.quirks,
+    c.dialekt && c.dialekt !== "Hochdeutsch" && "Sprechweise: "+c.dialekt+" (dezent, gut verständlich)", c.story].filter(Boolean);
+  return parts.join(". ").slice(0, 790);
+}
+function apiChar(c){ return { name:c.name, area:c.area, gender:c.gender, age:String(c.look ? c.look.age : c.age), traits:c.traits, relation:c.relation, anrede:c.anrede, laenge:c.laenge, emoji:c.emoji, interests:c.interests, story:storyText(c), userName:c.userName }; }
+function pic(c, el, talk){ el.innerHTML = A.svg({...(c.look||{}), gender:c.gender, bg:(c.look&&c.look.outfit)||"#c2573d"}, {talk}); }
+
+/* ---------- Zustand ---------- */
+let uid = ls.get("pp_uid", null);
+if (!uid) { uid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9]/g,""); ls.set("pp_uid", uid); }
+let code = ls.get("pp_code", ""), chars = ls.get("pp_chars", []).filter(c => c.look), curId = ls.get("pp_cur", null), quota = null, adult = ls.get("pp_adult", false);
+let cur = chars.find(c => c.id === curId) || chars[0] || null;
+let onb = null; // Begrüßungs-Ablauf
+
+async function api(path, body){
+  const opt = body ? {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...body, code, uid})} : {};
+  const url = API + path + (body ? "" : (path.includes("?")?"&":"?") + "uid="+uid+"&code="+encodeURIComponent(code));
+  let r, j = {}; try { r = await fetch(url, opt); j = await r.json(); } catch(e) { return {ok:false, status:0, j:{error:"Keine Verbindung. Bitte nochmal versuchen."}}; }
+  if (r.status === 401 && j.code) { ls.set("pp_code",""); $("#gate").classList.remove("hidden"); }
+  return {ok:r.ok, status:r.status, j};
+}
+function setQuota(q){ if(!q) return; quota = q; let t;
+  if (q.passUntil) t = "Frei plaudern bis " + new Date(q.passUntil).toLocaleDateString("de-DE");
+  else if (q.credits) t = q.credits + " Nachrichten Guthaben";
+  else t = q.freeLeft + " Gratis-Nachrichten";
+  $("#cq").innerHTML = ""; $("#cq").append(t + " · "); const a = document.createElement("a"); a.textContent = "aufladen"; a.onclick = () => openBuy(); $("#cq").append(a);
+  const b = document.createElement("a"); b.textContent = " · 🎁 Code einlösen"; b.onclick = openRedeem; $("#cq").append(b); }
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.add("hidden"));
+
+/* ---------- Chat-Darstellung ---------- */
+const log = $("#log");
+function scrollEnd(){ log.scrollTop = log.scrollHeight; }
+function bubble(role, text, ch){
+  const row = document.createElement("div"); row.className = "row " + (role === "user" ? "me" : "bot");
+  if (role !== "user") { const m = document.createElement("div"); m.className = "mini"; if (ch) pic(ch, m); else m.innerHTML = hostPic(); row.append(m); }
+  const d = document.createElement("div"); d.className = "msg"; d.textContent = text; row.append(d); log.append(row); scrollEnd(); return row;
+}
+function note(t){ const n = document.createElement("div"); n.className = "note"; n.textContent = t; log.append(n); scrollEnd(); }
+function typing(ch){ const row = document.createElement("div"); row.className = "row bot"; const m = document.createElement("div"); m.className = "mini"; if (ch) pic(ch, m, true); else m.innerHTML = hostPic(); row.append(m);
+  const d = document.createElement("div"); d.className = "msg"; d.innerHTML = "<span class='typing'><i></i><i></i><i></i></span>"; row.append(d); log.append(row); scrollEnd();
+  if (ch) pic(ch, $("#cpic"), true); return row; }
+function chips(list, fn){ const q = $("#quick"); q.innerHTML = ""; list.forEach(([label, val]) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = label; b.onclick = () => { q.innerHTML = ""; fn(val, label); }; q.append(b); }); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function say(text, ch, ms){ const t = typing(ch); await sleep(ms || Math.min(1600, 500 + text.length * 18)); t.remove(); bubble("assistant", text, ch); if (ch) { pic(ch, $("#cpic")); speak(text, ch); } }
+let hostLook = null;
+function hostPic(){ return A.svg(hostLook || {gender:"weiblich", age:34, hair:"lang", hairColor:"braun", skin:"rosig", outfit:"#c2573d", earrings:true}); }
+
+/* ---------- Begrüßung (ohne KI, kostenlos) ---------- */
+async function startOnboarding(){
+  onb = {step:"name", mode: urlp.get("modus") || urlp.get("neu") || ""};
+  if (onb.mode === "herz") document.body.classList.add("herz");
+  $("#cname").textContent = "Plauschpartner"; $("#cdesc").innerHTML = "<span class='status'></span>online";
+  $("#cpic").innerHTML = hostPic();
+  log.innerHTML = "<div class='intro'><div class='big'>" + A.svg({gender:"weiblich",age:30,hair:"lang",hairColor:"blond",skin:"hell",eyes:"blau",outfit:"#c43d6b",earrings:true}) + "</div><div class='big'>" + A.svg({gender:"männlich",age:33,hair:"scheitel",hairColor:"dunkelbraun",skin:"mittel",beard:"stoppel",outfit:"#2f6f5e"}) + "</div></div>";
+  note("Deine Gesprächspartner sind künstliche Intelligenzen – herzlich, geduldig und rund um die Uhr da.");
+  await say(onb.mode === "herz" ? "Hey, schön, dass du da bist! 😊" : "Hallo und herzlich willkommen! Schön, dass du vorbeischaust.", null, 700);
+  await say("Ich bin gespannt, wer du bist. Wie heißt du?", null, 900);
+  $("#txt").placeholder = "Dein Vorname …"; $("#txt").focus();
+}
+async function onbInput(t){
+  if (onb.step === "name") {
+    onb.name = t.split(/\s+/)[0].replace(/[^A-Za-zÄÖÜäöüß-]/g, "").slice(0, 30) || t.slice(0, 30);
+    onb.g = nameGender(onb.name);
+    ls.set("pp_uname", onb.name);
+    if (!onb.g) { await say("Schön, dich kennenzulernen, " + onb.name + "! Wer soll dir Gesellschaft leisten?"); onb.step = "g";
+      return chips([["Eine Frau", "m"], ["Ein Mann", "w"]], async (v, l) => { bubble("user", l); onb.g = v; askMode(); }); }
+    return askMode();
+  }
+}
+async function askMode(){
+  if (onb.mode === "herz" || onb.mode === "senior" || onb.mode === "helfer") { onb.area = onb.mode; return askAge(); }
+  await say("Schön, dich kennenzulernen, " + onb.name + "! Worauf hast du gerade Lust?");
+  chips([["☕ Einfach plaudern", "senior"], ["💗 Ein bisschen flirten (ab 18)", "herz"], ["📄 Hilfe bei Geld & Papierkram", "helfer"]], (v, l) => { bubble("user", l); onb.area = v; if (v === "herz") document.body.classList.add("herz"); askAge(); });
+}
+async function askAge(){
+  await say(onb.area === "herz" ? "Und verrätst du mir, wie alt du ungefähr bist?" : "Damit ich jemanden Passenden für dich finde: Wie alt bist du ungefähr?");
+  const list = [["18–29", "jung"], ["30–49", "mitte"], ["50–69", "mitte2"], ["70 oder älter", "alt"]];
+  if (onb.area === "herz") list.unshift(["unter 18", "u18"]);
+  chips(list, async (v, l) => {
+    bubble("user", l);
+    if (v === "u18") { await say("Danke für deine Ehrlichkeit! Der Flirt-Bereich ist erst ab 18 – aber zum Plaudern bist du herzlich willkommen."); onb.area = "senior"; document.body.classList.remove("herz"); v = "jung"; }
+    if (onb.area === "herz") { adult = true; ls.set("pp_adult", true); }
+    const band = { jung:"jung", mitte:"mitte", mitte2: onb.area === "herz" ? "mitte" : "alt", alt:"alt" }[v];
+    createFromOnb(band);
+  });
+}
+async function createFromOnb(band){
+  const c = makeChar(onb.g, onb.area, band, onb.name);
+  chars.push(c); ls.set("pp_chars", chars); syncUp();
+  await say("Einen Moment, ich stelle dir jemanden vor …", null, 700);
+  onb = null; $("#txt").placeholder = "Schreib etwas …";
+  setCurrent(c.id, true);
+  firstHello();
+}
+
+/* ---------- Gespräch ---------- */
+function hist(){ return ls.get("pp_h_"+cur.id, []); }
+function setHist(h){ ls.set("pp_h_"+cur.id, h.slice(-200)); }
+function setCurrent(id, fresh){
+  cur = chars.find(c => c.id === id); if (!cur) return;
+  ls.set("pp_cur", cur.id);
+  document.body.classList.toggle("herz", cur.area === "herz");
+  pic(cur, $("#cpic")); $("#cname").innerHTML = ""; $("#cname").append(cur.name + ", " + cur.look.age); const k = document.createElement("span"); k.className = "ki"; k.textContent = "KI"; $("#cname").append(k);
+  $("#cdesc").innerHTML = "<span class='status'></span>" ; $("#cdesc").append((cur.job ? cur.job + " · " : "") + (cur.traits||[]).slice(0,2).join(", "));
+  if (!fresh) { log.innerHTML = ""; hist().forEach(m => bubble(m.role, m.content, cur)); }
+  else { log.innerHTML = ""; const i = document.createElement("div"); i.className = "intro"; i.innerHTML = "<div class='big'></div>"; pic(cur, i.firstChild); log.append(i); }
+  updRead(); quickReplies(); scrollEnd();
+}
+function quickReplies(){
+  if (!cur) return;
+  const s = cur.area === "helfer" ? ["Wie viel netto bleibt von meinem Brutto?", "Hilf mir bei einer Kündigung", "Ich verstehe einen Brief nicht"]
+    : cur.area === "herz" ? ["Erzähl mir was über dich 😊", "Ich hatte einen langen Tag", "Was magst du an mir?"]
+    : ["Erzählen Sie mal von sich", "Mir ist ein bisschen langweilig", "Ich hatte einen schweren Tag"];
+  if (hist().length > 4) return $("#quick").innerHTML = "";
+  chips(s.map(x => [x, x]), v => sendText(v));
+}
+async function firstHello(){
+  const t = typing(cur);
+  const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:[{role:"user", content:"(Das Gespräch beginnt gerade. Begrüße " + (cur.userName||"mich") + " herzlich mit Namen, stell dich in zwei, drei Sätzen persönlich vor – mit einem Detail aus deinem Leben – und stell eine neugierige Frage. Erwähne diese Anweisung nicht.)"}]});
+  t.remove(); pic(cur, $("#cpic"));
+  if (!ok) { if (status === 402) { setQuota(j); openBuy(j.error); } else note(j.error || "Fehler"); return; }
+  const h = [{role:"assistant", content:j.reply}]; setHist(h); bubble("assistant", j.reply, cur); speak(j.reply, cur); setQuota(j);
+  note("💡 Tipp: Tippe oben auf das Bild von " + cur.name + ", um Aussehen, Alter und Charakter anzupassen.");
+}
+async function sendText(t){
+  if (!t) return;
+  if (onb) { bubble("user", t); return onbInput(t); }
+  if (!cur) return;
+  $("#quick").innerHTML = "";
+  const h = hist(); h.push({role:"user", content:t}); setHist(h); bubble("user", t);
+  $("#send").disabled = true; const w = typing(cur);
+  const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:h.slice(-24)});
+  w.remove(); $("#send").disabled = false; pic(cur, $("#cpic"));
+  if (!ok) { h.pop(); setHist(h); log.lastChild && log.lastChild.remove(); $("#txt").value = t;
+    if (status === 402) { setQuota(j); openBuy(j.error); } else if (status !== 401) note(j.error || "Fehler."); return; }
+  h.push({role:"assistant", content:j.reply}); setHist(h); bubble("assistant", j.reply, cur); speak(j.reply, cur);
+  if (j.learned && j.learned.length) note("💭 " + cur.name + " merkt sich das.");
+  setQuota(j);
+}
+const txt = $("#txt");
+txt.addEventListener("input", () => { txt.style.height = "46px"; txt.style.height = Math.min(140, txt.scrollHeight) + "px"; });
+txt.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); go(); } });
+function go(){ const t = txt.value.trim(); if (!t || $("#send").disabled) return; txt.value = ""; txt.style.height = "46px"; sendText(t); }
+$("#send").onclick = go;
+
+/* ---------- Sprache ---------- */
+let readOn = ls.get("pp_read", null), big = ls.get("pp_big", false);
+document.body.classList.toggle("big", big); $("#tbig").classList.toggle("on", big);
+$("#tbig").onclick = () => { big = !big; ls.set("pp_big", big); document.body.classList.toggle("big", big); $("#tbig").classList.toggle("on", big); };
+function readActive(){ return readOn === null ? !!(cur && cur.voice) : readOn; }
+function updRead(){ $("#tread").classList.toggle("on", readActive()); }
+$("#tread").onclick = () => { readOn = !readActive(); ls.set("pp_read", readOn); updRead(); if (!readOn && "speechSynthesis" in window) speechSynthesis.cancel(); };
+function speak(t, ch){
+  if (!readActive() || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")); u.lang = "de-DE"; u.rate = ch && ch.look && ch.look.age > 60 ? .92 : 1;
+  const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.startsWith("de")); const male = ch && ch.gender === "männlich";
+  const p = vs.find(v => male ? /male|mann|stefan|markus|conrad|killian|daniel|yannick/i.test(v.name) && !/female/i.test(v.name) : /female|frau|anna|katja|hedda|petra|vicki|marlene|helena|amala/i.test(v.name)) || vs[0];
+  if (p) u.voice = p; u.onstart = () => ch && pic(ch, $("#cpic"), true); u.onend = () => ch && pic(ch, $("#cpic"));
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) { $("#mic").classList.remove("hidden"); let rec = null;
+  $("#mic").onclick = () => { if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = "de-DE"; rec.interimResults = true; const base = txt.value ? txt.value + " " : "";
+    rec.onresult = e => { let t = ""; for (const r of e.results) t += r[0].transcript; txt.value = base + t; };
+    rec.onend = () => { $("#mic").classList.remove("on"); rec = null; if (txt.value.trim()) go(); };
+    rec.onerror = () => { $("#mic").classList.remove("on"); rec = null; };
+    $("#mic").classList.add("on"); rec.start(); }; }
+
+/* ---------- Drawer ---------- */
+function openDrawer(){
+  const l = $("#plist"); l.innerHTML = "";
+  chars.forEach(c => { const d = document.createElement("div"); d.className = "pitem" + (cur && c.id === cur.id ? " cur" : ""); const m = document.createElement("div"); m.className = "mini"; pic(c, m);
+    const t = document.createElement("div"); t.innerHTML = "<b></b><small></small>"; t.querySelector("b").textContent = c.name + ", " + c.look.age; t.querySelector("small").textContent = {senior:"Plaudern",herz:"Herz · ab 18",helfer:"Geld & Papierkram"}[c.area];
+    d.append(m, t); d.onclick = () => { closeDrawer(); setCurrent(c.id); }; l.append(d); });
+  $("#drawer").classList.remove("hidden");
+}
+function closeDrawer(){ $("#drawer").classList.add("hidden"); }
+$("#drawer").onclick = e => { if (e.target.id === "drawer") closeDrawer(); };
+$("#tmenu").onclick = openDrawer;
+$("#dnew").onclick = () => { closeDrawer(); startOnboarding(); };
+$("#dedit").onclick = () => { closeDrawer(); if (cur) openEditor(cur); };
+$("#cpic").onclick = () => { if (cur && !onb) openEditor(cur); };
+$("#dmem").onclick = () => { closeDrawer(); $("#memory").classList.remove("hidden"); loadMem(); };
+$("#dbuy").onclick = () => { closeDrawer(); openBuy(); };
+$("#dgift").onclick = () => { closeDrawer(); openRedeem(); };
+$("#dgive").onclick = () => { closeDrawer(); openBuy("Gesprächszeit verschenken"); $("#giftchk").checked = true; };
+$("#dacc").onclick = () => { closeDrawer(); $("#mykey").textContent = uid; $("#acc").classList.remove("hidden"); };
+
+/* ---------- Editor ---------- */
+let edit = null;
+function opts(box, list, val, fn, multi, max){
+  box.innerHTML = ""; list.forEach(([v, l]) => { const b = document.createElement("button"); b.textContent = l; b.dataset.v = v;
+    const on = multi ? val.includes(v) : val === v; b.className = on ? "on" : "";
+    b.onclick = () => { if (multi) { const i = val.indexOf(v); if (i >= 0) val.splice(i, 1); else if (val.length < max) val.push(v); } else val = v;
+      box.querySelectorAll("button").forEach(x => x.classList.toggle("on", multi ? val.includes(x.dataset.v) : x.dataset.v === val)); fn(val); };
+    box.append(b); });
+}
+function swatches(box, map, val, fn){ box.innerHTML = ""; Object.entries(map).forEach(([k, c]) => { const b = document.createElement("button"); b.style.background = c; b.title = k; b.className = k === val ? "on" : ""; b.onclick = () => { box.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); fn(k); }; box.append(b); }); }
+function refreshPrev(){ pic(edit, $("#epic")); $("#ename").textContent = (edit.name || "Name") + ", " + edit.look.age; $("#esub").textContent = [edit.job, edit.home].filter(Boolean).join(" · "); }
+function openEditor(c){
+  edit = JSON.parse(JSON.stringify(c)); const L = edit.look;
+  $("#chat").classList.add("hidden"); $("#editor").classList.remove("hidden"); $("#editor").classList.add("screen"); window.scrollTo(0,0);
+  $("#f-name").value = edit.name; $("#f-user").value = edit.userName || ""; $("#f-age").value = L.age; $("#agev").textContent = L.age;
+  $("#f-name").oninput = e => { edit.name = e.target.value; refreshPrev(); };
+  $("#f-age").oninput = e => { L.age = +e.target.value; edit.age = String(L.age); $("#agev").textContent = L.age; refreshPrev(); };
+  opts($("#f-gender"), [["weiblich","Frau"],["männlich","Mann"]], edit.gender, v => { edit.gender = v; L.gender = v; $("#beardwrap").classList.toggle("hidden", v !== "männlich"); buildHair(); refreshPrev(); });
+  $("#beardwrap").classList.toggle("hidden", edit.gender !== "männlich");
+  opts($("#f-area"), [["senior","Plaudern & Zuhören"],["herz","Herz – Romantik (ab 18)"],["helfer","Geld & Papierkram"]], edit.area, v => { edit.area = v; fillRel(); });
+  swatches($("#f-skin"), A.SKIN, L.skin, v => { L.skin = v; refreshPrev(); });
+  function buildHair(){ const g = edit.gender === "männlich" ? "m" : "w"; opts($("#f-hair"), [...new Set([...HAIRS[g], ...(g==="w"?["kurz"]:["kurz"])])].map(h => [h, HN[h]]), L.hair, v => { L.hair = v; refreshPrev(); }); }
+  buildHair();
+  swatches($("#f-hc"), A.HAIR, L.hairColor, v => { L.hairColor = v; refreshPrev(); });
+  $("#f-natural").checked = L.natural !== false; $("#f-natural").onchange = e => { L.natural = e.target.checked; refreshPrev(); };
+  swatches($("#f-eyes"), A.EYES, L.eyes, v => { L.eyes = v; refreshPrev(); });
+  opts($("#f-glasses"), [["keine","keine"],["eckig","eckig"],["rund","rund"],["gold","Gold"]], L.glasses, v => { L.glasses = v; refreshPrev(); });
+  opts($("#f-beard"), [["keiner","keiner"],["stoppel","Stoppeln"],["schnauzer","Schnauzer"],["vollbart","Vollbart"]], L.beard, v => { L.beard = v; refreshPrev(); });
+  $("#f-earrings").checked = !!L.earrings; $("#f-earrings").onchange = e => { L.earrings = e.target.checked; refreshPrev(); };
+  swatches($("#f-outfit"), Object.fromEntries(A.OUTFIT.map(c => [c, c])), L.outfit, v => { L.outfit = v; refreshPrev(); });
+  opts($("#f-traits"), TRAITS.map(t => [t, t]), edit.traits, v => { edit.traits = v; }, true, 5);
+  function fillRel(){ const s = $("#f-rel"); s.innerHTML = ""; [...new Set([edit.relation, ...RELS[edit.area].map(r => g2(r, edit.gender === "männlich" ? "m" : "w"))])].filter(Boolean).forEach(r => { const o = document.createElement("option"); o.textContent = r; s.append(o); }); s.value = edit.relation || s.options[0].value; }
+  fillRel();
+  $("#f-anrede").value = edit.anrede; $("#f-len").value = edit.laenge; $("#f-dialekt").value = edit.dialekt || "Hochdeutsch";
+  $("#f-emoji").checked = !!edit.emoji; $("#f-voice").checked = !!edit.voice;
+  ["job","home","family","int","quirks","story"].forEach(k => { const key = k === "int" ? "interests" : k; $("#f-"+k).value = edit[key] || ""; $("#f-"+k).oninput = e => { edit[key] = e.target.value; refreshPrev(); }; });
+  refreshPrev();
+}
+$("#edback").onclick = () => { $("#editor").classList.add("hidden"); $("#chat").classList.remove("hidden"); };
+$("#save").onclick = () => {
+  if (edit.area === "herz" && !adult) { if (!confirm("Der Bereich Herz ist nur für Erwachsene ab 18 Jahren. Bist du mindestens 18?")) return; adult = true; ls.set("pp_adult", true); }
+  Object.assign(edit, { name: $("#f-name").value.trim() || edit.name, userName: $("#f-user").value.trim(), relation: $("#f-rel").value, anrede: $("#f-anrede").value, laenge: $("#f-len").value, dialekt: $("#f-dialekt").value, emoji: $("#f-emoji").checked, voice: $("#f-voice").checked, age: String(edit.look.age) });
+  chars = chars.map(x => x.id === edit.id ? edit : x); ls.set("pp_chars", chars); syncUp();
+  $("#editor").classList.add("hidden"); $("#chat").classList.remove("hidden"); setCurrent(edit.id);
+  note("✨ " + edit.name + " wurde angepasst.");
+};
+$("#del").onclick = () => { if (!confirm(edit.name + " und euren Verlauf löschen?")) return; chars = chars.filter(x => x.id !== edit.id); ls.set("pp_chars", chars); syncUp(); localStorage.removeItem("pp_h_"+edit.id);
+  $("#editor").classList.add("hidden"); $("#chat").classList.remove("hidden"); if (chars.length) setCurrent(chars[0].id); else startOnboarding(); };
+
+/* ---------- Kaufen, Geschenk, Zugang, Gedächtnis ---------- */
+function openBuy(msg){ $("#buyt").textContent = msg || "Weiter plaudern"; $("#giftchk").checked = false; $("#buy").classList.remove("hidden"); }
+document.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
+  if (!$("#agbchk").checked) { alert("Bitte bestätige zuerst die AGB und die sofortige Freischaltung."); return; }
+  location.href = PAY[b.dataset.buy] + "?client_reference_id=" + ($("#giftchk").checked ? "gift_" : "") + uid; });
+function openRedeem(){ $("#rmsg").textContent = ""; $("#redeem").classList.remove("hidden"); setTimeout(() => $("#rcode").focus(), 50); }
+async function doRedeem(c){ $("#rmsg").textContent = "Wird geprüft …"; const {ok, j} = await api("/api/redeem", {gift: c}); $("#rmsg").textContent = ok ? "✅ Eingelöst – viel Freude beim Plaudern!" : "❌ " + (j.error || "Fehler"); if (ok) { setQuota(j); setTimeout(() => $("#redeem").classList.add("hidden"), 1800); } }
+$("#rgo").onclick = () => doRedeem($("#rcode").value);
+$("#giftshare").onclick = async () => { const t = $("#giftlink").textContent; try { if (navigator.share) await navigator.share({title:"Ein Geschenk für dich", text:"Ich schenke dir Gesprächszeit bei Plauschpartner 🎁", url:t}); else { await navigator.clipboard.writeText(t); alert("Link kopiert!"); } } catch(e){} };
+$("#keygo").onclick = async () => { const k = $("#keyin").value.trim().replace(/[^a-zA-Z0-9_-]/g, ""); if (k.length < 16) return alert("Der Schlüssel ist zu kurz.");
+  if (!confirm("Diesen Schlüssel übernehmen?")) return; uid = k; ls.set("pp_uid", uid);
+  const sy = await api("/api/sync"); if (sy.ok && sy.j.chars && sy.j.chars.length) { chars = sy.j.chars.filter(c => c.look); ls.set("pp_chars", chars); }
+  const st = await api("/api/status"); setQuota(st.j); $("#acc").classList.add("hidden"); if (chars.length) setCurrent(chars[0].id); };
+function syncUp(){ api("/api/sync", {chars}).catch(()=>{}); }
+async function loadMem(){
+  const {j} = await api("/api/memory"); const l = $("#memlist"); l.innerHTML = "";
+  if (!j.mem || !j.mem.length) { l.innerHTML = "<p class='hint'>Noch nichts gemerkt.</p>"; return; }
+  j.mem.forEach((m, i) => { const d = document.createElement("div"); d.className = "memli"; const s = document.createElement("span"); s.textContent = m; const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = "löschen"; b.onclick = async () => { await api("/api/memory", {remove:i}); loadMem(); }; d.append(s, b); l.append(d); });
+}
+$("#memclear").onclick = async () => { if (confirm("Wirklich alles vergessen?")) { await api("/api/memory", {clear:true}); loadMem(); } };
+
+/* ---------- Start ---------- */
+async function boot(){
+  const sid = urlp.get("session_id"), gq = urlp.get("geschenk");
+  if (sid || gq || urlp.has("einloesen")) history.replaceState(null, "", location.pathname + (urlp.get("modus") ? "?modus=" + urlp.get("modus") : ""));
+  if (sid) { const {ok, j} = await api("/api/claim", {session_id: sid});
+    if (ok && j.gift) { $("#giftcode").textContent = j.gift; $("#giftlink").textContent = SITE + "?geschenk=" + j.gift; $("#giftres").classList.remove("hidden"); }
+    else if (ok) { setQuota(j); note("🎉 Danke! Dein Guthaben ist freigeschaltet."); } else note(j.error || "Die Zahlung konnte nicht bestätigt werden."); }
+  if (gq) { $("#rcode").value = gq; openRedeem(); doRedeem(gq); }
+  if (urlp.has("einloesen")) openRedeem();
+  if (!chars.length) { const sy = await api("/api/sync"); if (sy.ok && sy.j.chars) { chars = sy.j.chars.filter(c => c.look); ls.set("pp_chars", chars); } }
+  const wanted = urlp.get("modus");
+  if (chars.length && !wanted) { cur = chars.find(c => c.id === ls.get("pp_cur")) || chars[0]; setCurrent(cur.id); }
+  else if (chars.length && wanted) { const m = chars.find(c => c.area === wanted); if (m) setCurrent(m.id); else startOnboarding(); }
+  else startOnboarding();
+}
+$("#gok").onclick = async () => { code = $("#gcode").value.trim(); ls.set("pp_code", code); const r = await api("/api/status"); if (r.ok) { $("#gate").classList.add("hidden"); setQuota(r.j); boot(); } else $("#gerr").textContent = "Code stimmt nicht."; };
+(async () => {
+  if (!code) { $("#cpic").innerHTML = hostPic(); $("#gate").classList.remove("hidden"); return; }
+  const r = await api("/api/status"); if (r.ok) { setQuota(r.j); boot(); }
+})();
+</script>
 </body>
 </html>
