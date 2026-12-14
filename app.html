@@ -97,6 +97,8 @@ body.big{font-size:20px}body.big .msg{font-size:21px}
 .check{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--muted);margin:6px 0}
 .check input{margin-top:3px}
 .code{font-family:ui-monospace,monospace;font-size:20px;letter-spacing:2px;background:var(--soft);padding:10px;border-radius:10px;text-align:center;user-select:all;word-break:break-all}
+.giftbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#fff3e8,#fbe3ec);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:14px 0 4px}
+.giftbar b{font-size:16px}.giftbar .btn{padding:9px 14px}
 @media(max-width:520px){.hm{display:none}.logo{font-size:18px}header.top .wrap{gap:6px}.row2{grid-template-columns:1fr}.msg{max-width:88%}}
 </style>
 </head>
@@ -130,7 +132,8 @@ body.big{font-size:20px}body.big .msg{font-size:21px}
   <div class="wrap">
     <h2>Deine Gesprächspartner</h2>
     <p class="sub">Tippe auf jemanden, um zu plaudern – oder gestalte einen ganz eigenen.</p>
-    <div class="grid" id="mine"></div>
+    <div class="giftbar"><b>🎁 Geschenkcode bekommen?</b><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="giftopen">Code einlösen</button><button class="btn sec" id="giftbuy">Selbst verschenken</button></span></div>
+<div class="grid" id="mine"></div>
     <h2>Vorlagen zum Anpassen</h2>
     <p class="sub">Beliebte Charaktere als Startpunkt. Alles lässt sich ändern.</p>
     <div class="grid" id="presets"></div>
@@ -211,7 +214,7 @@ body.big{font-size:20px}body.big .msg{font-size:21px}
   <label class="check"><input type="checkbox" id="giftchk"> Als Geschenk kaufen – du bekommst einen Code zum Verschenken (z. B. für Oma, Opa oder Freunde).</label>
   <label class="check"><input type="checkbox" id="agbchk"> Ich akzeptiere die <a href="agb.html" target="_blank">AGB</a> und verlange, dass das Guthaben sofort freigeschaltet wird. Mir ist bekannt, dass mein Widerrufsrecht damit erlischt.</label>
   <p class="hint">Bezahlung sicher über Stripe (Karte, PayPal, Klarna u. a.). Testphase: Es wird nichts echt abgebucht.</p>
-  <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Geschenkcode einlösen</summary>
+  <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--acc)">🎁 Du hast einen Geschenkcode? Hier einlösen</summary>
     <div style="display:flex;gap:8px;margin-top:8px"><input id="giftin" type="text" placeholder="ABCD-1234" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:9px"><button class="btn" id="giftgo">Einlösen</button></div>
     <div id="giftmsg" class="hint"></div></details>
   <div class="actions"><button class="btn sec" data-close>Schließen</button></div>
@@ -225,6 +228,13 @@ body.big{font-size:20px}body.big .msg{font-size:21px}
   <div class="actions"><button class="btn sec" id="memclear">Alles vergessen</button><button class="btn" data-close>Schließen</button></div>
 </div></div>
 
+<div id="redeem" class="modal hidden"><div class="box">
+  <h3>🎁 Geschenkcode einlösen</h3>
+  <p class="sub">Gib den Code ein, den du bekommen hast (z. B. ABCD-2345). Das Guthaben wird sofort auf diesem Gerät gutgeschrieben.</p>
+  <input id="rcode" type="text" placeholder="ABCD-2345" autocomplete="off" style="width:100%;border:2px solid var(--acc);border-radius:12px;padding:12px;font-size:22px;letter-spacing:2px;text-align:center;text-transform:uppercase">
+  <div id="rmsg" class="hint" style="margin-top:8px"></div>
+  <div class="actions"><button class="btn" id="rgo">Jetzt einlösen</button><button class="btn sec" data-close>Schließen</button></div>
+</div></div>
 <div id="acc" class="modal hidden"><div class="box">
   <h3>Mein Zugang</h3>
   <p class="sub">Mit diesem persönlichen Schlüssel nimmst du Guthaben, Gedächtnis und deine Gesprächspartner auf ein anderes Gerät mit. Gib ihn niemandem weiter.</p>
@@ -235,8 +245,11 @@ body.big{font-size:20px}body.big .msg{font-size:21px}
 </div></div>
 <div id="giftres" class="modal hidden"><div class="box">
   <h3>🎁 Dein Geschenkcode</h3>
-  <p class="sub">Schenke diesen Code weiter. Eingelöst wird er unter „Guthaben → Geschenkcode einlösen“ auf plauschpartner.de.</p>
+  <p class="sub">Schenke diesen Code weiter. Eingelöst wird er auf der Startseite der App unter „🎁 Geschenkcode bekommen? → Code einlösen“ auf plauschpartner.de.</p>
   <div class="code" id="giftcode"></div>
+  <p class="hint" style="margin-top:10px">Oder einfach diesen Link schicken – der Code wird dann automatisch eingelöst:</p>
+  <div class="code" id="giftlink" style="font-size:14px;letter-spacing:0"></div>
+  <div class="actions"><button class="btn sec" id="giftshare">Link teilen / kopieren</button></div>
   <div class="actions"><button class="btn" data-close>Fertig</button></div>
 </div></div>
 
@@ -410,6 +423,11 @@ document.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => {
   if (!$("#agbchk").checked) { alert("Bitte bestätige zuerst die AGB und die sofortige Freischaltung."); return; }
   location.href = PAY[b.dataset.buy] + "?client_reference_id=" + ($("#giftchk").checked ? "gift_" : "") + uid; });
 $("#giftgo").onclick = async () => { const {ok, j} = await api("/api/redeem", {gift: $("#giftin").value}); $("#giftmsg").textContent = ok ? "Eingelöst – viel Freude beim Plaudern!" : (j.error || "Fehler"); if (ok) setQuota(j); };
+async function doRedeem(c){ $("#rmsg").textContent = "Wird geprüft …"; const {ok, j} = await api("/api/redeem", {gift: c}); $("#rmsg").textContent = ok ? "✅ Eingelöst – viel Freude beim Plaudern!" : "❌ " + (j.error || "Fehler"); if (ok) { setQuota(j); setTimeout(() => $("#redeem").classList.add("hidden"), 1800); } }
+$("#giftopen").onclick = () => { $("#rmsg").textContent = ""; $("#redeem").classList.remove("hidden"); $("#rcode").focus(); };
+$("#rgo").onclick = () => doRedeem($("#rcode").value);
+$("#giftbuy").onclick = () => { openBuy("Gesprächszeit verschenken"); $("#giftchk").checked = true; };
+$("#giftshare").onclick = async () => { const t = $("#giftlink").textContent; try { if (navigator.share) await navigator.share({title:"Ein Geschenk für dich", text:"Ich schenke dir Gesprächszeit 🎁", url:t}); else { await navigator.clipboard.writeText(t); alert("Link kopiert!"); } } catch(e){} };
 $("#accpill").onclick = () => { $("#mykey").textContent = uid; $("#acc").classList.remove("hidden"); };
 $("#keygo").onclick = async () => { const k = $("#keyin").value.trim().replace(/[^a-zA-Z0-9_-]/g, ""); if (k.length < 16) return alert("Der Schlüssel ist zu kurz.");
   if (!confirm("Diesen Schlüssel übernehmen? Gesprächspartner werden vom Server geladen.")) return;
@@ -432,7 +450,9 @@ $("#wok").onclick = () => { ls.set("pp_seen", true); $("#welcome").classList.add
 async function start2(){
   if (!ls.get("pp_seen", false)) $("#welcome").classList.remove("hidden");
   const sid = new URLSearchParams(location.search).get("session_id");
-  if (sid) { history.replaceState(null, "", location.pathname); const {ok, j} = await api("/api/claim", {session_id: sid}); if (ok && j.gift) { $("#giftcode").textContent = j.gift; $("#giftres").classList.remove("hidden"); } else if (ok) { setQuota(j); alert("Danke! Dein Guthaben ist freigeschaltet."); } else alert(j.error || "Die Zahlung konnte nicht bestätigt werden."); }
+  if (sid) { history.replaceState(null, "", location.pathname); const {ok, j} = await api("/api/claim", {session_id: sid}); if (ok && j.gift) { $("#giftcode").textContent = j.gift; $("#giftlink").textContent = "https://plauschpartner.de/app.html?geschenk=" + j.gift; $("#giftres").classList.remove("hidden"); } else if (ok) { setQuota(j); alert("Danke! Dein Guthaben ist freigeschaltet."); } else alert(j.error || "Die Zahlung konnte nicht bestätigt werden."); }
+  const gq = new URLSearchParams(location.search).get("geschenk"); if (gq) { history.replaceState(null, "", location.pathname); $("#rcode").value = gq; $("#redeem").classList.remove("hidden"); doRedeem(gq); }
+  if (new URLSearchParams(location.search).has("einloesen")) { history.replaceState(null, "", location.pathname); $("#rmsg").textContent = ""; $("#redeem").classList.remove("hidden"); }
   const neu = new URLSearchParams(location.search).get("neu"); if (neu) { const pr = PRESETS.find(x => x.area === neu); if (pr) openEditor({...pr, traits:[...pr.traits]}, true); }
 }
 (async () => {
