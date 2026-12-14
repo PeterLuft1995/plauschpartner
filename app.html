@@ -133,6 +133,22 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .shelf{font-size:24px;letter-spacing:2px;text-align:center;margin:6px 0}
 .photo{position:relative}.wearb{position:absolute;right:6%;bottom:6%;font-size:.9em;line-height:1;background:#fff;border-radius:999px;padding:1px 2px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .row.me .mini{order:2}
+.fximg{display:block;width:100%;max-width:240px;border-radius:14px;margin-bottom:6px}.kilabel{font-size:11px;color:var(--muted);margin-top:4px}
+#bookbar{text-align:center;font-size:13px;margin:0 0 6px}#bookbar a{color:var(--acc);font-weight:600;cursor:pointer}
+.room{position:relative;height:230px;border-radius:16px;overflow:hidden;background:var(--wall);margin:6px 0 10px;border:1px solid var(--line)}
+.room.tap{background-image:radial-gradient(circle at 10px 10px,rgba(255,255,255,.7) 3px,transparent 4px),radial-gradient(circle at 30px 30px,rgba(214,120,150,.35) 3px,transparent 4px);background-size:40px 40px}
+.room .floor{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#c9a27a,#b48a62)}
+.room .win{position:absolute;left:58%;top:10%;width:22%;height:34%;background:linear-gradient(#bfe3f7,#e9f6fd);border:5px solid #fff;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.room .rug{position:absolute;left:22%;bottom:4%;width:50%;height:16%;border-radius:50%;background:repeating-radial-gradient(#b8323b 0 6px,#d99a2b 6px 12px);opacity:.85}
+.room .fire{position:absolute;left:70%;top:48%;width:18%;height:32%;background:#8b4a3a;border-radius:6px 6px 0 0;box-shadow:inset 0 -18px 0 #3a2420}
+.room .ri{position:absolute;transform:translate(-50%,-50%);line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+#printv{position:fixed;inset:0;background:#fff;z-index:60;overflow:auto;padding:16px}
+.pvbar{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:#fff;padding-bottom:10px;z-index:2}
+.book{max-width:640px;margin:0 auto;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.65;color:#2b2622;position:relative}
+.book h1{font-size:30px;text-align:center;margin:30px 0 4px}.book h2{font-size:22px;margin:34px 0 8px;border-bottom:1px solid #e5ddd2;padding-bottom:4px}.bsub{text-align:center;color:#8a7f73;font-size:14px}
+.book .wm{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);font-size:72px;color:rgba(194,87,61,.14);pointer-events:none;font-weight:700}
+@media print{body>*:not(#printv){display:none!important}#printv{position:static;padding:0}.noprint{display:none!important}.book h2{page-break-before:always}.book h2:first-of-type{page-break-before:auto}}
+
 </style>
 </style>
 </head>
@@ -157,6 +173,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
       <textarea id="txt" rows="1" placeholder="Schreib etwas …"></textarea>
       <button class="send" id="send" aria-label="Senden">➤</button>
     </div>
+    <div id="bookbar" class="hidden"></div>
     <div class="quota" id="cq"></div>
   </div>
 </div>
@@ -219,6 +236,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <button id="dgift">🎁 Geschenkcode einlösen</button>
     <button id="dshop">🛍️ Shop &amp; Münzen</button>
     <button id="dme">🧑 Mein Avatar</button>
+    <button id="dbook">📖 Mein Lebensbuch</button>
+    <button id="dref">🤝 Freunde werben</button>
     <button id="dgive">🎀 Gesprächszeit verschenken</button>
     <button id="dacc">🔑 Mein Zugang (Gerät wechseln)</button>
     <button onclick="location.href='info.html'">🏠 Über Plauschpartner</button>
@@ -237,10 +256,15 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <div id="sbody"></div><div class="hint" id="smsg"></div>
   <div class="actions"><button class="btn ghost" data-close>Schließen</button></div>
 </div></div>
+<div id="xbox" class="modal hidden"><div class="mbox">
+  <h3 id="xtitle"></h3><div id="xbody"></div><div class="hint" id="xmsg"></div>
+  <div class="actions"><button class="btn ghost" data-close>Schließen</button></div>
+</div></div>
+<div id="printv" class="hidden"></div>
 <div id="games" class="modal hidden"><div class="mbox">
-  <h3>🎲 Spielen mit <span id="gname"></span></h3>
-  <p class="sub">Kostenlos ohne KI: 🪨 und 🎲. Die anderen Spiele spielt deine Figur live – jede Antwort zählt wie eine Nachricht.</p>
-  <button class="btn sec" id="gshop" style="width:100%;margin-bottom:8px">🛍️ Shop: Avatar, Geschenke &amp; Haustier-Sachen</button>
+  <h3>✨ Mehr mit <span id="gname"></span></h3>
+  <p class="sub">Spiele mit „kostenlos“ laufen ohne KI. Die anderen spielt deine Figur live – jede Antwort zählt wie eine Nachricht.</p>
+  <div class="gamelist" id="gmore"></div><h3>🎲 Spiele</h3>
   <div class="gamelist" id="glist"></div>
   <h3>🐾 Euer Haustier</h3>
   <div id="petbox"></div>
@@ -314,6 +338,7 @@ const $ = s => document.querySelector(s);
 const ls = { get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const urlp = new URLSearchParams(location.search);
+if (urlp.get("ref")) { try { localStorage.setItem("pp_refc", JSON.stringify(urlp.get("ref"))); } catch(e){} }
 
 /* ---------- Namen → Geschlecht ---------- */
 const FEM = "anna,anne,anja,andrea,angelika,anke,annette,antje,astrid,barbara,beate,bettina,birgit,brigitte,carina,carmen,carolin,charlotte,christa,christiane,christin,christina,claudia,cornelia,dagmar,daniela,doris,edith,elena,elisabeth,elke,ella,emilia,emily,emma,erika,eva,franziska,frieda,gabriele,gaby,gerda,gertrud,gisela,greta,hanna,hannah,heidi,heike,helena,helga,hildegard,ilse,inge,ingrid,irene,iris,jana,janina,jasmin,jennifer,jessica,johanna,julia,juliane,jutta,karin,karla,katharina,kathrin,katja,katrin,kerstin,klara,kristina,laura,lea,lena,leonie,lina,lisa,lotte,luise,lydia,maja,manuela,mareike,margarete,margit,maria,marie,marion,marlene,martina,melanie,melissa,mia,michelle,miriam,monika,nadine,natalie,nicole,nina,paula,petra,renate,rita,rosemarie,ruth,sabine,sabrina,sandra,sarah,silke,simone,sofia,sophie,stefanie,steffi,susanne,svenja,tanja,tina,ursula,ute,valentina,vanessa,vera,veronika,waltraud,yvonne".split(",");
@@ -366,6 +391,7 @@ function storyText(c){ // in die API-Felder packen
   const parts = [styleLine(c), c.job && "Beruf: "+c.job, c.home && "Wohnt in "+c.home, c.family && "Familie: "+c.family, c.quirks && "Eigenheiten: "+c.quirks,
     c.dialekt && c.dialekt !== "Hochdeutsch" && "Sprechweise: "+c.dialekt+" (dezent, gut verständlich)", c.story].filter(Boolean);
   const gs = giftText(c); if (gs) parts.unshift(gs);
+  const ht = homeText(c); if (ht) parts.unshift(ht);
   if (c.pet) parts.unshift("Ihr habt zusammen ein Fantasie-Haustier im Chat: " + PETS[c.pet.t][1] + " namens " + c.pet.n + " (Stufe " + petLvl(c.pet) + "). Erwähne es ab und zu liebevoll und mit Humor, aber nie mit Schuldgefühlen" + petItemsText(c.pet));
   return parts.join(". ").replace(/\.\s*\./g, ".").slice(0, 795);
 }
@@ -413,7 +439,7 @@ async function api(path, body){
   if (r.status === 401 && j.code) { ls.set("pp_code",""); $("#gate").classList.remove("hidden"); }
   return {ok:r.ok, status:r.status, j};
 }
-function setQuota(q){ if(!q) return; quota = q; let t;
+function setQuota(q){ if(!q) return; const first = !quota; quota = q; if (first) setTimeout(tryRef, 500); let t;
   if (q.passUntil) t = "Frei plaudern bis " + new Date(q.passUntil).toLocaleDateString("de-DE");
   else if (q.credits) t = q.credits + " Nachrichten Guthaben";
   else t = q.freeLeft + " Gratis-Nachrichten";
@@ -510,9 +536,9 @@ function setCurrent(id, fresh){
   document.body.classList.toggle("herz", cur.area === "herz");
   pic(cur, $("#cpic")); $("#cname").innerHTML = ""; $("#cname").append(cur.name + ", " + cur.look.age); const k = document.createElement("span"); k.className = "ki"; k.textContent = "KI"; $("#cname").append(k);
   $("#cdesc").innerHTML = "<span class='status'></span>" ; $("#cdesc").append((cur.job ? cur.job + " · " : "") + (cur.traits||[]).slice(0,2).join(", "));
-  if (!fresh) { log.innerHTML = ""; hist().forEach(m => bubbles(m.role, m.content, cur)); }
+  if (!fresh) { log.innerHTML = ""; hist().forEach(m => m.img ? imgBubble(m.img, m.content.replace(/\s*\[Ich habe dir ein KI-Fantasie-Foto[^\]]*\]/, ""), cur) : bubbles(m.role, m.content, cur)); }
   else { log.innerHTML = ""; const i = document.createElement("div"); i.className = "intro"; i.innerHTML = "<div class='big'></div>"; pic(cur, i.firstChild); log.append(i); if (cur.photo) { const b = document.createElement("div"); b.className = "kibadge"; b.textContent = "KI-generiertes Bild – keine echte Person"; log.append(b); } }
-  updRead(); quickReplies(); updPetBadge(); scrollEnd();
+  updRead(); quickReplies(); updPetBadge(); bookBar(); scrollEnd();
 }
 function quickReplies(){
   if (!cur) return;
@@ -540,13 +566,13 @@ async function sendText(t){
     bubble("user", t); adult = false; ls.set("pp_adult", false);
     note("Der Bereich Herz ist nur für Erwachsene ab 18. Deshalb endet dieses Gespräch hier. Im Bereich Plaudern findest du nette Gesprächspartner für alles andere – tippe oben auf ☰ und wähle „Alle Figuren ansehen“.");
     $("#txt").value = ""; return; }
-  const h = hist(); h.push({role:"user", content:t}); setHist(h); bubble("user", t);
+  const h = hist(); h.push({role:"user", content:t}); setHist(h); bubble("user", t); if (!/\(Spielregel/.test(t)) bookNote(t);
   $("#send").disabled = true; await sleep(400 + Math.random() * 700); const w = typing(cur); setStatus(cur, "schreibt …");
   const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:h.slice(-24)});
   w.remove(); $("#send").disabled = false; pic(cur, $("#cpic")); setStatus(cur);
   if (!ok) { h.pop(); setHist(h); log.lastChild && log.lastChild.remove(); $("#txt").value = t;
     if (status === 402) { setQuota(j); openBuy(j.error); } else if (status !== 401) note(j.error || "Fehler."); return; }
-  h.push({role:"assistant", content:j.reply}); setHist(h); speak(j.reply, cur); await deliver(j.reply, cur);
+  h.push({role:"assistant", content:j.reply}); setHist(h); speak(j.reply, cur); oneRead = false; await deliver(j.reply, cur);
   if (j.learned && j.learned.length) note("💭 " + cur.name + " merkt sich das.");
   setQuota(j);
 }
@@ -560,7 +586,7 @@ $("#send").onclick = go;
 let readOn = ls.get("pp_read", null), big = ls.get("pp_big", false);
 document.body.classList.toggle("big", big); $("#tbig").classList.toggle("on", big);
 $("#tbig").onclick = () => { big = !big; ls.set("pp_big", big); document.body.classList.toggle("big", big); $("#tbig").classList.toggle("on", big); };
-function readActive(){ return readOn === null ? !!(cur && cur.voice) : readOn; }
+function readActive(){ if (oneRead) return true; return readOn === null ? !!(cur && cur.voice) : readOn; }
 function updRead(){ $("#tread").classList.toggle("on", readActive()); }
 $("#tread").onclick = () => { readOn = !readActive(); ls.set("pp_read", readOn); updRead(); if (!readOn) { if (audio) audio.pause(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } };
 const VOICES = { oswald:"YyYOpSknZlewhHezK5bv", baerbel:"2u6kiLUHZQyWv9FSjahn", ben:"MMwckqU477oQxnAk1SgA", nadine:"Z7EQwZlWLHEUmVlc3zrw", finn:"6n4YmXLiuP4C7cZqYOJl", lina:"t0Y4hGP9K8xPIGau5ZuH", markus:"LUzaUbqkQoIF8hikIilf", irene:"MOOG1hZESAxDt4UaletY" };
@@ -639,6 +665,8 @@ $("#dbuy").onclick = () => { closeDrawer(); openBuy(); };
 $("#dgift").onclick = () => { closeDrawer(); openRedeem(); };
 $("#dshop").onclick = () => { closeDrawer(); openShop("gifts"); };
 $("#dme").onclick = () => { closeDrawer(); openShop("me"); };
+$("#dbook").onclick = () => { closeDrawer(); if (cur) openBook(); };
+$("#dref").onclick = () => { closeDrawer(); openRef(); };
 $("#dgive").onclick = () => { closeDrawer(); openBuy("Gesprächszeit verschenken"); $("#giftchk").checked = true; };
 $("#dacc").onclick = () => { closeDrawer(); $("#mykey").textContent = uid; $("#acc").classList.remove("hidden"); };
 
@@ -720,12 +748,14 @@ function gameList(){
     ["ssp", "🪨✂️📄 Schere, Stein, Papier", "kostenlos"], ["wuerfel", "🎲 Würfelduell", "kostenlos"],
     ["wer", "🕵️ Wer bin ich?", "Ja/Nein-Fragen raten"], ["luege", "🤥 2 Wahrheiten, 1 Lüge", "Wer flunkert hier?"],
     ["quiz", "🧠 Lustiges Quiz", "5 Fragen, A/B/C"], ["geschichte", "📖 Geschichte erfinden", "abwechselnd, Satz für Satz"],
-    ["kette", "🔤 Wörterkette", "letzter Buchstabe zählt"], ["lieber", "🤔 Was wärst du lieber?", "verrückte Entscheidungen"] ];
+    ["kette", "🔤 Wörterkette", "letzter Buchstabe zählt"], ["lieber", "🤔 Was wärst du lieber?", "verrückte Entscheidungen"],
+    ["sprueche", "🗣️ Sprichwörter ergänzen", "Gedächtnis · kostenlos"], ["rechnen", "➕ Kopfrechnen", "Gedächtnis · kostenlos"], ["gedaechtnis", "🧩 Gedächtnistraining", "5 bunte Aufgaben"] ];
   if (cur.area === "herz") g.push(["wop", "💌 Wahrheit oder Pflicht", "romantisch & harmlos"], ["date", "🌙 Fantasie-Date", "eine kleine Traumgeschichte"]);
   if (cur.area === "helfer") g.push(["geldquiz", "💶 Spar-Quiz", "Alltagswissen rund ums Geld"]);
   return g;
 }
 const RULES = {
+  gedaechtnis: "Mach mit mir ein freundliches Gedächtnistraining mit 5 abwechslungsreichen Aufgaben, immer nur EINE pro Nachricht: z. B. Wortfindung (Wörter mit einem Anfangsbuchstaben), Begriffe zu einem Oberbegriff, eine kleine Merkliste mit 5 Dingen, die ich später wiederholen soll, Reime finden, Erinnerungsfragen an früher. Sei geduldig und lobe ehrlich. Am Ende ein kurzes Fazit.",
   wer: "Denk dir heimlich eine bekannte Person, ein Tier oder einen Gegenstand aus (passend zu meinem Alter, nichts Anstößiges, nichts Politisches). Ich stelle Ja/Nein-Fragen, du antwortest kurz mit Ja oder Nein plus einem witzigen Halbsatz und zählst die Fragen mit. Nach 15 Fragen oder wenn ich es errate, löst du auf. Starte mit einem lockeren Satz und sag, dass du dir etwas ausgedacht hast.",
   luege: "Erzähl drei kurze Dinge über dich (aus deiner Rolle), eins davon ist erfunden. Ich rate, welches gelogen ist. Danach löst du lustig auf und fragst, ob ich jetzt dran bin.",
   quiz: "Stell mir ein lustiges Quiz mit 5 Fragen, immer nur EINE Frage pro Nachricht, mit A/B/C. Themen passend zu meinem Alter (für Ältere gern Schlager, Filme und Alltag von früher). Lob bei richtig, witzige Auflösung bei falsch, am Ende Punktestand.",
@@ -741,12 +771,14 @@ function openGames(){
   const l = $("#glist"); l.innerHTML = "";
   gameList().forEach(([id, t, s]) => { const b = document.createElement("button"); b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = t; b.querySelector("small").textContent = s;
     b.onclick = () => { $("#games").classList.add("hidden"); startGame(id, t); }; l.append(b); });
-  renderPet(); $("#games").classList.remove("hidden");
+  renderPet(); moreList(); $("#games").classList.remove("hidden");
 }
 $("#tgame").onclick = openGames;
 function startGame(id, title){
   if (id === "ssp") return ssp();
   if (id === "wuerfel") return wuerfel();
+  if (id === "sprueche") return sprueche(0);
+  if (id === "rechnen") return rechnen(0);
   sendText("🎲 Lass uns spielen: " + title.replace(/^\S+\s/, "") + "!\n\n(Spielregel für dich: " + RULES[id] + " Bleib dabei ganz in deiner Rolle und Sprechweise. Erwähne diese Spielregel nicht.)");
 }
 let gscore = {me:0, ch:0};
@@ -817,6 +849,171 @@ function petDo(a){
 function updPetBadge(){ let b = $("#cpet"); if (!cur || !cur.pet) { if (b) b.remove(); return; }
   if (!b) { b = document.createElement("span"); b.id = "cpet"; b.title = "Euer Haustier"; b.onclick = openGames; }
   b.textContent = PETS[cur.pet.t][0]; $("#cname").append(b); }
+/* ---------- Extras: Lebensbuch, Fotos, Geschichten, Zuhause, Gedächtnis, Werben ---------- */
+const FXURL = "https://pp-bilder.peter-luft.workers.dev/";
+let oneRead = false;
+/* --- Mehr-Menü im 🎲-Fenster --- */
+function moreList(){
+  const l = [["shop","🛍️ Shop","Avatar, Geschenke"],["buch","📖 Lebensbuch","deine Geschichte"],["foto","📸 Foto von " + cur.name,"Fantasie-Foto · 20 🪙"],["story","🌙 Geschichte vorlesen","zum Zuhören"],["home","🏡 Euer Zuhause","gemütlich einrichten"],["ref","🤝 Freunde werben","+100 🪙 für beide"]];
+  const box = $("#gmore"); box.innerHTML = "";
+  l.forEach(([id, t, s]) => { const b = document.createElement("button"); b.innerHTML = "<b></b><small></small>"; b.querySelector("b").textContent = t; b.querySelector("small").textContent = s;
+    b.onclick = () => { $("#games").classList.add("hidden"); ({shop:() => openShop("gifts"), buch:openBook, foto:openFoto, story:openStory, home:openHome, ref:openRef})[id](); }; box.append(b); });
+}
+function openX(title, html){ $("#xtitle").textContent = title; $("#xbody").innerHTML = html || ""; $("#xmsg").textContent = ""; $("#xbox").classList.remove("hidden"); return $("#xbody"); }
+/* --- Gedächtnistraining (gratis, ohne KI) --- */
+const SPRUECHE = [["Morgenstund hat","Gold im Mund"],["Wer zuletzt lacht,","lacht am besten"],["Aller Anfang","ist schwer"],["Übung macht","den Meister"],["Ende gut,","alles gut"],["Wer rastet,","der rostet"],["Lügen haben","kurze Beine"],["Der frühe Vogel","fängt den Wurm"],["Ohne Fleiß","kein Preis"],["Was Hänschen nicht lernt,","lernt Hans nimmermehr"],["Kleider machen","Leute"],["Viele Köche","verderben den Brei"],["Wer anderen eine Grube gräbt,","fällt selbst hinein"],["Der Apfel fällt nicht","weit vom Stamm"],["In der Ruhe","liegt die Kraft"],["Reden ist Silber,","Schweigen ist Gold"],["Wer A sagt,","muss auch B sagen"],["Eile mit","Weile"],["Hunde, die bellen,","beißen nicht"],["Steter Tropfen","höhlt den Stein"],["Geteilte Freude","ist doppelte Freude"],["Ein Unglück kommt","selten allein"],["Neue Besen","kehren gut"],["Wie man sich bettet,","so liegt man"],["Was du heute kannst besorgen,","das verschiebe nicht auf morgen"],["Gut Ding","will Weile haben"],["Wo ein Wille ist,","ist auch ein Weg"],["Wer nicht wagt,","der nicht gewinnt"],["Besser spät","als nie"],["Hochmut kommt","vor dem Fall"]];
+function shuffle(a){ return a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]); }
+async function sprueche(n){
+  n = n || 0; if (n === 0) gscore = {me:0, ch:0};
+  if (n >= 5) { await say("Geschafft! " + gscore.me + " von 5 richtig. " + (gscore.me >= 4 ? du("Du bist ja ein echter Sprichwort-Profi! 👏", "Sie sind ja ein echter Sprichwort-Profi! 👏") : du("Das war schon gut – nächstes Mal klappt's noch besser!", "Das war schon gut – nächstes Mal klappt's noch besser!")), cur); return quickReplies(); }
+  const s = pick(SPRUECHE), wrong = shuffle(SPRUECHE.filter(x => x !== s)).slice(0, 2).map(x => x[1]);
+  await say((n === 0 ? du("Ich sag den Anfang, du ergänzt! ", "Ich sage den Anfang, Sie ergänzen! ") : "") + "„" + s[0] + " …“", cur, 700);
+  chips(shuffle([s[1], ...wrong]).map(x => [x, x]).concat([["Aufhören", "stop"]]), async (v, l) => {
+    if (v === "stop") { await say("Gern wieder! 😊", cur); return quickReplies(); }
+    bubble("user", l); const ok = v === s[1]; if (ok) gscore.me++;
+    await say(ok ? pick(["Richtig! 👍", "Genau so! 😊", "Bravo!"]) : "Fast! Es heißt: „" + s[0] + " " + s[1] + "“.", cur, 600); sprueche(n + 1); });
+}
+async function rechnen(n){
+  n = n || 0; if (n === 0) gscore = {me:0, ch:0};
+  if (n >= 5) { await say("Fertig! " + gscore.me + " von 5 richtig – " + (gscore.me >= 4 ? "super im Kopf! 🧠" : "gut trainiert! 💪"), cur); return quickReplies(); }
+  const op = pick(["+", "−", "×"]); let a, b, r;
+  if (op === "+") { a = 5 + Math.floor(Math.random() * 60); b = 5 + Math.floor(Math.random() * 40); r = a + b; }
+  else if (op === "−") { a = 20 + Math.floor(Math.random() * 80); b = 3 + Math.floor(Math.random() * (a - 5)); r = a - b; }
+  else { a = 2 + Math.floor(Math.random() * 9); b = 2 + Math.floor(Math.random() * 9); r = a * b; }
+  const opts = shuffle([r, r + pick([1, 2, 10]), r - pick([1, 2, 10])]);
+  await say((n === 0 ? "Kleines Kopfrechnen! " : "") + "Was ist " + a + " " + op + " " + b + "?", cur, 600);
+  chips(opts.map(x => [String(x), x]).concat([["Aufhören", "stop"]]), async (v, l) => {
+    if (v === "stop") { await say("Gern wieder! 😊", cur); return quickReplies(); }
+    bubble("user", l); const ok = v === r; if (ok) gscore.me++;
+    await say(ok ? pick(["Stimmt! 👍", "Richtig gerechnet!", "Blitzschnell! ⚡"]) : "Knapp daneben – es sind " + r + ".", cur, 600); rechnen(n + 1); });
+}
+/* --- Lebensbuch --- */
+const CHAPTERS = [["kindheit","Kindheit & Elternhaus"],["schule","Schulzeit"],["jugend","Jugend & erste Liebe"],["beruf","Arbeit & Beruf"],["familie","Familie & Kinder"],["heimat","Heimat & Zuhause"],["feste","Feste & Traditionen"],["schwer","Schwere Zeiten & was half"],["glueck","Die schönsten Momente"],["rat","Was ich weitergeben möchte"]];
+let book = ls.get("pp_book", {title:"", ch:{}});
+let bookMode = ls.get("pp_bookmode", null);
+function saveBook(){ ls.set("pp_book", book); }
+function bookBar(){ const b = $("#bookbar"); if (bookMode && cur && bookMode.fig === cur.id) { b.classList.remove("hidden"); b.innerHTML = "📖 Lebensbuch · <b></b> · "; b.querySelector("b").textContent = CHAPTERS.find(c => c[0] === bookMode.cid)[1]; const a = document.createElement("a"); a.textContent = "Kapitel abschließen"; a.onclick = endChapter; b.append(a); } else b.classList.add("hidden"); }
+function openBook(){
+  const B = openX("📖 Mein Lebensbuch");
+  B.innerHTML = "<p class='sub'>" + cur.name + " stellt dir in Ruhe Fragen zu deinem Leben – Kapitel für Kapitel. Deine Antworten bleiben auf deinem Gerät. Am Ende wird daraus ein schönes Buch, z. B. als Geschenk für die Familie.</p><label>Titel</label><input class='inp' id='btitle' maxlength='60' placeholder='z. B. Mein Leben – erzählt von Oma Inge'><div id='blist' style='margin-top:10px'></div><div class='actions'><button class='btn' id='bview'>👀 Buch ansehen</button></div>";
+  $("#btitle").value = book.title || ""; $("#btitle").oninput = e => { book.title = e.target.value; saveBook(); };
+  CHAPTERS.forEach(([id, n]) => { const c = book.ch[id] || {}, cnt = (c.notes || []).length; const d = document.createElement("div"); d.className = "memli";
+    const s = document.createElement("span"); s.textContent = (c.text ? "✅ " : cnt ? "✏️ " : "○ ") + n + (cnt ? " (" + cnt + " Antworten)" : ""); const bx = document.createElement("span");
+    const b1 = document.createElement("button"); b1.className = "btn ghost"; b1.textContent = cnt ? "weiter" : "starten"; b1.onclick = () => startChapter(id); bx.append(b1);
+    if (cnt) { const b2 = document.createElement("button"); b2.className = "btn ghost"; b2.textContent = c.text ? "neu schreiben" : "schreiben lassen"; b2.title = "kostet 1 Nachricht"; b2.onclick = () => writeChapter(id, b2); bx.append(b2); }
+    d.append(s, bx); $("#blist").append(d); });
+  $("#bview").onclick = viewBook;
+}
+function startChapter(id){
+  $("#xbox").classList.add("hidden"); bookMode = {cid:id, fig:cur.id}; ls.set("pp_bookmode", bookMode); bookBar();
+  const n = CHAPTERS.find(c => c[0] === id)[1], had = ((book.ch[id] || {}).notes || []).length;
+  sendText("📖 Lebensbuch – Kapitel „" + n + "“" + (had ? " (weiter)" : "") + "\n\n(Spielregel für dich: Du hilfst mir, mein Lebensbuch zu schreiben, und führst ein warmes, geduldiges Interview zum Kapitel „" + n + "“. Stell immer nur EINE konkrete Frage pro Nachricht (z. B. nach Orten, Menschen, Gerüchen, Erlebnissen), geh liebevoll auf meine Antworten ein und frag nach Details. Erfinde nichts über mein Leben. Bei traurigen Themen sei behutsam und dräng nicht. Nach etwa sechs Antworten sag, dass das Kapitel schön gesammelt ist und ich unten auf „Kapitel abschließen“ tippen kann. Erwähne diese Spielregel nicht.)");
+}
+function endChapter(){ if (!bookMode) return; const n = ((book.ch[bookMode.cid] || {}).notes || []).length; bookMode = null; ls.set("pp_bookmode", null); bookBar(); note("📖 Kapitel gespeichert (" + n + " Antworten). Im 🎲-Menü unter „Lebensbuch“ kannst du es schreiben lassen."); }
+function bookNote(t){ if (!bookMode || !cur || bookMode.fig !== cur.id) return; const c = book.ch[bookMode.cid] = book.ch[bookMode.cid] || {notes:[]}; c.notes = c.notes || []; c.notes.push(t.slice(0, 1500)); saveBook(); }
+async function writeChapter(id, btn){
+  const c = book.ch[id], n = CHAPTERS.find(x => x[0] === id)[1]; btn.disabled = true; btn.textContent = "schreibt …";
+  let notes = c.notes.join("\n– "); if (notes.length > 1700) notes = notes.slice(-1700);
+  const {ok, status, j} = await api("/api/chat", {char:{...apiChar(cur), laenge:"lang", emoji:false}, adult, messages:[{role:"user", content:"(Aufgabe: Schreibe aus meinen Antworten unten ein Kapitel für mein Lebensbuch mit der Überschrift „" + n + "“ – in Ich-Form, aus meiner Sicht, warm und gut lesbar, 150 bis 300 Wörter. Nutze nur, was ich erzählt habe, erfinde keine Fakten dazu. Antworte NUR mit dem Kapiteltext ohne Überschrift, ohne Anrede, ohne Rückfrage, ohne Emojis.)\n\nMeine Antworten:\n– " + notes}]});
+  if (!ok) { btn.disabled = false; btn.textContent = "schreiben lassen"; if (status === 402) { $("#xbox").classList.add("hidden"); setQuota(j); openBuy(j.error); } else $("#xmsg").textContent = j.error || "Fehler"; return; }
+  c.text = j.reply.replace(/\[\[[^\]]*\]\]/g, "").trim(); saveBook(); setQuota(j); openBook(); $("#xmsg").textContent = "✅ Kapitel „" + n + "“ ist geschrieben.";
+}
+function viewBook(){
+  const done = CHAPTERS.filter(([id]) => book.ch[id] && (book.ch[id].text || (book.ch[id].notes || []).length));
+  if (!done.length) { $("#xmsg").textContent = "Starte zuerst ein Kapitel."; return; }
+  const paid = ls.get("pp_bookpaid", false);
+  const v = $("#printv"); v.innerHTML = ""; const top = document.createElement("div"); top.className = "pvbar noprint";
+  const close = document.createElement("button"); close.className = "btn ghost"; close.textContent = "← Zurück"; close.onclick = () => v.classList.add("hidden"); top.append(close);
+  const pr = document.createElement("button"); pr.className = "btn";
+  if (paid) { pr.textContent = "🖨️ Drucken / als PDF speichern"; pr.onclick = () => window.print(); }
+  else { pr.textContent = "📄 Als PDF & zum Drucken freischalten – 500 🪙"; pr.onclick = () => twoTap(pr, "Für 500 🪙 freischalten?", async () => { const r = await api("/api/buy", {item:"x_buch"}); if (r.j && r.j.coins !== undefined) setQuota(r.j); if (r.ok) { ls.set("pp_bookpaid", true); viewBook(); } else { v.classList.add("hidden"); $("#xbox").classList.add("hidden"); openShop("coins"); $("#smsg").textContent = "Für das Lebensbuch brauchst du 500 Münzen (z. B. Paket 550 Münzen):"; } }); }
+  top.append(pr); v.append(top);
+  const pg = document.createElement("div"); pg.className = "book";
+  const h = document.createElement("h1"); h.textContent = book.title || "Mein Lebensbuch"; pg.append(h);
+  const sub = document.createElement("p"); sub.className = "bsub"; sub.textContent = "Erinnerungen, aufgeschrieben im Gespräch · " + new Date().getFullYear(); pg.append(sub);
+  done.forEach(([id, n]) => { const c = book.ch[id]; const h2 = document.createElement("h2"); h2.textContent = n; pg.append(h2);
+    (c.text || c.notes.join("\n\n")).split(/\n\s*\n/).forEach(t => { const p = document.createElement("p"); p.textContent = t; pg.append(p); }); });
+  if (!paid) { const wm = document.createElement("div"); wm.className = "wm"; wm.textContent = "Vorschau"; pg.append(wm); }
+  const f = document.createElement("p"); f.className = "bsub"; f.textContent = "Mit Unterstützung einer KI (plauschpartner.de) in Worte gefasst."; pg.append(f);
+  v.append(pg); v.classList.remove("hidden"); v.scrollTop = 0;
+}
+/* --- Fantasie-Fotos --- */
+const FOTOS = [["garten","🌷 Garten","Schau mal, so sieht mein Garten heute aus 🌷"],["kuchen","🍰 Kuchen","Frisch gebacken – riechst du's bis zu dir? 🍰"],["kaffee","☕ Kaffeepause","Meine kleine Kaffeepause gerade ☕"],["fruehstueck","🥐 Frühstück","So hab ich heute gefrühstückt 😋"],["stollen","🎄 Stollen","Der erste Stollen dieses Jahr! 🎄"],["weihnachten","🎄 Weihnachtsstube","Bei mir ist es schon richtig weihnachtlich ✨"],["schnee","❄️ Winterabend","Guck mal, wie schön es draußen gerade ist ❄️"],["wald","🌲 Waldspaziergang","Von meinem Spaziergang vorhin 🌲"],["see","🌅 Sonnenuntergang","Den Sonnenuntergang wollte ich dir zeigen 🌅"],["markt","🏘️ Marktplatz","War heute in der Stadt – hübsch, oder?"],["lesen","📚 Leseecke","Mein Lieblingsplatz zum Lesen 📚"],["werkstatt","🔧 Werkstatt","Hier bastle ich am liebsten 🔧"]];
+const FOTOS_HERZ = [["dinner","🕯️ Dinner für zwei","Stell dir vor, wir zwei hier … 🕯️"],["strand","🏖️ Strand","Hier würde ich gern mit dir sitzen 🏖️"]];
+function openFoto(){
+  const B = openX("📸 Foto von " + cur.name);
+  B.innerHTML = "<p class='sub'>" + cur.name + " schickt dir ein Fantasie-Foto aus " + (cur.gender === "männlich" ? "seinem" : "ihrem") + " Alltag. Die Bilder sind KI-generiert (ohne Personen). Je Foto 20 🪙 · zweimal tippen.</p><div class='items' id='fl'></div>";
+  let l = FOTOS.slice(); if (cur.area === "herz") l = FOTOS_HERZ.concat(l);
+  if (cur.pet) l.unshift([cur.pet.t, PETS[cur.pet.t][0] + " " + cur.pet.n, "Schau mal, " + cur.pet.n + " heute! 😍"]);
+  l.forEach(([s, n, cap]) => { const b = document.createElement("button"); b.innerHTML = "<span class='em'></span><span></span><small>20 🪙</small>"; b.children[0].textContent = n.split(" ")[0]; b.children[1].textContent = n.split(" ").slice(1).join(" "); b.onclick = () => twoTap(b, "Für 20 🪙?", () => getFoto(s, cap, b)); $("#fl").append(b); });
+}
+async function getFoto(s, cap, btn){
+  btn.textContent = "Moment …"; $("#xmsg").textContent = "📸 " + cur.name + " macht ein Foto …";
+  let r, j = {}; try { r = await fetch(FXURL + "foto", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({uid, code, s})}); j = await r.json(); } catch(e) { $("#xmsg").textContent = "Keine Verbindung."; return; }
+  if (quota && j.coins !== undefined) { quota.coins = j.coins; setQuota(quota); }
+  if (!r.ok) { if (r.status === 402) { $("#xbox").classList.add("hidden"); openShop("coins"); $("#smsg").textContent = "Für ein Foto brauchst du 20 Münzen:"; } else $("#xmsg").textContent = j.error || "Fehler"; return; }
+  $("#xbox").classList.add("hidden");
+  const c = cur.anrede === "Sie" ? cap.replace(/\bdu\b/g, "Sie").replace(/\bdir\b/g, "Ihnen").replace(/riechst/g, "riechen Sie").replace(/Schau/g, "Schauen Sie").replace(/Guck/g, "Schauen Sie") : cap;
+  const h = hist(); h.push({role:"assistant", content:c + " [Ich habe dir ein KI-Fantasie-Foto geschickt: " + s + "]", img:j.name}); setHist(h);
+  const t = typing(cur); await sleep(1200); t.remove(); imgBubble(j.name, c, cur);
+}
+function imgBubble(name, caption, ch){
+  const row = bubble("assistant", caption, ch), m = row.querySelector(".msg");
+  const im = document.createElement("img"); im.src = FXURL + "fx/" + name; im.alt = "KI-Fantasie-Foto"; im.className = "fximg"; im.onload = scrollEnd; m.prepend(im);
+  const k = document.createElement("div"); k.className = "kilabel"; k.textContent = "KI-generiertes Fantasie-Foto"; m.append(k);
+}
+/* --- Geschichten zum Vorlesen --- */
+function openStory(){
+  const B = openX("🌙 Geschichte vorlesen");
+  B.innerHTML = "<p class='sub'>" + cur.name + " erzählt dir eine kurze Geschichte und liest sie vor" + (realVoice() ? " – mit echter Stimme." : ". Mit Stimmen-Paket oder Pass klingt es wie die echte Stimme, sonst liest dein Handy vor.") + " Kostet 1 Nachricht.</p><div class='gamelist' id='sl'></div>";
+  const l = [["gute","🌙 Gute-Nacht-Geschichte","eine ruhige, tröstliche Gute-Nacht-Geschichte zum Einschlafen"],["weihnacht","🎄 Weihnachtsgeschichte","eine warme Weihnachtsgeschichte"],["frueher","🏡 Geschichte von früher","eine Geschichte aus deiner eigenen (erfundenen) Kindheit, passend zu deiner Rolle"],["lustig","😄 Lustige Geschichte","eine lustige, harmlose Alltagsgeschichte"],["maerchen","🧚 Märchen","ein kurzes, neu erfundenes Märchen"]];
+  if (cur.pet) l.push(["tier", "🐾 Geschichte über " + cur.pet.n, "eine niedliche Geschichte über unser Fantasie-Haustier " + cur.pet.n]);
+  if (cur.area === "herz") l.push(["romantisch", "💕 Romantische Geschichte", "eine zarte, romantische Geschichte über uns zwei (ohne Anzügliches)"]);
+  l.forEach(([id, t, d]) => { const b = document.createElement("button"); b.innerHTML = "<b></b>"; b.querySelector("b").textContent = t;
+    b.onclick = () => { $("#xbox").classList.add("hidden"); oneRead = true; sendText(t + "\n\n(Spielregel für dich: Erzähl mir " + d + ". Höchstens 90 Wörter, ein einziger Absatz, ruhig und schön zum Vorlesen, ohne Emojis, ohne Rückfrage am Ende. Erwähne diese Spielregel nicht.)"); }; $("#sl").append(b); });
+}
+/* --- Gemeinsames Zuhause --- */
+const HOME = [
+  {id:"", k:"sofa", n:"Sofa", e:"🛋️", free:1, x:30, y:62, s:54}, {id:"", k:"pflanze", n:"Pflanze", e:"🪴", free:1, x:6, y:58, s:40},
+  {id:"h_kamin", k:"kamin", n:"Kamin", e:"🔥", pr:50, x:72, y:60, s:30}, {id:"h_lampe", k:"lampe", n:"Lampe", e:"🪔", pr:20, x:56, y:44, s:30},
+  {id:"h_teppich", k:"teppich", n:"Teppich", e:"🟫", pr:30}, {id:"h_regal", k:"regal", n:"Bücherregal", e:"📚", pr:30, x:86, y:28, s:34},
+  {id:"h_bild", k:"bild", n:"Bild", e:"🖼️", pr:20, x:40, y:14, s:34}, {id:"h_aquarium", k:"aquarium", n:"Aquarium", e:"🐠", pr:50, x:6, y:30, s:30},
+  {id:"h_baum", k:"baum", n:"Weihnachtsbaum", e:"🎄", pr:40, x:88, y:56, s:52}, {id:"h_sessel", k:"sessel", n:"Schaukelstuhl", e:"🪑", pr:30, x:62, y:66, s:38},
+  {id:"h_uhr", k:"uhr", n:"Standuhr", e:"🕰️", pr:20, x:22, y:16, s:30}, {id:"h_radio", k:"radio", n:"Radio", e:"📻", pr:30, x:86, y:16, s:24},
+  {id:"h_kerzen", k:"kerzen", n:"Kerzen", e:"🕯️", pr:20, x:52, y:60, s:22}, {id:"h_tapete", k:"tapete", n:"Blümchentapete", e:"🌼", pr:30} ];
+const WALLS = ["#f3e3cf", "#dfe9e2", "#e5e1f0", "#f6dcd6"];
+function homeOf(c){ c.home = c.home || {wall:WALLS[0], on:["sofa","pflanze"]}; return c.home; }
+function homeText(c){ if (!c.home) return ""; const l = HOME.filter(h => c.home.on.includes(h.k)).map(h => h.n); return l.length ? "Ihr habt euch im Chat ein gemeinsames Fantasie-Zuhause eingerichtet mit: " + l.join(", ") + ". " : ""; }
+function drawRoom(c){
+  const h = homeOf(c), on = k => h.on.includes(k);
+  let html = "<div class='room" + (on("tapete") ? " tap" : "") + "' style='--wall:" + h.wall + "'><div class='win'></div><div class='floor'></div>" + (on("teppich") ? "<div class='rug'></div>" : "") + (on("kamin") ? "<div class='fire'></div>" : "");
+  HOME.forEach(it => { if (it.x === undefined || !on(it.k)) return; html += "<span class='ri' style='left:" + it.x + "%;top:" + it.y + "%;font-size:" + it.s + "px'>" + it.e + "</span>"; });
+  if (c.pet) html += "<span class='ri' style='left:" + (on("teppich") ? 44 : 36) + "%;top:" + (on("teppich") ? 76 : 60) + "%;font-size:30px'>" + PETS[c.pet.t][0] + "</span>";
+  const gifts = GIFTS.filter(g => (c.gifts || {})[g.id]).map(g => g.e).join("");
+  if (gifts && on("regal")) html += "<span class='ri' style='left:70%;top:6%;font-size:15px'>" + gifts.slice(0, 12) + "</span>";
+  return html + "</div>";
+}
+function openHome(){
+  const B = openX("🏡 Euer Zuhause"); const h = homeOf(cur);
+  B.innerHTML = drawRoom(cur) + "<label>Wandfarbe</label><div class='opts' id='hw'></div><p class='sub' style='margin-top:10px'>Einrichten – tippen zum Hinstellen oder Wegräumen:</p><div class='items' id='hi'></div>";
+  WALLS.forEach(w => { const b = document.createElement("button"); b.style.cssText = "background:" + w + ";width:34px;height:30px"; if (h.wall === w) b.classList.add("on"); b.onclick = () => { h.wall = w; saveCur(); openHome(); }; $("#hw").append(b); });
+  HOME.forEach(it => { const owned = it.free || owns(it.id), here = h.on.includes(it.k);
+    const tog = () => { if (here) h.on = h.on.filter(k => k !== it.k); else h.on.push(it.k); saveCur(); openHome(); };
+    itemBtn($("#hi"), it, owned, owned ? tog : async () => { if (await buyItem(it.id)) { h.on.push(it.k); saveCur(); openHome(); $("#xmsg").textContent = "🎉 " + it.n + " steht jetzt bei euch!"; } else { $("#xbox").classList.add("hidden"); openShop("coins"); } }, owned ? (here ? "steht da ✓" : (it.free ? "gratis · hinstellen" : "hinstellen")) : null); });
+}
+/* --- Freunde werben --- */
+async function openRef(){
+  const B = openX("🤝 Freunde werben", "<p class='sub'>Wird geladen …</p>");
+  const {ok, j} = await api("/api/refcode", {});
+  if (!ok) { B.innerHTML = "<p class='sub'>Gerade nicht erreichbar.</p>"; return; }
+  const link = SITE + "?ref=" + j.code;
+  B.innerHTML = "<p class='sub'>Empfiehl Plauschpartner weiter! Sobald deine Freundin oder dein Freund zum ersten Mal etwas kauft, bekommt ihr <b>beide 100 Münzen</b>.</p><div class='code' id='rcd'></div><div class='hint' style='text-align:center;margin-top:6px' id='rlk'></div><div class='actions'><button class='btn' id='rshare'>📤 Link teilen</button></div><p class='hint'>Bisher geworben: " + (j.refs || 0) + "</p><label>Code von jemand anderem einlösen</label><div style='display:flex;gap:8px'><input class='inp' id='rin' maxlength='8' placeholder='z. B. ABC234'><button class='btn sec' id='rgo2'>Einlösen</button></div>";
+  $("#rcd").textContent = j.code; $("#rlk").textContent = link;
+  $("#rshare").onclick = async () => { const t = "Ich plaudere bei Plauschpartner mit herzlichen KI-Gesprächspartnern – probier's aus, 20 Nachrichten sind gratis: "; try { if (navigator.share) await navigator.share({title:"Plauschpartner", text:t, url:link}); else { await navigator.clipboard.writeText(t + link); $("#xmsg").textContent = "Link kopiert!"; } } catch(e){} };
+  $("#rgo2").onclick = async () => { const r = await api("/api/ref", {ref:$("#rin").value}); $("#xmsg").textContent = r.ok ? "✅ Eingelöst! Bei deinem ersten Kauf bekommt ihr beide 100 Münzen." : "❌ " + (r.j.error || "Fehler"); if (r.ok) ls.set("pp_refdone", true); };
+}
+async function tryRef(){ const c = ls.get("pp_refc", ""); if (!c || ls.get("pp_refdone", false)) return; ls.set("pp_refdone", true); await api("/api/ref", {ref:c}); }
+
 /* ---------- Shop: Münzen, Avatar, Geschenke, Haustier ---------- */
 let me = ls.get("pp_me", null);
 const AVSHOP = [
@@ -868,7 +1065,7 @@ function twoTap(btn, label, fn){ // erster Tipp: nachfragen, zweiter: kaufen
 }
 let shopCur = "gifts";
 function openShop(tab){ $("#smsg").textContent = ""; $("#scoins").textContent = "🪙 " + coins(); shopTab(tab || "gifts"); $("#shop").classList.remove("hidden"); }
-$("#gshop").onclick = () => { $("#games").classList.add("hidden"); openShop("gifts"); };
+
 function shopTab(t){
   shopCur = t; askEl = null; $("#scoins").textContent = "🪙 " + coins();
   const tabs = [["me","🧑 Mein Avatar"],["gifts","🎁 Geschenke" + (cur ? " für " + cur.name : "")],["pet","🐾 Haustier"],["coins","🪙 Münzen"]];
