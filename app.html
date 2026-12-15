@@ -982,8 +982,8 @@ const HOME = [
   {id:"h_uhr", k:"uhr", n:"Standuhr", e:"🕰️", pr:20, x:22, y:16, s:30}, {id:"h_radio", k:"radio", n:"Radio", e:"📻", pr:30, x:86, y:16, s:24},
   {id:"h_kerzen", k:"kerzen", n:"Kerzen", e:"🕯️", pr:20, x:52, y:60, s:22}, {id:"h_tapete", k:"tapete", n:"Blümchentapete", e:"🌼", pr:30} ];
 const WALLS = ["#f3e3cf", "#dfe9e2", "#e5e1f0", "#f6dcd6"];
-function homeOf(c){ c.home = c.home || {wall:WALLS[0], on:["sofa","pflanze"]}; return c.home; }
-function homeText(c){ if (!c.home) return ""; const l = HOME.filter(h => c.home.on.includes(h.k)).map(h => h.n); return l.length ? "Ihr habt euch im Chat ein gemeinsames Fantasie-Zuhause eingerichtet mit: " + l.join(", ") + ". " : ""; }
+function homeOf(c){ if (!c.room || !Array.isArray(c.room.on)) c.room = {wall:WALLS[0], on:["sofa","pflanze"]}; return c.room; }
+function homeText(c){ if (!c.room || !Array.isArray(c.room.on)) return ""; const l = HOME.filter(h => c.room.on.includes(h.k)).map(h => h.n); return l.length ? "Ihr habt euch im Chat ein gemeinsames Fantasie-Zuhause eingerichtet mit: " + l.join(", ") + ". " : ""; }
 function drawRoom(c){
   const h = homeOf(c), on = k => h.on.includes(k);
   let html = "<div class='room" + (on("tapete") ? " tap" : "") + "' style='--wall:" + h.wall + "'><div class='win'></div><div class='floor'></div>" + (on("teppich") ? "<div class='rug'></div>" : "") + (on("kamin") ? "<div class='fire'></div>" : "");
