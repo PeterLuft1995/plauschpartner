@@ -336,6 +336,7 @@ const SITE = location.origin + location.pathname;
 const A = window.PPAvatar;
 const $ = s => document.querySelector(s);
 const ls = { get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pick = a => a[Math.floor(Math.random()*a.length)];
 const urlp = new URLSearchParams(location.search);
 if (urlp.get("ref")) { try { localStorage.setItem("pp_refc", JSON.stringify(urlp.get("ref"))); } catch(e){} }
@@ -502,6 +503,7 @@ async function onbInput(t){
   }
 }
 async function askMode(){
+  if (onb.mode === "buch") { onb.area = "senior"; onb.g = "m"; await say("Wie schön, dass du dein Lebensbuch beginnen möchtest, " + onb.name + "! Ich stelle dir gleich eine liebe Gesprächspartnerin vor, die dir in Ruhe Fragen stellt."); return askAge(); }
   if (onb.mode === "herz" || onb.mode === "senior" || onb.mode === "helfer") { onb.area = onb.mode; return askAge(); }
   await say("Schön, dich kennenzulernen, " + onb.name + "! Worauf hast du gerade Lust?");
   chips([["☕ Einfach plaudern", "senior"], ["💗 Ein bisschen flirten (ab 18)", "herz"], ["📄 Hilfe bei Geld & Papierkram", "helfer"]], (v, l) => { bubble("user", l); onb.area = v; if (v === "herz") document.body.classList.add("herz"); askAge(); });
@@ -522,9 +524,10 @@ async function createFromOnb(band){
   const f = pickFig(onb.g, onb.area, band); const c = f ? fromFig(f, onb.name) : makeChar(onb.g, onb.area, band, onb.name);
   chars.push(c); ls.set("pp_chars", chars); syncUp();
   await say("Einen Moment, ich stelle dir jemanden vor …", null, 700);
-  onb = null; $("#txt").placeholder = "Schreib etwas …";
+  const wasBook = onb.mode === "buch"; onb = null; $("#txt").placeholder = "Schreib etwas …";
   setCurrent(c.id, true);
-  firstHello();
+  await firstHello();
+  if (wasBook) { note("📖 Dein Lebensbuch: Wähle ein Kapitel und tippe auf „starten“."); openBook(); }
 }
 
 /* ---------- Gespräch ---------- */
@@ -889,53 +892,158 @@ async function rechnen(n){
 }
 /* --- Lebensbuch --- */
 const CHAPTERS = [["kindheit","Kindheit & Elternhaus"],["schule","Schulzeit"],["jugend","Jugend & erste Liebe"],["beruf","Arbeit & Beruf"],["familie","Familie & Kinder"],["heimat","Heimat & Zuhause"],["feste","Feste & Traditionen"],["schwer","Schwere Zeiten & was half"],["glueck","Die schönsten Momente"],["rat","Was ich weitergeben möchte"]];
+const BOOKURL = "https://pp-buch.peter-luft.workers.dev";
 let book = ls.get("pp_book", {title:"", ch:{}});
 let bookMode = ls.get("pp_bookmode", null);
 function saveBook(){ ls.set("pp_book", book); }
+/* Fotos im Gerät (IndexedDB) */
+const FDB = { db:null,
+  open(){ return this.db ? Promise.resolve(this.db) : new Promise((ok, no) => { const r = indexedDB.open("pp_lebensbuch", 1); r.onupgradeneeded = () => r.result.createObjectStore("fotos", {keyPath:"id"}); r.onsuccess = () => ok(this.db = r.result); r.onerror = () => no(r.error); }); },
+  async all(){ const db = await this.open(); return new Promise(ok => { const q = db.transaction("fotos").objectStore("fotos").getAll(); q.onsuccess = () => ok((q.result || []).sort((a, b) => a.t - b.t)); q.onerror = () => ok([]); }); },
+  async put(f){ const db = await this.open(); return new Promise(ok => { const t = db.transaction("fotos", "readwrite"); t.objectStore("fotos").put(f); t.oncomplete = ok; t.onerror = ok; }); },
+  async del(id){ const db = await this.open(); return new Promise(ok => { const t = db.transaction("fotos", "readwrite"); t.objectStore("fotos").delete(id); t.oncomplete = ok; t.onerror = ok; }); } };
+function shrink(file){ return new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { const s = Math.min(1, 1400 / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.82)); }; im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u; }); }
+function bookDone(){ return CHAPTERS.filter(([id]) => book.ch[id] && (book.ch[id].text || (book.ch[id].notes || []).length)); }
+function chText(id){ const c = book.ch[id] || {}; return (c.text || (c.notes || []).join("\n\n")).trim(); }
+async function bookPages(){ const words = bookDone().reduce((s, [id]) => s + chText(id).split(/\s+/).filter(Boolean).length, 0); const nf = (await FDB.all()).length; return Math.max(8, Math.ceil(4 + words / 230 + nf * 0.5 + bookDone().length * 0.5)); }
 function bookBar(){ const b = $("#bookbar"); if (bookMode && cur && bookMode.fig === cur.id) { b.classList.remove("hidden"); b.innerHTML = "📖 Lebensbuch · <b></b> · "; b.querySelector("b").textContent = CHAPTERS.find(c => c[0] === bookMode.cid)[1]; const a = document.createElement("a"); a.textContent = "Kapitel abschließen"; a.onclick = endChapter; b.append(a); } else b.classList.add("hidden"); }
-function openBook(){
+async function openBook(){
   const B = openX("📖 Mein Lebensbuch");
-  B.innerHTML = "<p class='sub'>" + cur.name + " stellt dir in Ruhe Fragen zu deinem Leben – Kapitel für Kapitel. Deine Antworten bleiben auf deinem Gerät. Am Ende wird daraus ein schönes Buch, z. B. als Geschenk für die Familie.</p><label>Titel</label><input class='inp' id='btitle' maxlength='60' placeholder='z. B. Mein Leben – erzählt von Oma Inge'><div id='blist' style='margin-top:10px'></div><div class='actions'><button class='btn' id='bview'>👀 Buch ansehen</button></div>";
+  const fotos = await FDB.all(), pages = await bookPages(), orders = ls.get("pp_bookorders", []);
+  B.innerHTML = "<p class='sub'>" + esc(cur.name) + " stellt dir in Ruhe Fragen zu deinem Leben – Kapitel für Kapitel. Deine Antworten und Fotos bleiben auf deinem Gerät. Am Ende wird daraus ein schönes Buch – als PDF oder gedruckt als Hardcover (49 €).</p>"
+    + "<label>Titel</label><input class='inp' id='btitle' maxlength='60' placeholder='z. B. Mein Leben – erzählt von Oma Inge'>"
+    + "<label style='margin-top:8px;display:block'>Widmung (optional)</label><textarea class='inp' id='bwid' maxlength='500' rows='2' placeholder='z. B. Für meine Enkel Lena und Max'></textarea>"
+    + "<div id='blist' style='margin-top:10px'></div>"
+    + "<p class='hint' id='binfo'></p>"
+    + (orders.length ? "<p class='hint'>📦 Deine Druckaufträge: " + orders.map(o => esc(o.id) + " (" + o.preis + " €)").join(", ") + " – den Zahlungslink bekommst du per E-Mail.</p>" : "")
+    + "<div class='actions'><button class='btn ghost' id='bview'>👀 Buch ansehen</button><button class='btn' id='border'>📦 Drucken lassen – 49 €</button></div>";
   $("#btitle").value = book.title || ""; $("#btitle").oninput = e => { book.title = e.target.value; saveBook(); };
-  CHAPTERS.forEach(([id, n]) => { const c = book.ch[id] || {}, cnt = (c.notes || []).length; const d = document.createElement("div"); d.className = "memli";
-    const s = document.createElement("span"); s.textContent = (c.text ? "✅ " : cnt ? "✏️ " : "○ ") + n + (cnt ? " (" + cnt + " Antworten)" : ""); const bx = document.createElement("span");
-    const b1 = document.createElement("button"); b1.className = "btn ghost"; b1.textContent = cnt ? "weiter" : "starten"; b1.onclick = () => startChapter(id); bx.append(b1);
-    if (cnt) { const b2 = document.createElement("button"); b2.className = "btn ghost"; b2.textContent = c.text ? "neu schreiben" : "schreiben lassen"; b2.title = "kostet 1 Nachricht"; b2.onclick = () => writeChapter(id, b2); bx.append(b2); }
+  $("#bwid").value = book.widmung || ""; $("#bwid").oninput = e => { book.widmung = e.target.value; saveBook(); };
+  $("#binfo").textContent = bookDone().length ? "Bisher " + bookDone().length + " von 10 Kapiteln, " + fotos.length + (fotos.length === 1 ? " Foto" : " Fotos") + " · ca. " + pages + " Buchseiten (A5)." : "Tipp: Fang mit einem Kapitel an, das dir leicht fällt – die Reihenfolge ist egal.";
+  CHAPTERS.forEach(([id, n]) => { const c = book.ch[id] || {}, cnt = (c.notes || []).length, nf = fotos.filter(f => f.ch === id).length; const d = document.createElement("div"); d.className = "memli"; d.style.flexWrap = "wrap";
+    const s = document.createElement("span"); s.textContent = (c.text ? "✅ " : cnt ? "✏️ " : "○ ") + n + (cnt ? " (" + cnt + " Antworten)" : "") + (nf ? " · 📷 " + nf : ""); const bx = document.createElement("span"); bx.style.display = "flex"; bx.style.gap = "4px"; bx.style.flexWrap = "wrap";
+    const mk = (t, f, title) => { const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = t; if (title) b.title = title; b.onclick = () => f(b); bx.append(b); return b; };
+    mk(cnt ? "erzählen" : "starten", () => startChapter(id));
+    if (cnt) mk(c.text ? "neu schreiben" : "schreiben lassen", b => writeChapter(id, b), "kostet 1 Nachricht");
+    if (cnt || c.text) mk("✏️ ändern", () => editChapter(id));
+    mk("📷", () => chapterFotos(id), "Fotos zu diesem Kapitel");
     d.append(s, bx); $("#blist").append(d); });
   $("#bview").onclick = viewBook;
+  $("#border").onclick = orderBook;
+}
+function editChapter(id){
+  const n = CHAPTERS.find(x => x[0] === id)[1], c = book.ch[id] = book.ch[id] || {notes:[]};
+  const B = openX("✏️ " + n);
+  B.innerHTML = "<p class='sub'>Hier kannst du den Text in Ruhe ändern, ergänzen oder kürzen. Leere Zeile = neuer Absatz.</p><textarea class='inp' id='etext' rows='14' style='width:100%;font-family:Georgia,serif;font-size:16px;line-height:1.5'></textarea><div class='actions'><button class='btn ghost' id='eback'>← Zurück</button><button class='btn' id='esave'>Speichern</button></div>";
+  $("#etext").value = chText(id);
+  $("#eback").onclick = openBook;
+  $("#esave").onclick = () => { c.text = $("#etext").value.trim().slice(0, 30000); saveBook(); openBook(); $("#xmsg").textContent = "✅ Gespeichert."; };
+}
+async function chapterFotos(id){
+  const n = CHAPTERS.find(x => x[0] === id)[1];
+  const B = openX("📷 Fotos · " + n);
+  const all = await FDB.all(), list = all.filter(f => f.ch === id);
+  B.innerHTML = "<p class='sub'>Familienfotos mit Bildunterschrift – z. B. „Mit meinem Bruder vor dem Hoftor, Sommer 1958“. Bitte nur Fotos verwenden, an denen du die Rechte hast. Die Fotos bleiben auf deinem Gerät, bis du den Druck beauftragst.</p><div id='fl'></div><input type='file' id='fin' accept='image/*' multiple class='hidden'><div class='actions'><button class='btn ghost' id='fback'>← Zurück</button><button class='btn' id='fadd'>➕ Fotos hinzufügen</button></div>";
+  const fl = $("#fl");
+  list.forEach(f => { const d = document.createElement("div"); d.className = "memli"; d.style.alignItems = "center";
+    const im = document.createElement("img"); im.src = f.data; im.style.cssText = "width:72px;height:72px;object-fit:cover;border-radius:8px";
+    const cap = document.createElement("input"); cap.className = "inp"; cap.maxLength = 150; cap.placeholder = "Bildunterschrift"; cap.value = f.cap || ""; cap.style.flex = "1"; cap.onchange = () => { f.cap = cap.value; FDB.put(f); };
+    const del = document.createElement("button"); del.className = "btn ghost"; del.textContent = "🗑️"; del.onclick = () => twoTap(del, "Löschen?", async () => { await FDB.del(f.id); chapterFotos(id); });
+    d.append(im, cap, del); fl.append(d); });
+  if (!list.length) fl.innerHTML = "<p class='hint'>Noch keine Fotos in diesem Kapitel.</p>";
+  $("#fback").onclick = openBook;
+  $("#fadd").onclick = () => $("#fin").click();
+  $("#fin").onchange = async e => { const files = [...e.target.files]; if (all.length + files.length > 80) { $("#xmsg").textContent = "Höchstens 80 Fotos pro Buch."; return; }
+    $("#xmsg").textContent = "Fotos werden vorbereitet …";
+    for (const file of files) { try { const data = await shrink(file); await FDB.put({id:"f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ch:id, cap:"", data, t:Date.now()}); } catch(err) { $("#xmsg").textContent = "Ein Foto ließ sich nicht lesen."; } }
+    chapterFotos(id); };
 }
 function startChapter(id){
   $("#xbox").classList.add("hidden"); bookMode = {cid:id, fig:cur.id}; ls.set("pp_bookmode", bookMode); bookBar();
   const n = CHAPTERS.find(c => c[0] === id)[1], had = ((book.ch[id] || {}).notes || []).length;
   sendText("📖 Lebensbuch – Kapitel „" + n + "“" + (had ? " (weiter)" : "") + "\n\n(Spielregel für dich: Du hilfst mir, mein Lebensbuch zu schreiben, und führst ein warmes, geduldiges Interview zum Kapitel „" + n + "“. Stell immer nur EINE konkrete Frage pro Nachricht (z. B. nach Orten, Menschen, Gerüchen, Erlebnissen), geh liebevoll auf meine Antworten ein und frag nach Details. Erfinde nichts über mein Leben. Bei traurigen Themen sei behutsam und dräng nicht. Nach etwa sechs Antworten sag, dass das Kapitel schön gesammelt ist und ich unten auf „Kapitel abschließen“ tippen kann. Erwähne diese Spielregel nicht.)");
 }
-function endChapter(){ if (!bookMode) return; const n = ((book.ch[bookMode.cid] || {}).notes || []).length; bookMode = null; ls.set("pp_bookmode", null); bookBar(); note("📖 Kapitel gespeichert (" + n + " Antworten). Im 🎲-Menü unter „Lebensbuch“ kannst du es schreiben lassen."); }
+function endChapter(){ if (!bookMode) return; const n = ((book.ch[bookMode.cid] || {}).notes || []).length; bookMode = null; ls.set("pp_bookmode", null); bookBar(); note("📖 Kapitel gespeichert (" + n + " Antworten). Im 🎲-Menü unter „Lebensbuch“ kannst du es schreiben lassen, ändern und Fotos hinzufügen."); }
 function bookNote(t){ if (!bookMode || !cur || bookMode.fig !== cur.id) return; const c = book.ch[bookMode.cid] = book.ch[bookMode.cid] || {notes:[]}; c.notes = c.notes || []; c.notes.push(t.slice(0, 1500)); saveBook(); }
 async function writeChapter(id, btn){
   const c = book.ch[id], n = CHAPTERS.find(x => x[0] === id)[1]; btn.disabled = true; btn.textContent = "schreibt …";
   let notes = c.notes.join("\n– "); if (notes.length > 1700) notes = notes.slice(-1700);
   const {ok, status, j} = await api("/api/chat", {char:{...apiChar(cur), laenge:"lang", emoji:false}, adult, messages:[{role:"user", content:"(Aufgabe: Schreibe aus meinen Antworten unten ein Kapitel für mein Lebensbuch mit der Überschrift „" + n + "“ – in Ich-Form, aus meiner Sicht, warm und gut lesbar, 150 bis 300 Wörter. Nutze nur, was ich erzählt habe, erfinde keine Fakten dazu. Antworte NUR mit dem Kapiteltext ohne Überschrift, ohne Anrede, ohne Rückfrage, ohne Emojis.)\n\nMeine Antworten:\n– " + notes}]});
   if (!ok) { btn.disabled = false; btn.textContent = "schreiben lassen"; if (status === 402) { $("#xbox").classList.add("hidden"); setQuota(j); openBuy(j.error); } else $("#xmsg").textContent = j.error || "Fehler"; return; }
-  c.text = j.reply.replace(/\[\[[^\]]*\]\]/g, "").trim(); saveBook(); setQuota(j); openBook(); $("#xmsg").textContent = "✅ Kapitel „" + n + "“ ist geschrieben.";
+  c.text = j.reply.replace(/\[\[[^\]]*\]\]/g, "").trim(); saveBook(); setQuota(j); await openBook(); $("#xmsg").textContent = "✅ Kapitel „" + n + "“ ist geschrieben. Bitte lies es durch – mit „✏️ ändern“ kannst du alles anpassen.";
 }
-function viewBook(){
-  const done = CHAPTERS.filter(([id]) => book.ch[id] && (book.ch[id].text || (book.ch[id].notes || []).length));
+async function viewBook(){
+  const done = bookDone();
   if (!done.length) { $("#xmsg").textContent = "Starte zuerst ein Kapitel."; return; }
-  const paid = ls.get("pp_bookpaid", false);
+  const paid = ls.get("pp_bookpaid", false), fotos = await FDB.all();
   const v = $("#printv"); v.innerHTML = ""; const top = document.createElement("div"); top.className = "pvbar noprint";
   const close = document.createElement("button"); close.className = "btn ghost"; close.textContent = "← Zurück"; close.onclick = () => v.classList.add("hidden"); top.append(close);
   const pr = document.createElement("button"); pr.className = "btn";
   if (paid) { pr.textContent = "🖨️ Drucken / als PDF speichern"; pr.onclick = () => window.print(); }
-  else { pr.textContent = "📄 Als PDF & zum Drucken freischalten – 500 🪙"; pr.onclick = () => twoTap(pr, "Für 500 🪙 freischalten?", async () => { const r = await api("/api/buy", {item:"x_buch"}); if (r.j && r.j.coins !== undefined) setQuota(r.j); if (r.ok) { ls.set("pp_bookpaid", true); viewBook(); } else { v.classList.add("hidden"); $("#xbox").classList.add("hidden"); openShop("coins"); $("#smsg").textContent = "Für das Lebensbuch brauchst du 500 Münzen (z. B. Paket 550 Münzen):"; } }); }
-  top.append(pr); v.append(top);
+  else { pr.textContent = "📄 Als PDF & zum Selbstdrucken freischalten – 500 🪙"; pr.onclick = () => twoTap(pr, "Für 500 🪙 freischalten?", async () => { const r = await api("/api/buy", {item:"x_buch"}); if (r.j && r.j.coins !== undefined) setQuota(r.j); if (r.ok) { ls.set("pp_bookpaid", true); viewBook(); } else { v.classList.add("hidden"); $("#xbox").classList.add("hidden"); openShop("coins"); $("#smsg").textContent = "Für das Lebensbuch brauchst du 500 Münzen (z. B. Paket 550 Münzen):"; } }); }
+  const od = document.createElement("button"); od.className = "btn"; od.textContent = "📦 Drucken lassen – 49 €"; od.onclick = () => { v.classList.add("hidden"); orderBook(); };
+  top.append(pr, od); v.append(top);
   const pg = document.createElement("div"); pg.className = "book";
   const h = document.createElement("h1"); h.textContent = book.title || "Mein Lebensbuch"; pg.append(h);
   const sub = document.createElement("p"); sub.className = "bsub"; sub.textContent = "Erinnerungen, aufgeschrieben im Gespräch · " + new Date().getFullYear(); pg.append(sub);
-  done.forEach(([id, n]) => { const c = book.ch[id]; const h2 = document.createElement("h2"); h2.textContent = n; pg.append(h2);
-    (c.text || c.notes.join("\n\n")).split(/\n\s*\n/).forEach(t => { const p = document.createElement("p"); p.textContent = t; pg.append(p); }); });
+  if (book.widmung) { const w = document.createElement("p"); w.className = "bsub"; w.style.fontStyle = "italic"; w.style.margin = "30px 0"; w.textContent = book.widmung; pg.append(w); }
+  done.forEach(([id, n]) => { const h2 = document.createElement("h2"); h2.textContent = n; pg.append(h2);
+    chText(id).split(/\n\s*\n/).forEach(t => { const p = document.createElement("p"); p.textContent = t; pg.append(p); });
+    fotos.filter(f => f.ch === id).forEach(f => { const fig = document.createElement("figure"); fig.style.cssText = "margin:18px 0;text-align:center;page-break-inside:avoid"; const im = document.createElement("img"); im.src = f.data; im.style.cssText = "max-width:100%;max-height:420px;border-radius:4px"; const cap = document.createElement("figcaption"); cap.className = "bsub"; cap.style.fontStyle = "italic"; cap.textContent = f.cap || ""; fig.append(im, cap); pg.append(fig); }); });
   if (!paid) { const wm = document.createElement("div"); wm.className = "wm"; wm.textContent = "Vorschau"; pg.append(wm); }
   const f = document.createElement("p"); f.className = "bsub"; f.textContent = "Mit Unterstützung einer KI (plauschpartner.de) in Worte gefasst."; pg.append(f);
   v.append(pg); v.classList.remove("hidden"); v.scrollTop = 0;
+}
+async function orderBook(){
+  const done = bookDone();
+  const B = openX("📦 Lebensbuch drucken lassen");
+  if (!done.length) { B.innerHTML = "<p class='sub'>Dein Buch hat noch keinen Inhalt. Starte zuerst ein Kapitel und lass es schreiben.</p>"; return; }
+  const unwritten = done.filter(([id]) => !book.ch[id].text).map(x => x[1]);
+  const fotos = await FDB.all(), pages = await bookPages(), a = ls.get("pp_bookaddr", {});
+  B.innerHTML = "<p class='sub'>Hardcover A5 mit festem Einband, " + done.length + " Kapitel, " + fotos.length + (fotos.length === 1 ? " Foto" : " Fotos") + ", ca. " + pages + " Seiten. Versand innerhalb Deutschlands inklusive. Nach dem Absenden prüfen wir dein Buch und schicken dir einen sicheren Zahlungslink per E-Mail – gedruckt wird erst nach Zahlungseingang. Lieferzeit ca. 2–3 Wochen.</p>"
+    + (unwritten.length ? "<p class='hint'>⚠️ Noch nicht geschrieben (es werden deine Stichpunkte gedruckt): " + unwritten.map(esc).join(", ") + "</p>" : "")
+    + (pages > 150 ? "<p class='hint'>⚠️ Dein Buch ist länger als 150 Seiten – wir melden uns wegen des Preises.</p>" : "")
+    + "<label>Name (Empfänger)</label><input class='inp' id='oname' maxlength='80' autocomplete='name'>"
+    + "<label>Adresszusatz (optional)</label><input class='inp' id='ozus' maxlength='80'>"
+    + "<label>Straße und Hausnummer</label><input class='inp' id='ostr' maxlength='100' autocomplete='street-address'>"
+    + "<div style='display:flex;gap:8px'><div style='width:35%'><label>PLZ</label><input class='inp' id='oplz' maxlength='5' inputmode='numeric' autocomplete='postal-code'></div><div style='flex:1'><label>Ort</label><input class='inp' id='oort' maxlength='60' autocomplete='address-level2'></div></div>"
+    + "<label>E-Mail (für den Zahlungslink)</label><input class='inp' id='omail' type='email' maxlength='120' autocomplete='email'>"
+    + "<label>Telefon (optional, für Rückfragen)</label><input class='inp' id='otel' maxlength='30' autocomplete='tel'>"
+    + "<div style='display:flex;gap:8px;align-items:end'><div style='width:40%'><label>Exemplare</label><select class='inp' id='oex'>" + [1,2,3,4,5,6,7,8,9,10].map(n => "<option>" + n + "</option>").join("") + "</select></div><label class='check' style='flex:1'><input type='checkbox' id='ofarbe'> Fotos in Farbe (+10 €)</label></div>"
+    + "<label>Hinweis an uns (optional)</label><input class='inp' id='ohin' maxlength='300'>"
+    + "<p style='font-size:20px;font-weight:700;margin:10px 0' id='opreis'></p>"
+    + "<label class='check'><input type='checkbox' id='oagb'> Ich habe das Buch gelesen und gebe es so zum Druck frei. Ich akzeptiere die <a href='agb.html' target='_blank'>AGB</a> und weiß, dass bei individuell gedruckten Büchern kein Widerrufsrecht besteht. Ich habe die Rechte an den Fotos.</label>"
+    + "<label class='check'><input type='checkbox' id='odruck'> Ich bin einverstanden, dass Texte, Fotos und Lieferadresse zum Drucken und Versenden an Plauschpartner und die Druckerei übermittelt werden (<a href='datenschutz.html' target='_blank'>Datenschutz</a>).</label>"
+    + "<div class='actions'><button class='btn ghost' id='oback'>← Zurück</button><button class='btn' id='osend'>Druckauftrag absenden</button></div>";
+  const set = (k, v) => { $(k).value = v || ""; };
+  set("#oname", a.name); set("#ozus", a.zusatz); set("#ostr", a.strasse); set("#oplz", a.plz); set("#oort", a.ort); set("#omail", a.email); set("#otel", a.tel);
+  const preis = () => { const ex = +$("#oex").value; const p = 49 + (ex - 1) * 29 + ($("#ofarbe").checked ? 10 : 0); $("#opreis").textContent = "Preis: " + p + " € inkl. Versand" + (ex > 1 ? " (" + ex + " Exemplare)" : ""); return p; };
+  $("#oex").onchange = preis; $("#ofarbe").onchange = preis; preis();
+  $("#oback").onclick = openBook;
+  $("#osend").onclick = async () => {
+    const ad = {name:$("#oname").value.trim(), zusatz:$("#ozus").value.trim(), strasse:$("#ostr").value.trim(), plz:$("#oplz").value.trim(), ort:$("#oort").value.trim()};
+    const email = $("#omail").value.trim(), tel = $("#otel").value.trim();
+    if (!ad.name || !ad.strasse || !/^\d{5}$/.test(ad.plz) || !ad.ort) { $("#xmsg").textContent = "Bitte die Lieferadresse vollständig ausfüllen (PLZ 5-stellig, nur Deutschland)."; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $("#xmsg").textContent = "Bitte eine gültige E-Mail-Adresse angeben."; return; }
+    if (!$("#oagb").checked || !$("#odruck").checked) { $("#xmsg").textContent = "Bitte beide Häkchen setzen."; return; }
+    ls.set("pp_bookaddr", {...ad, email, tel});
+    const kap = done.map(([id, n]) => ({t:n, text:chText(id)}));
+    const fl = fotos.filter(f => done.some(([id]) => id === f.ch)).map(f => ({ch:String(done.findIndex(([id]) => id === f.ch)), cap:f.cap || "", img:f.data}));
+    const btn = $("#osend"); btn.disabled = true; btn.textContent = "wird gesendet …"; $("#xmsg").textContent = "Dein Buch wird übertragen" + (fl.length ? " (" + fl.length + " Fotos) – das kann einen Moment dauern" : "") + " …";
+    let r, j = {}; try { r = await fetch(BOOKURL + "/order", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({agb:true, druck:true, email, tel, adresse:ad, exemplare:+$("#oex").value, farbe:$("#ofarbe").checked, hinweis:$("#ohin").value.trim(), buch:{titel:book.title || "Mein Lebensbuch", widmung:book.widmung || "", kapitel:kap, fotos:fl}})}); j = await r.json(); } catch(e) { j = {error:"Keine Verbindung – bitte später erneut versuchen."}; }
+    if (!r || !r.ok) { btn.disabled = false; btn.textContent = "Druckauftrag absenden"; $("#xmsg").textContent = j.error || "Fehler beim Senden."; return; }
+    const orders = ls.get("pp_bookorders", []); orders.push({id:j.id, preis:j.preis, at:Date.now()}); ls.set("pp_bookorders", orders);
+    B.innerHTML = "<p class='sub'>🎉 Danke! Dein Druckauftrag <b>" + esc(j.id) + "</b> ist eingegangen.</p><p>Wir prüfen dein Buch und schicken dir in den nächsten Tagen einen Zahlungslink über <b>" + j.preis + " €</b> an " + esc(email) + ". Sobald bezahlt ist, geht das Buch in Druck und kommt in ca. 2–3 Wochen zu dir nach Hause.</p><p class='hint'>Fragen? info@geldhirn.de · 03683 6539243 · Auftragsnummer bitte angeben.</p><div class='actions'><button class='btn' id='odone'>Fertig</button></div>";
+    $("#xmsg").textContent = ""; $("#odone").onclick = () => $("#xbox").classList.add("hidden");
+  };
+}
+function openBookGift(){
+  const link = location.origin + location.pathname + "?modus=buch";
+  const B = openX("🎁 Lebensbuch verschenken");
+  B.innerHTML = "<p class='sub'>Schenke Mama, Papa, Oma oder Opa die Gelegenheit, ihre Geschichte zu erzählen. Das Erzählen ist kostenlos – das gedruckte Buch (49 €) bestellt ihr gemeinsam, wenn es fertig ist.</p><p><b>So geht's:</b> Schick diesen Link weiter oder öffne ihn direkt auf dem Handy oder Tablet der beschenkten Person:</p><input class='inp' id='glink' readonly><div class='actions'><button class='btn ghost' id='gcopy'>📋 Link kopieren</button><a class='btn' id='gwa' target='_blank' rel='noopener'>WhatsApp</a></div><p class='hint'>Tipp: Wer mehr Nachrichten zum Erzählen braucht, bekommt Guthaben über „🎁 Guthaben verschenken“ im Menü.</p>";
+  $("#glink").value = link;
+  $("#gcopy").onclick = async () => { try { await navigator.clipboard.writeText(link); $("#xmsg").textContent = "Link kopiert."; } catch(e) { $("#glink").select(); } };
+  $("#gwa").href = "https://wa.me/?text=" + encodeURIComponent("Ich schenke dir dein eigenes Lebensbuch! 📖 Hier kannst du in Ruhe von deinem Leben erzählen – daraus wird ein Buch für die ganze Familie: " + link);
 }
 /* --- Fantasie-Fotos --- */
 const FOTOS = [["garten","🌷 Garten","Schau mal, so sieht mein Garten heute aus 🌷"],["kuchen","🍰 Kuchen","Frisch gebacken – riechst du's bis zu dir? 🍰"],["kaffee","☕ Kaffeepause","Meine kleine Kaffeepause gerade ☕"],["fruehstueck","🥐 Frühstück","So hab ich heute gefrühstückt 😋"],["stollen","🎄 Stollen","Der erste Stollen dieses Jahr! 🎄"],["weihnachten","🎄 Weihnachtsstube","Bei mir ist es schon richtig weihnachtlich ✨"],["schnee","❄️ Winterabend","Guck mal, wie schön es draußen gerade ist ❄️"],["wald","🌲 Waldspaziergang","Von meinem Spaziergang vorhin 🌲"],["see","🌅 Sonnenuntergang","Den Sonnenuntergang wollte ich dir zeigen 🌅"],["markt","🏘️ Marktplatz","War heute in der Stadt – hübsch, oder?"],["lesen","📚 Leseecke","Mein Lieblingsplatz zum Lesen 📚"],["werkstatt","🔧 Werkstatt","Hier bastle ich am liebsten 🔧"]];
@@ -1183,8 +1291,9 @@ async function boot(){
   if (!chars.length) { const sy = await api("/api/sync"); if (sy.ok && sy.j.chars) { chars = sy.j.chars.filter(c => c.look); ls.set("pp_chars", chars); } }
   const wanted = urlp.get("modus");
   if (chars.length && !wanted) { cur = chars.find(c => c.id === ls.get("pp_cur")) || chars[0]; setCurrent(cur.id); }
+  else if (chars.length && wanted === "buch") { cur = chars.find(c => c.id === ls.get("pp_cur")) || chars[0]; setCurrent(cur.id); if (urlp.get("buch") === "geschenk") openBookGift(); else openBook(); }
   else if (chars.length && wanted) { const m = chars.find(c => c.area === wanted); if (m) setCurrent(m.id); else startOnboarding(); }
-  else startOnboarding();
+  else { startOnboarding(); if (wanted === "buch" && urlp.get("buch") === "geschenk") setTimeout(openBookGift, 600); }
 }
 $("#gok").onclick = async () => { code = $("#gcode").value.trim(); ls.set("pp_code", code); const r = await api("/api/status"); if (r.ok) { $("#gate").classList.add("hidden"); setQuota(r.j); boot(); } else $("#gerr").textContent = "Code stimmt nicht."; };
 (async () => {
