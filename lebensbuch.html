@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lebensbuch – Ihr Leben, erzählt im Gespräch, gedruckt als Buch | Plauschpartner</title>
+<meta name="description" content="Erzählen Sie Ihr Leben in Ruhe im Gespräch – Kapitel für Kapitel. Daraus wird ein schönes Buch: als PDF oder gedruckt als Hardcover für 49 €. Ideal als Geschenk für die Familie.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+<style>
+:root{--bg:#fbf7f1;--card:#fff;--ink:#2a2420;--muted:#6f655c;--acc:#c2573d;--acc-d:#9f4430;--acc2:#2f6f5e;--line:#ece2d6;--soft:#f6ede2}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55}
+a{color:var(--acc)}.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{background:var(--card);border-bottom:1px solid var(--line)}header .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.logo{font-weight:700;font-size:23px;text-decoration:none;color:var(--ink)}.logo span{color:var(--acc)}
+nav{margin-left:auto;display:flex;gap:18px;font-size:16px}nav a{color:var(--ink);text-decoration:none}
+.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:14px;padding:14px 22px;font-weight:700;font-size:19px;border:0;cursor:pointer}
+.btn:hover{background:var(--acc-d)}.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.hero{padding:52px 0 36px;display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+h1{font-size:44px;line-height:1.12;margin:0 0 16px;letter-spacing:-.5px}h1 em{font-style:normal;color:var(--acc)}
+.lead{font-size:21px;color:var(--muted);margin:0 0 26px}.cta{display:flex;gap:12px;flex-wrap:wrap}.small{font-size:15px;color:var(--muted);margin-top:12px}
+.page{background:#fffdf8;border:1px solid var(--line);border-radius:6px;padding:30px 30px 22px;box-shadow:0 14px 40px rgba(80,50,20,.14);font-family:Georgia,"Times New Roman",serif;position:relative;transform:rotate(1.2deg)}
+.page .tag{position:absolute;top:-12px;right:14px;background:var(--acc2);color:#fff;font:700 13px system-ui;padding:4px 10px;border-radius:20px}
+.page h3{font-size:22px;margin:0 0 4px}.page .ch{color:var(--muted);font-size:14px;margin:0 0 14px;font-family:system-ui}.page p{font-size:16.5px;margin:0 0 10px;text-align:justify}
+.page .ph{height:110px;border-radius:4px;background:linear-gradient(135deg,#d8cbb8,#b9a58b);display:flex;align-items:center;justify-content:center;color:#fff;font:600 14px system-ui;margin:8px 0 4px}
+.page .cap{font-size:13px;color:var(--muted);font-style:italic;text-align:center;margin:0 0 6px}.page .nr{text-align:center;font-size:13px;color:var(--muted)}
+section{padding:42px 0}h2{font-size:34px;margin:0 0 10px;letter-spacing:-.3px}.sub{color:var(--muted);margin:0 0 24px;font-size:20px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.steps div:before{counter-increment:s;content:counter(s);display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
+.steps b{display:block;font-size:20px;margin-bottom:4px}.steps p{margin:0;color:var(--muted);font-size:17px}
+.chap{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.chap span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-size:16px}.chap span i{display:block;font-style:normal;font-size:26px}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
+.p.top{border:2px solid var(--acc)}.p .pr{font-size:38px;font-weight:800;margin:8px 0}.p .pr small{font-size:16px;font-weight:600;color:var(--muted)}
+.p ul{text-align:left;padding-left:20px;color:var(--muted);font-size:16.5px}
+.extra{margin-top:14px;font-size:17px;color:var(--muted)}
+.gift{background:linear-gradient(135deg,#fff3e8,#fbe3ec);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}.gift .i{font-size:64px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:15px}footer a{color:var(--muted);margin-right:14px}
+@media(max-width:820px){.hero,.steps,.prices,.gift{grid-template-columns:1fr}.chap{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}nav{display:none}.page{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="info.html">Plausch<span>partner</span></a>
+<nav><a href="#so">So geht's</a><a href="#preise">Preise</a><a href="#geschenk">Als Geschenk</a><a href="#fragen">Fragen</a></nav></div></header>
+
+<div class="wrap hero">
+  <div>
+    <h1>Ihr Leben – <em>erzählt im Gespräch</em>, gedruckt als Buch.</h1>
+    <p class="lead">Eine freundliche Gesprächspartnerin stellt Ihnen in Ruhe Fragen – zu Kindheit, Beruf, Familie und den schönsten Momenten. Aus Ihren Antworten wird ein Buch für Ihre Kinder und Enkel.</p>
+    <div class="cta"><a class="btn" href="app.html?modus=buch">📖 Jetzt anfangen – kostenlos</a><a class="btn sec" href="app.html?modus=buch&amp;buch=geschenk">🎁 Verschenken</a></div>
+    <p class="small">Erzählen und Vorschau kostenlos · gedrucktes Hardcover 49 € inkl. Versand · kein Abo</p>
+  </div>
+  <div class="page">
+    <span class="tag">Beispielseite</span>
+    <h3>Kindheit &amp; Elternhaus</h3><p class="ch">Kapitel 1</p>
+    <p>Unser Haus stand am Ende der Dorfstraße, gleich neben der Schmiede. Morgens weckte mich das Hämmern, abends der Geruch von Mutters Bratkartoffeln.</p>
+    <div class="ph">[ Ihr Foto ]</div><p class="cap">Mit meinem Bruder vor dem Hoftor, Sommer 1958</p>
+    <p>Im Winter haben wir auf dem Mühlberg gerodelt, bis die Finger rot waren …</p>
+    <p class="nr">– 7 –</p>
+  </div>
+</div>
+
+<section id="so"><div class="wrap">
+  <h2>So entsteht Ihr Lebensbuch</h2><p class="sub">Ganz ohne Schreiben – Sie erzählen, das Buch entsteht.</p>
+  <div class="steps">
+    <div><b>Erzählen</b><p>Sie unterhalten sich – tippen oder einfach sprechen. Immer nur eine Frage, so lange und so oft Sie möchten.</p></div>
+    <div><b>Lesen &amp; verbessern</b><p>Aus Ihren Antworten wird je Kapitel ein gut lesbarer Text in Ihren Worten. Sie können alles ändern und Fotos mit Bildunterschrift einfügen.</p></div>
+    <div><b>Drucken lassen</b><p>Sie geben das fertige Buch frei – wir lassen es als Hardcover drucken und schicken es nach Hause. Oder Sie drucken es als PDF selbst.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2>10 Kapitel – Sie wählen aus</h2><p class="sub">Beginnen Sie, wo Sie möchten. Kein Kapitel ist Pflicht.</p>
+  <div class="chap">
+    <span><i>🧸</i>Kindheit &amp; Elternhaus</span><span><i>🎒</i>Schulzeit</span><span><i>💌</i>Jugend &amp; erste Liebe</span><span><i>🔧</i>Arbeit &amp; Beruf</span><span><i>👨‍👩‍👧</i>Familie &amp; Kinder</span>
+    <span><i>🏡</i>Heimat &amp; Zuhause</span><span><i>🎄</i>Feste &amp; Traditionen</span><span><i>🌧️</i>Schwere Zeiten</span><span><i>☀️</i>Schönste Momente</span><span><i>🕯️</i>Was ich weitergebe</span>
+  </div>
+</div></section>
+
+<section id="preise" style="padding-top:0"><div class="wrap">
+  <h2>Preise</h2><p class="sub">Erst erzählen, dann entscheiden. Bezahlt wird erst, wenn Ihnen das Buch gefällt.</p>
+  <div class="prices">
+    <div class="p"><b>Erzählen &amp; Vorschau</b><div class="pr">0 €</div><ul><li>Gespräche zu allen 10 Kapiteln</li><li>Kapiteltexte schreiben lassen (je 1 Nachricht aus Ihrem Guthaben)</li><li>Vorschau mit Wasserzeichen</li></ul></div>
+    <div class="p top"><b>Gedrucktes Buch</b><div class="pr">49 €</div><ul><li>Hardcover A5, bis 150 Seiten</li><li>Fotos in Schwarz-Weiß</li><li>inkl. PDF und Versand innerhalb Deutschlands</li><li>Lieferzeit ca. 2–3 Wochen nach Freigabe</li></ul></div>
+    <div class="p"><b>PDF zum Selbstdrucken</b><div class="pr">500 <small>Münzen</small></div><ul><li>ca. 5 € (Münzpaket)</li><li>ohne Wasserzeichen</li><li>beliebig oft ausdrucken</li></ul></div>
+  </div>
+  <p class="extra">Weiteres Exemplar desselben Buchs: 29 € · Farbfotos: +10 € je Auftrag · Alle Preise sind Endpreise (Kleinunternehmer nach § 19 UStG).</p>
+</div></section>
+
+<section id="geschenk" style="padding-top:0"><div class="wrap">
+  <div class="gift"><div class="i">🎁</div><div>
+    <h2 style="font-size:28px">Das schönste Geschenk für Eltern und Großeltern</h2>
+    <p style="margin:0 0 16px;color:var(--muted)">Schenken Sie Mama, Papa, Oma oder Opa die Gelegenheit, ihre Geschichte zu erzählen. Sie erhalten einen Link zum Weitergeben – das Buch bestellen Sie gemeinsam, wenn es fertig ist.</p>
+    <a class="btn" href="app.html?modus=buch&amp;buch=geschenk">Lebensbuch verschenken</a></div></div>
+</div></section>
+
+<section id="fragen" style="padding-top:0"><div class="wrap">
+  <h2>Häufige Fragen</h2>
+  <details><summary>Wer stellt die Fragen?</summary><p>Eine KI – eine künstliche Intelligenz. Sie stellt freundliche Fragen, hört zu und fasst Ihre Antworten in Worte. Sie ist kein Mensch und gibt sich auch nicht als Mensch aus.</p></details>
+  <details><summary>Wird etwas dazuerfunden?</summary><p>Nein. Die Kapitel werden nur aus dem geschrieben, was Sie erzählt haben. Lesen Sie jeden Text vor dem Druck in Ruhe durch – Sie können alles ändern, ergänzen oder streichen.</p></details>
+  <details><summary>Wo werden meine Erzählungen gespeichert?</summary><p>Ihre Antworten und Kapitel bleiben auf Ihrem Gerät. Erst wenn Sie den Druck beauftragen, wird das Buch (Texte, Fotos, Lieferadresse) an uns übertragen und an die Druckerei weitergegeben. Nach dem Versand löschen wir den Buchinhalt spätestens nach 6 Monaten. Details in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
+  <details><summary>Kann ich Fotos einfügen?</summary><p>Ja, mit Bildunterschrift – direkt vom Handy oder Computer. Bitte nur Fotos verwenden, an denen Sie die Rechte haben (z. B. eigene Familienfotos).</p></details>
+  <details><summary>Wie bezahle ich das gedruckte Buch?</summary><p>Nach Ihrem Druckauftrag prüfen wir das Buch und schicken Ihnen einen sicheren Zahlungslink per E-Mail. Gedruckt wird erst nach Zahlungseingang.</p></details>
+  <details><summary>Kann ich das gedruckte Buch zurückgeben?</summary><p>Da jedes Buch individuell nach Ihren Vorgaben gedruckt wird, besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB). Bei Druckfehlern drucken wir selbstverständlich kostenlos neu. Mehr in den <a href="agb.html">AGB</a>.</p></details>
+  <details><summary>Was, wenn alte Erinnerungen weh tun?</summary><p>Sie bestimmen, worüber Sie sprechen – jedes Kapitel kann ausgelassen werden. Wenn es Ihnen schlecht geht, sprechen Sie bitte mit Menschen: Telefonseelsorge rund um die Uhr kostenlos unter 0800 111 0 111 oder 0800 111 0 222, im Notfall 112.</p></details>
+</div></section>
+
+<footer><div class="wrap"><a href="info.html">Plauschpartner</a><a href="agb.html">AGB &amp; Widerruf</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><br>© 2026 Plauschpartner · Ein Angebot von Peter Luft, Schmalkalden · Die Gespräche führt eine KI.</div></footer>
+</body>
+</html>
