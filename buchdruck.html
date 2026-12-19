@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lebensbuch – Druckaufträge (intern)</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--acc:#c2573d;--line:#e4dacd;--muted:#6f655c}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f7f2ea;color:#2a2420;font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:0 0 12px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:15px}
+.btn.g{background:#fff;color:#2a2420;border:1px solid var(--line)}.btn.r{background:#a3261b}
+input,select,textarea{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+tr.sel{background:#fff3e8}tr{cursor:pointer}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:14px}
+#msg{margin:8px 0;font-weight:600}
+/* Buch */
+#buch{display:none}
+.bk{font-family:Georgia,"Times New Roman",serif;font-size:11pt;line-height:1.5;color:#000}
+.bk .titel{height:180mm;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.bk .titel h1{font-size:26pt;margin:0 0 6mm;font-weight:normal}.bk .titel p{font-size:12pt;margin:0}
+.bk .widmung{page-break-before:always;height:150mm;display:flex;align-items:center;justify-content:center;text-align:center;font-style:italic}
+.bk .inhalt{page-break-before:always}.bk .inhalt h2{font-size:16pt;font-weight:normal}.bk .inhalt li{margin:2mm 0}
+.bk .kap{page-break-before:always}.bk .kap h2{font-size:18pt;font-weight:normal;margin:10mm 0 2mm}.bk .kap .nr{font-size:10pt;color:#555;margin:0 0 8mm;font-family:system-ui}
+.bk .kap p{text-align:justify;hyphens:auto;margin:0 0 3mm}
+.bk figure{margin:6mm 0;text-align:center;page-break-inside:avoid}.bk figure img{max-width:100%;max-height:120mm}
+.bk figcaption{font-size:9.5pt;font-style:italic;color:#333;margin-top:2mm}
+.bk.sw img{filter:grayscale(1)}
+.bk .schluss{page-break-before:always;font-size:9pt;color:#444;text-align:center;padding-top:150mm}
+@page{size:A5;margin:18mm 14mm 20mm 18mm;@bottom-center{content:counter(page);font-family:Georgia,serif;font-size:9pt}}
+@page:first{@bottom-center{content:none}}
+@media print{body{background:#fff}.wrap>*:not(#buch){display:none!important}.wrap{padding:0;max-width:none}#buch{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📖 Lebensbuch – Druckaufträge</h1>
+  <div class="card row" id="login"><span>Admin-Schlüssel:</span><input type="password" id="key" autocomplete="off" style="width:260px"><button class="btn" id="go">Laden</button><span class="muted">Wird nur in diesem Browser gespeichert.</span></div>
+  <div id="msg"></div>
+  <table id="tab"><thead><tr><th>Auftrag</th><th>Datum</th><th>Kunde</th><th>Titel</th><th>Preis</th><th>Status</th></tr></thead><tbody></tbody></table>
+  <div class="card" id="det" style="display:none"></div>
+  <div id="buch"></div>
+</div>
+<script>
+const W = "https://pp-buch.peter-luft.workers.dev";
+const $ = s => document.querySelector(s);
+let KEY = localStorage.getItem("lb_admin") || "", ST = [], cur = null, urls = [];
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function A(path, body){
+  const r = await fetch(W + path, {method: body ? "POST" : "GET", headers: {"x-admin": KEY, "content-type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  if (r.status === 403) { $("#msg").textContent = "Schlüssel falsch."; localStorage.removeItem("lb_admin"); throw new Error("403"); }
+  return r;
+}
+async function load(){
+  $("#msg").textContent = "Lade …";
+  const j = await (await A("/admin/list")).json(); ST = j.st; localStorage.setItem("lb_admin", KEY); $("#login").style.display = "none";
+  const tb = $("#tab tbody"); tb.innerHTML = "";
+  j.orders.forEach(o => { const tr = document.createElement("tr");
+    tr.innerHTML = "<td><b>" + esc(o.id) + "</b></td><td>" + new Date(o.at).toLocaleString("de-DE") + "</td><td>" + esc(o.name) + "<br><span class='muted'>" + esc(o.email) + "</span></td><td>" + esc(o.titel) + "<br><span class='muted'>" + o.fotos + " Fotos" + (o.ex > 1 ? " · " + o.ex + " Exemplare" : "") + (o.farbe ? " · Farbe" : "") + "</span></td><td>" + o.preis + " €</td><td>" + esc(o.status) + "</td>";
+    tr.onclick = () => { document.querySelectorAll("tr.sel").forEach(x => x.classList.remove("sel")); tr.classList.add("sel"); openOrder(o.id); }; tb.append(tr); });
+  $("#msg").textContent = j.orders.length ? j.orders.length + " Aufträge." : "Noch keine Aufträge.";
+}
+async function openOrder(id){
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  const o = cur = await (await A("/admin/order?id=" + encodeURIComponent(id))).json(), a = o.adresse;
+  const imgs = [];
+  for (let i = 0; i < o.fotos; i++) { const b = await (await A("/admin/img?id=" + id + "&n=" + i)).blob(); const u = URL.createObjectURL(b); urls.push(u); imgs.push({...o.fotoinfo[i], u}); }
+  const d = $("#det"); d.style.display = "block";
+  const betreff = "Ihr Lebensbuch " + o.id + " – Zahlungslink";
+  const text = "Guten Tag " + a.name + ",\n\nvielen Dank für Ihren Druckauftrag „" + (o.titel || "Mein Lebensbuch") + "“ (" + o.id + ").\n\nWir haben Ihr Buch geprüft. Der Preis beträgt " + o.preis + " € inkl. Versand. Bitte bezahlen Sie über diesen sicheren Link:\n\n[ZAHLUNGSLINK]\n\nNach Zahlungseingang geben wir das Buch in Druck; die Lieferzeit beträgt ca. 2–3 Wochen.\n\nFreundliche Grüße\nPeter Luft · Plauschpartner\n03683 6539243 · info@geldhirn.de";
+  d.innerHTML = "<div class='row' style='justify-content:space-between'><h2 style='margin:0'>" + esc(o.id) + " · " + o.preis + " €</h2><button class='btn g' id='x'>Schließen</button></div>"
+    + "<p><b>Lieferadresse:</b><br>" + esc(a.name) + "<br>" + (a.zusatz ? esc(a.zusatz) + "<br>" : "") + esc(a.strasse) + "<br>" + esc(a.plz) + " " + esc(a.ort) + "<br><span class='muted'>" + esc(o.email) + (o.tel ? " · " + esc(o.tel) : "") + "</span></p>"
+    + "<p class='muted'>" + o.kapitel.length + " Kapitel · " + o.fotos + " Fotos · " + o.ex + " Exemplar(e) · " + (o.farbe ? "Farbfotos" : "Fotos s/w") + (o.hinweis ? "<br>Hinweis des Kunden: " + esc(o.hinweis) : "") + (o.notiz ? "<br>Notiz: " + esc(o.notiz) : "") + "</p>"
+    + "<div class='row'><select id='st'>" + ST.map(s => "<option" + (s === o.status ? " selected" : "") + ">" + s + "</option>").join("") + "</select><input id='nz' placeholder='Notiz (z. B. Druckauftrag-Nr. BoD)' value='" + esc(o.notiz || "") + "' style='flex:1;min-width:200px'><button class='btn' id='sv'>Status speichern</button></div>"
+    + "<div class='row' style='margin-top:10px'><button class='btn' id='pr'>🖨️ Buch als A5-PDF drucken</button><a class='btn g' id='ml' style='text-decoration:none'>✉️ Mail mit Zahlungslink vorbereiten</a><button class='btn r' id='del'>Auftrag + Fotos löschen</button></div>"
+    + "<p class='muted'>Drucken: im Druckdialog „Als PDF speichern“, Papier A5, Ränder „Standard“, Hintergrundgrafiken aus. Das PDF bei BoD/epubli hochladen.</p>";
+  $("#x").onclick = () => { d.style.display = "none"; };
+  $("#sv").onclick = async () => { await A("/admin/status", {id:o.id, status:$("#st").value, notiz:$("#nz").value}); $("#msg").textContent = "Gespeichert."; load(); };
+  $("#ml").href = "mailto:" + encodeURIComponent(o.email) + "?subject=" + encodeURIComponent(betreff) + "&body=" + encodeURIComponent(text);
+  $("#del").onclick = async () => { if (!confirm("Auftrag " + o.id + " mit allen Fotos endgültig löschen?")) return; await A("/admin/delete", {id:o.id}); d.style.display = "none"; load(); };
+  $("#pr").onclick = () => window.print();
+  renderBook(o, imgs);
+}
+function renderBook(o, imgs){
+  const b = document.createElement("div"); b.className = "bk" + (o.farbe ? "" : " sw");
+  let h = "<div class='titel'><h1>" + esc(o.titel || "Mein Lebensbuch") + "</h1><p>Erinnerungen, aufgeschrieben im Gespräch</p><p style='margin-top:4mm'>" + new Date(o.at).getFullYear() + "</p></div>";
+  if (o.widmung) h += "<div class='widmung'><p>" + esc(o.widmung).replace(/\n/g, "<br>") + "</p></div>";
+  if (o.kapitel.length > 1) h += "<div class='inhalt'><h2>Inhalt</h2><ol>" + o.kapitel.map(k => "<li>" + esc(k.t) + "</li>").join("") + "</ol></div>";
+  o.kapitel.forEach((k, i) => {
+    h += "<div class='kap'><h2>" + esc(k.t) + "</h2><p class='nr'>Kapitel " + (i + 1) + "</p>" + k.text.split(/\n\s*\n/).map(p => "<p>" + esc(p.trim()).replace(/\n/g, "<br>") + "</p>").join("");
+    imgs.filter(f => f.ch === k.id || f.ch === k.t || f.ch === String(i)).forEach(f => { f.used = 1; h += "<figure><img src='" + f.u + "'><figcaption>" + esc(f.cap) + "</figcaption></figure>"; });
+    h += "</div>";
+  });
+  const rest = imgs.filter(f => !f.used);
+  if (rest.length) h += "<div class='kap'><h2>Bilder</h2>" + rest.map(f => "<figure><img src='" + f.u + "'><figcaption>" + esc(f.cap) + "</figcaption></figure>").join("") + "</div>";
+  h += "<div class='schluss'>Mit Unterstützung einer KI (plauschpartner.de) in Worte gefasst.<br>Gedruckt für " + esc(o.adresse.name) + " · " + esc(o.id) + "</div>";
+  b.innerHTML = h; $("#buch").innerHTML = ""; $("#buch").append(b);
+}
+$("#go").onclick = () => { KEY = $("#key").value.trim(); load().catch(() => {}); };
+if (KEY) load().catch(() => { $("#login").style.display = "flex"; });
+</script>
+</body>
+</html>
