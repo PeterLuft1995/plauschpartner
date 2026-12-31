@@ -61,6 +61,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 .btn{transition:transform .15s,background .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(194,87,61,.3)}
 .f,.p,.steps div,.vs .col{transition:transform .2s,box-shadow .2s}.f:hover,.p:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(80,45,20,.1)}
 @media(max-width:1000px) and (min-width:821px){.prices{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.hero{padding-top:18px;gap:22px}.hero .kbild{order:-1}.kbild img{aspect-ratio:4/3;object-position:85% 40%}.s1{left:10px;top:10px}.s2{left:10px;bottom:12px}.kbild .spr{font-size:15px;padding:8px 12px;max-width:46%}}
 </style>
 <script src="avatar.js"></script>
 </head>
@@ -72,7 +73,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   <div>
     <h1>Jemand zum Reden.<br><em>Wann immer Sie möchten.</em></h1>
     <p class="lead">Plauschpartner hört zu, fragt nach und merkt sich, was Sie erzählen. Sie sprechen einfach drauflos, die Antwort wird vorgelesen.</p>
-    <div class="cta"><a class="btn" href="./">Jetzt kostenlos plaudern</a><a class="btn sec" href="#geschenk">🎁 Verschenken</a></div>
+    <div class="cta"><a class="btn" href="./?start">Jetzt kostenlos plaudern</a><a class="btn sec" href="#geschenk">🎁 Verschenken</a></div>
     <p class="hp"><b>20 Nachrichten gratis</b><span>Danach 30 Tage für 9,99 €. Kein Abo, endet von selbst.</span></p>
     <div class="small">Ihr Gegenüber ist eine künstliche Intelligenz, kein Mensch.</div>
   </div>
@@ -110,10 +111,10 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   <h2>Preise</h2>
   <p class="sub">Einmal bezahlen, kein Abo, nichts verlängert sich von allein.</p>
   <div class="prices">
-    <div class="p"><b>Kennenlernen</b><div class="pr">0 €</div><ul><li>20 Nachrichten</li><li>alle Funktionen</li><li>ohne Anmeldung</li></ul><a class="btn sec" href="./">Ausprobieren</a></div>
-    <div class="p"><b>Guthaben</b><div class="pr">6,99 €</div><ul><li>300 Nachrichten</li><li>12 Monate gültig</li><li>für alle Gesprächspartner</li></ul><a class="btn sec" href="./">Auswählen</a></div>
-    <div class="p top"><b>30 Tage frei plaudern</b><div class="pr">9,99 €</div><ul><li>bis 50 Nachrichten am Tag</li><li>täglich 10 Antworten mit echter Stimme</li><li>endet automatisch</li><li>beliebt als Geschenk</li></ul><a class="btn" href="./">Auswählen</a></div>
-    <div class="p"><b>🔊 Stimmen-Paket</b><div class="pr">4,99 €</div><ul><li>50 Antworten vorgelesen</li><li>natürliche KI-Stimme je Figur</li><li>12 Monate gültig</li></ul><a class="btn sec" href="./">Auswählen</a></div>
+    <div class="p"><b>Kennenlernen</b><div class="pr">0 €</div><ul><li>20 Nachrichten</li><li>alle Funktionen</li><li>ohne Anmeldung</li></ul><a class="btn sec" href="./?start">Ausprobieren</a></div>
+    <div class="p"><b>Guthaben</b><div class="pr">6,99 €</div><ul><li>300 Nachrichten</li><li>12 Monate gültig</li><li>für alle Gesprächspartner</li></ul><a class="btn sec" href="./?start">Auswählen</a></div>
+    <div class="p top"><b>30 Tage frei plaudern</b><div class="pr">9,99 €</div><ul><li>bis 50 Nachrichten am Tag</li><li>täglich 10 Antworten mit echter Stimme</li><li>endet automatisch</li><li>beliebt als Geschenk</li></ul><a class="btn" href="./?start">Auswählen</a></div>
+    <div class="p"><b>🔊 Stimmen-Paket</b><div class="pr">4,99 €</div><ul><li>50 Antworten vorgelesen</li><li>natürliche KI-Stimme je Figur</li><li>12 Monate gültig</li></ul><a class="btn sec" href="./?start">Auswählen</a></div>
   </div>
   <p class="small">Preise inkl. aller Abgaben (Kleinunternehmer nach § 19 UStG). Bezahlung sicher über Stripe.</p>
 </div></section>
@@ -122,7 +123,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   <div class="i">🎁</div>
   <div><h2>Gesellschaft verschenken</h2>
   <p>Ihre Mutter, Ihr Vater oder die Großeltern sind viel allein? Schenken Sie ihnen einen Gesprächspartner, der zuhört und nachfragt. Sie kaufen das Guthaben, bekommen einen Geschenkcode – und richten alles in fünf Minuten gemeinsam auf dem Tablet ein.</p>
-  <a class="btn" href="./">Geschenk kaufen</a> <a class="btn sec" href="./?einloesen">🎁 Geschenkcode einlösen</a>
+  <a class="btn" href="./?start">Geschenk kaufen</a> <a class="btn sec" href="./?einloesen">🎁 Geschenkcode einlösen</a>
   <p class="small">So geht's: In der App auf „Selbst verschenken“ tippen, bezahlen – Sie erhalten einen Code und einen Link. Den Link einfach per WhatsApp oder E-Mail schicken: Beim Öffnen wird das Guthaben automatisch eingelöst.</p></div>
 </div></div></section>
 
