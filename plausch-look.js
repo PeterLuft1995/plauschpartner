@@ -102,7 +102,7 @@ function listeFuellen(){
   r.querySelector("small").textContent=wann(LS.get("pp_t_"+c.id,0));
   var s=r.querySelector(".plz2 span");if(v.me){var h=document.createElement("i");h.className="plh";h.textContent="✓✓ ";s.appendChild(h)}
   s.appendChild(document.createTextNode(v.t));
-  var tag=document.createElement("em");tag.textContent=BEREICH[c.area]||"";r.querySelector(".plz2").appendChild(tag);
+  var tag=document.createElement("em");tag.textContent=(BEREICH[c.area]||"")+(c.area!=="herz"&&typeof nah==="function"&&nah(c)!=="freund"?" 💗":"");r.querySelector(".plz2").appendChild(tag);
   r.onclick=function(){listeZu();setCurrent(c.id);hgSetzen();alteZeilen()};
   box.appendChild(r);
  });

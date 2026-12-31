@@ -195,6 +195,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
         <label>Alter: <span id="agev">35</span> Jahre</label><input type="range" id="f-age" min="18" max="90" value="35"><div id="agewrap"></div>
         <div class="hint">Das Gesicht verändert sich mit dem Alter – Falten, graue Haare und mehr.</div>
         <label>Bereich</label><div class="opts" id="f-area"><button data-v="senior">Plaudern &amp; Zuhören</button><button data-v="herz">Herz – Romantik (ab 18)</button><button data-v="helfer">Geld &amp; Papierkram</button></div>
+        <div id="naehewrap"><label>Wie nah darf es werden?</label><div class="opts" id="f-naehe"></div></div>
       </div>
       <div class="box hidden" id="photobox"><h3>📷 Foto wählen</h3><div class="thumbs" id="f-photos"></div><div class="hint">Die Fotos sind KI-generiert und zeigen keine echte Person.</div><button class="btn sec" id="f-draw" style="margin-top:10px">Stattdessen eigenes Gesicht gestalten</button></div>
       <div class="box" id="drawbox"><h3>🎨 Aussehen</h3>
@@ -403,7 +404,18 @@ function storyText(c){ // in die API-Felder packen
   if (c.pet) parts.unshift("Ihr habt zusammen ein Fantasie-Haustier im Chat: " + PETS[c.pet.t][1] + " namens " + c.pet.n + " (Stufe " + petLvl(c.pet) + "). Erwähne es ab und zu liebevoll und mit Humor, aber nie mit Schuldgefühlen" + petItemsText(c.pet));
   return parts.join(". ").replace(/\.\s*\./g, ".").slice(0, 795);
 }
-function apiChar(c){ return { name:c.name, area:c.area, gender:c.gender, age:String(c.look ? c.look.age : c.age), traits:c.traits, relation:c.relation, anrede:c.anrede, laenge:c.laenge, emoji:c.emoji, interests:c.interests, story:storyText(c), userName:c.userName }; }
+/* Nähe: freund = nur Freundschaft, offen = darf sich entwickeln, romantisch. Alles über "freund" nur ab 18. */
+const NAEHE = [["freund","☕ Einfach nett plaudern"],["offen","🌷 Darf sich entwickeln (ab 18)"],["romantisch","💗 Gern romantisch (ab 18)"]];
+const NREL = { offen:"Freunde, aus denen mehr werden darf", romantisch:"frisch verliebt" };
+function nah(c){ return !c || c.area === "helfer" ? "freund" : c.naehe || (c.area === "herz" ? "romantisch" : "freund"); }
+function flirtig(c){ return nah(c) === "romantisch"; }
+function ab18(){ if (adult) return true; if (ls.get("pp_u18", false)) { alert("Romantik gibt es erst ab 18. Zum Plaudern bist du herzlich willkommen."); return false; }
+  if (!confirm("Romantische Gespräche sind nur für Erwachsene ab 18 Jahren. Bist du mindestens 18?")) return false; adult = true; ls.set("pp_adult", true); return true; }
+function apiMsgs(h){ // Herz auf die letzte Nachricht mitgeben, damit die Figur darauf eingehen kann
+  const l = h.slice(-24).map(m => ({role:m.role, content:m.content})), hz = ls.get("pp_hz_" + cur.id, []), a = l[l.length-2], b = l[l.length-1];
+  if (b && b.role === "user" && a && a.role === "assistant" && nah(cur) !== "freund" && parts(a.content).some(x => hz.includes(x.slice(0, 80)))) b.content += " (Ich habe deiner letzten Nachricht ein Herz gegeben.)";
+  return l; }
+function apiChar(c){ return { name:c.name, area:c.area, naehe:nah(c), welt:c.welt || "", gender:c.gender, gender:c.gender, age:String(c.look ? c.look.age : c.age), traits:c.traits, relation:c.relation, anrede:c.anrede, laenge:c.laenge, emoji:c.emoji, interests:c.interests, story:storyText(c), userName:c.userName }; }
 const IMG = "https://pp-bilder.peter-luft.workers.dev/img/", AUD = "https://pp-bilder.peter-luft.workers.dev/aud/";
 let introAudio = null;
 function playIntro(fid, ch, btn){ try { if (introAudio) { introAudio.pause(); document.querySelectorAll(".play.on").forEach(b => { b.classList.remove("on"); b.textContent = "▶ Stimme"; }); }
@@ -423,14 +435,10 @@ function fromFig(f, userName){
     traits:f.traits.slice(0,5), relation:g2(pick(RELS[f.area]), f.g), anrede:f.anrede, laenge:f.area==="helfer"?"lang":"mittel", emoji:f.area==="herz",
     dialekt:f.dialekt, job:f.job, home:f.home, family:f.family, interests:f.interests, quirks:f.quirks, story:f.story, voice:false };
 }
-function pickFig(userG, area, band){
-  const g = userG === "w" ? "m" : "w"; const target = {jung:27, mitte:area==="herz"?36:47, alt:72}[band] || 40;
-  const used = chars.map(c => c.fig);
-  let L = FIGS.filter(f => f.g === g && f.area === area && !used.includes(f.id));
-  if (!L.length) L = FIGS.filter(f => f.g === g && f.area === area);
-  if (!L.length) return null;
-  L.sort((a, b) => Math.abs(a.age - target) - Math.abs(b.age - target));
-  return pick(L.slice(0, 2));
+function pickFig(userG, area, alter){ // alle Figuren stehen für alle offen, das Alter entscheidet
+  const g = userG === "w" ? "m" : "w", used = chars.map(c => c.fig), passt = f => f.g === g && (area === "helfer" ? f.area === "helfer" : f.area !== "helfer");
+  let L = FIGS.filter(f => passt(f) && !used.includes(f.id)); if (!L.length) L = FIGS.filter(passt); if (!L.length) return null;
+  L.sort((x, y) => Math.abs(x.age - alter) - Math.abs(y.age - alter)); return pick(L.slice(0, 2));
 }
 
 /* ---------- Zustand ---------- */
@@ -488,50 +496,71 @@ let hostLook = null;
 function hostPic(){ return A.svg(hostLook || {gender:"weiblich", age:34, hair:"lang", hairColor:"braun", skin:"rosig", outfit:"#c2573d", earrings:true}); }
 
 /* ---------- Begrüßung (ohne KI, kostenlos) ---------- */
+const WELTEN = [["☕ In Ruhe erzählen", "alt"], ["✨ Locker quatschen", "jung"], ["📄 Hilfe bei Geld & Papierkram", "helfer"]];
+const sie = (a, b) => onb && onb.welt === "alt" ? b : a;
 async function startOnboarding(){
-  onb = {step:"name", mode: urlp.get("modus") || urlp.get("neu") || ""};
-  if (onb.mode === "herz") document.body.classList.add("herz");
+  onb = {step:"name", mode: urlp.get("modus") || urlp.get("neu") || "", welt: urlp.get("welt") || ""};
+  if (!/^(alt|jung)$/.test(onb.welt)) onb.welt = "";
+  if (onb.mode === "herz") { onb.welt = onb.welt || "jung"; onb.naehe = "romantisch"; document.body.classList.add("herz"); } else document.body.classList.remove("herz");
+  if (onb.mode === "senior") onb.welt = onb.welt || "alt";
+  if (onb.welt === "alt" && !big && ls.get("pp_big", null) === null) $("#tbig").click();
   $("#cname").textContent = "Plauschpartner"; $("#cdesc").innerHTML = "<span class='status'></span>online";
-  $("#cpic").innerHTML = hostPic();
-  log.innerHTML = "<div class='intro'>" + ["lotte","jonas","sophie","karl"].map(x => "<div class='big' style='width:84px;height:84px'><img alt='' src='" + IMG + x + "-1.jpg'></div>").join("") + "</div><div class='kibadge'>KI-generierte Bilder</div>";
-  note("Deine Gesprächspartner sind künstliche Intelligenzen – herzlich, geduldig und rund um die Uhr da.");
-  await say(onb.mode === "herz" ? "Hey, schön, dass du da bist! 😊" : "Hallo und herzlich willkommen! Schön, dass du vorbeischaust.", null, 700);
-  await say("Ich bin gespannt, wer du bist. Wie heißt du?", null, 900);
-  $("#txt").placeholder = "Dein Vorname …"; $("#txt").focus();
+  $("#cpic").innerHTML = hostPic(); $("#quick").innerHTML = "";
+  const koepfe = onb.welt === "alt" ? ["lotte","werner","gisela","karl"] : onb.welt === "jung" ? ["mia","jonas","laura","ben"] : ["lotte","jonas","sophie","karl"];
+  log.innerHTML = "<div class='intro'>" + koepfe.map(x => "<div class='big' style='width:84px;height:84px'><img alt='' src='" + IMG + x + "-1.jpg'></div>").join("") + "</div><div class='kibadge'>KI-generierte Bilder</div>";
+  note("Deine Gesprächspartner sind künstliche Intelligenzen – herzlich, geduldig und rund um die Uhr da.".replace("Deine", sie("Deine", "Ihre")));
+  await say(sie("Hey, schön, dass du da bist! 😊", "Guten Tag und herzlich willkommen! Schön, dass Sie da sind."), null, 700);
+  if (!onb) return;
+  if (!onb.welt && !onb.mode) { await say("Worauf hast du gerade Lust?"); if (!onb) return; onb.step = "welt";
+    return chips(WELTEN, (v, l) => { bubble("user", l); if (v === "helfer") onb.mode = "helfer"; else onb.welt = v; frageName(); }); }
+  frageName();
+}
+async function frageName(){
+  onb.step = "name"; const n = ls.get("pp_uname", "");
+  await say(sie("Wie heißt du?", "Wie darf ich Sie nennen?"), null, 900); if (!onb) return;
+  $("#txt").placeholder = sie("Dein Vorname …", "Ihr Name …"); if (n) chips([[n, n]], v => { bubble("user", v); onbInput(v); }); else $("#txt").focus();
 }
 async function onbInput(t){
   if (onb.step === "name") {
-    onb.name = t.split(/\s+/)[0].replace(/[^A-Za-zÄÖÜäöüß-]/g, "").slice(0, 30) || t.slice(0, 30);
-    onb.g = nameGender(onb.name);
-    ls.set("pp_uname", onb.name);
-    if (!onb.g) { await say("Schön, dich kennenzulernen, " + onb.name + "! Wer soll dir Gesellschaft leisten?"); onb.step = "g";
-      return chips([["Eine Frau", "m"], ["Ein Mann", "w"]], async (v, l) => { bubble("user", l); onb.g = v; askMode(); }); }
-    return askMode();
+    $("#quick").innerHTML = "";
+    onb.name = onb.welt === "alt" ? t.replace(/[^A-Za-zÄÖÜäöüß. -]/g, "").trim().slice(0, 30) || t.slice(0, 30) : t.split(/\s+/)[0].replace(/[^A-Za-zÄÖÜäöüß-]/g, "").slice(0, 30) || t.slice(0, 30);
+    onb.g = nameGender(onb.name.replace(/^(frau|herr)\s+/i, "")) || (/^frau\b/i.test(onb.name) ? "w" : /^herr\b/i.test(onb.name) ? "m" : "");
+    ls.set("pp_uname", onb.name); onb.step = "wer";
+    if (onb.mode === "buch") return askMode();
+    await say(sie("Schön, dich kennenzulernen, ", "Schön, Sie kennenzulernen, ") + onb.name + "! " + sie("Wer soll dir Gesellschaft leisten?", "Wer soll Ihnen Gesellschaft leisten?")); if (!onb) return;
+    return chips([["Eine Frau", "m"], ["Ein Mann", "w"]], (v, l) => { bubble("user", l); onb.g = v; askMode(); });
   }
 }
 async function askMode(){
   if (onb.mode === "buch") { onb.area = "senior"; onb.g = "m"; await say("Wie schön, dass du dein Lebensbuch beginnen möchtest, " + onb.name + "! Ich stelle dir gleich eine liebe Gesprächspartnerin vor, die dir in Ruhe Fragen stellt."); return askAge(); }
-  if (onb.mode === "herz" || onb.mode === "senior" || onb.mode === "helfer") { onb.area = onb.mode; return askAge(); }
-  await say("Schön, dich kennenzulernen, " + onb.name + "! Worauf hast du gerade Lust?");
-  chips([["☕ Einfach plaudern", "senior"], ["💗 Ein bisschen flirten (ab 18)", "herz"], ["📄 Hilfe bei Geld & Papierkram", "helfer"]], (v, l) => { bubble("user", l); onb.area = v; if (v === "herz") document.body.classList.add("herz"); askAge(); });
+  if (onb.mode === "helfer") { onb.area = "helfer"; return askAge(); }
+  if (onb.naehe) return askAge();
+  await say(sie("Und wie nah darf es werden? Du kannst das jederzeit ändern.", "Und wie nah darf es werden? Sie können das jederzeit ändern.")); if (!onb) return;
+  chips(NAEHE.map(x => [x[1], x[0]]), (v, l) => { bubble("user", l); onb.naehe = v; askAge(); });
 }
 async function askAge(){
-  await say(onb.area === "herz" ? "Und verrätst du mir, wie alt du ungefähr bist?" : "Damit ich jemanden Passenden für dich finde: Wie alt bist du ungefähr?");
-  const list = [["18–29", "jung"], ["30–49", "mitte"], ["50–69", "mitte2"], ["70 oder älter", "alt"]];
-  if (onb.area === "herz") list.unshift(["unter 18", "u18"]);
+  await say(sie("Damit ich jemanden Passenden finde: Wie alt bist du ungefähr?", "Damit ich jemanden Passenden finde: Wie alt sind Sie ungefähr?")); if (!onb) return;
+  const list = [["18–29", 27], ["30–49", 40], ["50–69", 60], ["70 oder älter", 74]]; if (onb.welt === "alt") list.reverse();
+  list.push(["unter 18", 0]);
   chips(list, async (v, l) => {
     bubble("user", l);
-    if (v === "u18") { await say("Danke für deine Ehrlichkeit! Der Flirt-Bereich ist erst ab 18 – aber zum Plaudern bist du herzlich willkommen."); onb.area = "senior"; document.body.classList.remove("herz"); v = "jung"; }
-    if (onb.area === "herz") { adult = true; ls.set("pp_adult", true); }
-    const band = { jung:"jung", mitte:"mitte", mitte2: onb.area === "herz" ? "mitte" : "alt", alt:"alt" }[v];
-    createFromOnb(band);
+    if (!v) { adult = false; ls.set("pp_adult", false); ls.set("pp_u18", true); if (onb.naehe && onb.naehe !== "freund") await say("Danke für deine Ehrlichkeit! Romantik gibt es hier erst ab 18 – aber zum Plaudern bist du herzlich willkommen."); if (!onb) return; onb.naehe = "freund"; document.body.classList.remove("herz"); }
+    else { ls.set("pp_u18", false); if (onb.naehe && onb.naehe !== "freund") { adult = true; ls.set("pp_adult", true); } }
+    onb.naehe = onb.naehe || "freund"; onb.area = onb.area || (onb.naehe === "romantisch" && onb.welt === "jung" ? "herz" : "senior");
+    createFromOnb(v || 27);
   });
 }
-async function createFromOnb(band){
-  const f = pickFig(onb.g, onb.area, band); const c = f ? fromFig(f, onb.name) : makeChar(onb.g, onb.area, band, onb.name);
+async function createFromOnb(alter){
+  const f = pickFig(onb.g, onb.area, alter), band = alter < 35 ? "jung" : alter < 58 ? "mitte" : "alt";
+  const c = f ? fromFig(f, onb.name) : makeChar(onb.g, onb.area, band, onb.name);
+  if (onb.area !== "helfer") {
+    const g = c.gender === "männlich" ? "m" : "w"; c.area = onb.area; c.naehe = onb.naehe; c.welt = onb.welt || (alter > 55 ? "alt" : "jung");
+    c.relation = NREL[c.naehe] || g2(pick(RELS.senior), g); c.emoji = c.naehe !== "freund" || c.welt === "jung";
+    c.anrede = c.welt === "alt" && c.naehe !== "romantisch" && onb.mode !== "buch" ? "Sie" : "Du";
+  }
   chars.push(c); ls.set("pp_chars", chars); syncUp();
-  await say("Einen Moment, ich stelle dir jemanden vor …", null, 700);
-  const wasBook = onb.mode === "buch"; onb = null; $("#txt").placeholder = "Schreib etwas …";
+  await say(sie("Einen Moment, ich stelle dir jemanden vor …", "Einen Moment, ich stelle Ihnen jemanden vor …"), null, 700);
+  const wasBook = onb && onb.mode === "buch"; onb = null; $("#txt").placeholder = "Schreib etwas …";
   setCurrent(c.id, true);
   await firstHello();
   if (wasBook) { note("📖 Dein Lebensbuch: Wähle ein Kapitel und tippe auf „starten“."); openBook(); }
@@ -543,7 +572,7 @@ function setHist(h){ ls.set("pp_h_"+cur.id, h.slice(-200)); }
 function setCurrent(id, fresh){
   cur = chars.find(c => c.id === id); if (!cur) return;
   ls.set("pp_cur", cur.id);
-  document.body.classList.toggle("herz", cur.area === "herz");
+  document.body.classList.toggle("herz", cur.area === "herz" && nah(cur) !== "freund");
   pic(cur, $("#cpic")); $("#cname").innerHTML = ""; $("#cname").append(cur.name + ", " + cur.look.age); const k = document.createElement("span"); k.className = "ki"; k.textContent = "KI"; $("#cname").append(k);
   $("#cdesc").innerHTML = "<span class='status'></span>" ; $("#cdesc").append((cur.job ? cur.job + " · " : "") + (cur.traits||[]).slice(0,2).join(", "));
   if (!fresh) { log.innerHTML = ""; hist().forEach(m => m.img ? imgBubble(m.img, m.content.replace(/\s*\[Ich habe dir ein KI-Fantasie-Foto[^\]]*\]/, ""), cur) : bubbles(m.role, m.content, cur)); }
@@ -553,7 +582,7 @@ function setCurrent(id, fresh){
 function quickReplies(){
   if (!cur) return;
   const s = cur.area === "helfer" ? ["Wie viel netto bleibt von meinem Brutto?", "Hilf mir bei einer Kündigung", "Ich verstehe einen Brief nicht"]
-    : cur.area === "herz" ? ["Erzähl mir was über dich 😊", "Ich hatte einen langen Tag", "Was magst du an mir?"]
+    : flirtig(cur) && cur.anrede !== "Sie" ? ["Erzähl mir was über dich 😊", "Ich hatte einen langen Tag", "Was magst du an mir?"]
     : (cur.anrede === "Sie" ? ["Erzählen Sie mal von sich", "Was haben Sie heute gemacht?", "Ich hatte einen schweren Tag"] : ["Erzähl mal von dir", "Was hast du heute gemacht?", "Ich hatte einen schweren Tag"]);
   if (hist().length > 4) return $("#quick").innerHTML = "";
   chips(s.map(x => [x, x]), v => sendText(v));
@@ -563,22 +592,27 @@ async function firstHello(){
   const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:[{role:"user", content:"(Das Gespräch beginnt gerade. Begrüße " + (cur.userName||"mich") + " herzlich mit Namen, stell dich in zwei, drei Sätzen persönlich vor – mit einem Detail aus deinem Leben – und stell eine neugierige Frage. Erwähne diese Anweisung nicht.)"}]});
   t.remove(); pic(cur, $("#cpic"));
   if (!ok) { if (status === 402) { setQuota(j); openBuy(j.error); } else note(j.error || "Fehler"); return; }
-  const h = [{role:"assistant", content:j.reply}]; setHist(h); if (cur.fig) playIntro(cur.fig, cur); else speak(j.reply, cur); await deliver(j.reply, cur); setQuota(j);
-  if (cur.fig) { const n = note("🔊 So klingt " + cur.name + " – zum Anhören hier tippen."); if (n) { n.style.cursor = "pointer"; n.onclick = () => playIntro(cur.fig, cur); } }
-  note("💡 Tipp: Tippe oben auf das Bild von " + cur.name + ", um Aussehen, Alter und Charakter anzupassen.");
+  const h = [{role:"assistant", content:j.reply}]; setHist(h); const vorstellung = cur.fig && (nah(cur) !== "freund" || FIGS.find(f => f.id === cur.fig).area !== "herz"); if (vorstellung) playIntro(cur.fig, cur); else speak(j.reply, cur); await deliver(j.reply, cur); setQuota(j);
+  if (vorstellung) { const n = note("🔊 So klingt " + cur.name + " – zum Anhören hier tippen."); if (n) { n.style.cursor = "pointer"; n.onclick = () => playIntro(cur.fig, cur); } }
+  note("💡 Tipp: Tippe oben auf das Bild von " + cur.name + ". Dort stellst du Aussehen, Charakter und eure Nähe ein." + (nah(cur) !== "freund" ? " Mit einem Tipp auf ♡ schickst du ein Herz." : ""));
 }
+function sagtU18(t){ // nur Aussagen über sich selbst in der Gegenwart, keine Erinnerungen oder Enkel
+  return /\bbin\s+(?:(?:erst|gerade|noch|jetzt|schon|auch|aber|ja|nämlich|eigentlich|leider)\s+){0,2}(?:1[0-7]|[6-9])(?![\d.,:]*\d)(?!\s*(?:jahre?\s+(?!alt)|uhr|min|std|stund|tag|woch|monat|euro|€|km|mal\b|kilo|kg|%|cm|m\b|grad|°|x\b))/i.test(t)
+    || /\bbin\s+(?:\S+\s+){0,2}(?:unter 18|minderjährig|unter achtzehn)/i.test(t) || /\bwerde\s+(?:\S+\s+){0,2}(?:1[0-8])(?!\s*(?:uhr|min|:|\d|jahre\s+(?!alt)))\b/i.test(t); }
 async function sendText(t){
   if (!t) return;
   if (onb) { bubble("user", t); return onbInput(t); }
   if (!cur) return;
+  if (nah(cur) !== "freund" && !adult && !ab18()) return;
   $("#quick").innerHTML = "";
-  if (cur.area === "herz" && /\b(?:ich bin|bin)\b(?:\s+[a-zäöüß]+){0,2}?\s+(?:1[0-7]|[1-9])\b(?!\s*(?:min|uhr|std|stund|tag|woch|monat|euro|€|km|mal|kilo|kg|%|cm|m\b|grad|°)|[.,]\d)|\b(?:1[0-7]|[1-9])\s*(?:jahre|j\.)\s*alt\b|\bunter 18\b|\bminderjährig/i.test(t)) {
-    bubble("user", t); adult = false; ls.set("pp_adult", false);
+  if (nah(cur) !== "freund" && sagtU18(t)) {
+    bubble("user", t); adult = false; ls.set("pp_adult", false); ls.set("pp_u18", true);
+    if (cur.area !== "herz") { chars.forEach(c => { if (c.area !== "herz") { c.naehe = "freund"; if (Object.values(NREL).includes(c.relation)) c.relation = "gute Freunde"; } }); ls.set("pp_chars", chars); syncUp(); note("Romantik gibt es hier erst ab 18. Ihr bleibt einfach gute Freunde und könnt weiterplaudern."); $("#txt").value = ""; return; }
     note("Der Bereich Herz ist nur für Erwachsene ab 18. Deshalb endet dieses Gespräch hier. Im Bereich Plaudern findest du nette Gesprächspartner für alles andere – tippe oben auf ☰ und wähle „Alle Figuren ansehen“.");
     $("#txt").value = ""; return; }
   const h = hist(); h.push({role:"user", content:t}); setHist(h); bubble("user", t); if (!/\(Spielregel/.test(t)) bookNote(t);
   $("#send").disabled = true; await sleep(400 + Math.random() * 700); const w = typing(cur); setStatus(cur, "schreibt …");
-  const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:h.slice(-24)});
+  const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:apiMsgs(h)});
   w.remove(); $("#send").disabled = false; pic(cur, $("#cpic")); setStatus(cur);
   if (!ok) { h.pop(); setHist(h); log.lastChild && log.lastChild.remove(); $("#txt").value = t;
     if (status === 402) { setQuota(j); openBuy(j.error); } else if (status !== 401) note(j.error || "Fehler."); return; }
@@ -662,7 +696,7 @@ function drawFigs(){
     const pb = d.querySelector(".play"); pb.onclick = e => { e.stopPropagation(); if (pb.classList.contains("on")) { introAudio && introAudio.pause(); return; } playIntro(f.id, null, pb); };
     d.querySelector("b").textContent = f.name + ", " + f.age; d.querySelector("small").textContent = f.job.split(",")[0] + " · " + f.home;
     d.onclick = async () => {
-      if (f.area === "herz" && !adult) { if (!confirm("Der Bereich Herz ist nur für Erwachsene ab 18 Jahren. Bist du mindestens 18?")) return; adult = true; ls.set("pp_adult", true); }
+      if (f.area === "herz" && !ab18()) return;
       $("#figs").classList.add("hidden"); if (onb) { onb = null; $("#txt").placeholder = "Schreib etwas …"; }
       const ex = chars.find(c => c.fig === f.id); if (ex) { setCurrent(ex.id); return; }
       const c = fromFig(f, ls.get("pp_uname", "")); chars.push(c); ls.set("pp_chars", chars); syncUp(); setCurrent(c.id, true); firstHello(); };
@@ -705,7 +739,9 @@ function openEditor(c){
   $("#f-age").oninput = e => { L.age = +e.target.value; edit.age = String(L.age); $("#agev").textContent = L.age; refreshPrev(); };
   opts($("#f-gender"), [["weiblich","Frau"],["männlich","Mann"]], edit.gender, v => { edit.gender = v; L.gender = v; $("#beardwrap").classList.toggle("hidden", v !== "männlich"); buildHair(); refreshPrev(); });
   $("#beardwrap").classList.toggle("hidden", edit.gender !== "männlich");
-  opts($("#f-area"), [["senior","Plaudern & Zuhören"],["herz","Herz – Romantik (ab 18)"],["helfer","Geld & Papierkram"]], edit.area, v => { edit.area = v; fillRel(); });
+  opts($("#f-area"), [["senior","Plaudern & Zuhören"],["herz","Herz – Romantik (ab 18)"],["helfer","Geld & Papierkram"]], edit.area, v => { edit.area = v; if (v === "herz" && nah({area:"senior", naehe:edit.naehe}) === "freund") { edit.naehe = "romantisch"; edit.relation = NREL.romantisch; } naeheBau(); fillRel(); });
+  function naeheBau(){ $("#naehewrap").classList.toggle("hidden", edit.area === "helfer"); opts($("#f-naehe"), NAEHE, nah(edit), v => { edit.naehe = v; edit.relation = NREL[v] || g2(RELS.senior[0], edit.gender === "männlich" ? "m" : "w"); if (v !== "freund") $("#f-emoji").checked = true; if (v === "freund" && edit.area === "herz") { edit.area = "senior"; $("#f-area").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "senior")); } fillRel(); }); }
+  naeheBau();
   swatches($("#f-skin"), A.SKIN, L.skin, v => { L.skin = v; refreshPrev(); });
   function buildHair(){ const g = edit.gender === "männlich" ? "m" : "w"; opts($("#f-hair"), [...new Set([...HAIRS[g], ...(g==="w"?["kurz"]:["kurz"])])].map(h => [h, HN[h]]), L.hair, v => { L.hair = v; refreshPrev(); }); }
   buildHair();
@@ -717,7 +753,7 @@ function openEditor(c){
   $("#f-earrings").checked = !!L.earrings; $("#f-earrings").onchange = e => { L.earrings = e.target.checked; refreshPrev(); };
   swatches($("#f-outfit"), Object.fromEntries(A.OUTFIT.map(c => [c, c])), L.outfit, v => { L.outfit = v; refreshPrev(); });
   opts($("#f-traits"), TRAITS.map(t => [t, t]), edit.traits, v => { edit.traits = v; }, true, 5);
-  function fillRel(){ const s = $("#f-rel"); s.innerHTML = ""; [...new Set([edit.relation, ...RELS[edit.area].map(r => g2(r, edit.gender === "männlich" ? "m" : "w"))])].filter(Boolean).forEach(r => { const o = document.createElement("option"); o.textContent = r; s.append(o); }); s.value = edit.relation || s.options[0].value; }
+  function fillRel(){ const s = $("#f-rel"); s.innerHTML = ""; [...new Set([edit.relation, ...(edit.area !== "helfer" && nah(edit) !== "freund" ? [NREL.offen, NREL.romantisch, ...RELS.herz] : RELS[edit.area]).map(r => g2(r, edit.gender === "männlich" ? "m" : "w"))])].filter(Boolean).forEach(r => { const o = document.createElement("option"); o.textContent = r; s.append(o); }); s.value = edit.relation || s.options[0].value; }
   fillRel();
   $("#f-anrede").value = edit.anrede; $("#f-len").value = edit.laenge; $("#f-dialekt").value = edit.dialekt || "Hochdeutsch";
   $("#f-emoji").checked = !!edit.emoji; $("#f-voice").checked = !!edit.voice;
@@ -726,7 +762,7 @@ function openEditor(c){
 }
 $("#edback").onclick = () => { $("#editor").classList.add("hidden"); $("#chat").classList.remove("hidden"); };
 $("#save").onclick = () => {
-  if (edit.area === "herz" && !adult) { if (!confirm("Der Bereich Herz ist nur für Erwachsene ab 18 Jahren. Bist du mindestens 18?")) return; adult = true; ls.set("pp_adult", true); }
+  if (nah(edit) !== "freund" && !ab18()) return;
   Object.assign(edit, { name: $("#f-name").value.trim() || edit.name, userName: $("#f-user").value.trim(), relation: $("#f-rel").value, anrede: $("#f-anrede").value, laenge: $("#f-len").value, dialekt: $("#f-dialekt").value, emoji: $("#f-emoji").checked, voice: $("#f-voice").checked, age: String(edit.look.age) });
   chars = chars.map(x => x.id === edit.id ? edit : x); ls.set("pp_chars", chars); syncUp();
   $("#editor").classList.add("hidden"); $("#chat").classList.remove("hidden"); setCurrent(edit.id);
@@ -760,7 +796,7 @@ function gameList(){
     ["quiz", "🧠 Lustiges Quiz", "5 Fragen, A/B/C"], ["geschichte", "📖 Geschichte erfinden", "abwechselnd, Satz für Satz"],
     ["kette", "🔤 Wörterkette", "letzter Buchstabe zählt"], ["lieber", "🤔 Was wärst du lieber?", "verrückte Entscheidungen"],
     ["sprueche", "🗣️ Sprichwörter ergänzen", "Gedächtnis · kostenlos"], ["rechnen", "➕ Kopfrechnen", "Gedächtnis · kostenlos"], ["gedaechtnis", "🧩 Gedächtnistraining", "5 bunte Aufgaben"] ];
-  if (cur.area === "herz") g.push(["wop", "💌 Wahrheit oder Pflicht", "romantisch & harmlos"], ["date", "🌙 Fantasie-Date", "eine kleine Traumgeschichte"]);
+  if (flirtig(cur)) g.push(["wop", "💌 Wahrheit oder Pflicht", "romantisch & harmlos"], ["date", "🌙 Fantasie-Date", "eine kleine Traumgeschichte"]);
   if (cur.area === "helfer") g.push(["geldquiz", "💶 Spar-Quiz", "Alltagswissen rund ums Geld"]);
   return g;
 }
@@ -1058,7 +1094,7 @@ const FOTOS_HERZ = [["dinner","🕯️ Dinner für zwei","Stell dir vor, wir zwe
 function openFoto(){
   const B = openX("📸 Foto von " + cur.name);
   B.innerHTML = "<p class='sub'>" + cur.name + " schickt dir ein Fantasie-Foto aus " + (cur.gender === "männlich" ? "seinem" : "ihrem") + " Alltag. Die Bilder sind KI-generiert (ohne Personen). Je Foto 20 🪙 · zweimal tippen.</p><div class='items' id='fl'></div>";
-  let l = FOTOS.slice(); if (cur.area === "herz") l = FOTOS_HERZ.concat(l);
+  let l = FOTOS.slice(); if (flirtig(cur)) l = FOTOS_HERZ.concat(l);
   if (cur.pet) l.unshift([cur.pet.t, PETS[cur.pet.t][0] + " " + cur.pet.n, "Schau mal, " + cur.pet.n + " heute! 😍"]);
   l.forEach(([s, n, cap]) => { const b = document.createElement("button"); b.innerHTML = "<span class='em'></span><span></span><small>20 🪙</small>"; b.children[0].textContent = n.split(" ")[0]; b.children[1].textContent = n.split(" ").slice(1).join(" "); b.onclick = () => twoTap(b, "Für 20 🪙?", () => getFoto(s, cap, b)); $("#fl").append(b); });
 }
@@ -1083,7 +1119,7 @@ function openStory(){
   B.innerHTML = "<p class='sub'>" + cur.name + " erzählt dir eine kurze Geschichte und liest sie vor" + (realVoice() ? " – mit echter Stimme." : ". Mit Stimmen-Paket oder Pass klingt es wie die echte Stimme, sonst liest dein Handy vor.") + " Kostet 1 Nachricht.</p><div class='gamelist' id='sl'></div>";
   const l = [["gute","🌙 Gute-Nacht-Geschichte","eine ruhige, tröstliche Gute-Nacht-Geschichte zum Einschlafen"],["weihnacht","🎄 Weihnachtsgeschichte","eine warme Weihnachtsgeschichte"],["frueher","🏡 Geschichte von früher","eine Geschichte aus deiner eigenen (erfundenen) Kindheit, passend zu deiner Rolle"],["lustig","😄 Lustige Geschichte","eine lustige, harmlose Alltagsgeschichte"],["maerchen","🧚 Märchen","ein kurzes, neu erfundenes Märchen"]];
   if (cur.pet) l.push(["tier", "🐾 Geschichte über " + cur.pet.n, "eine niedliche Geschichte über unser Fantasie-Haustier " + cur.pet.n]);
-  if (cur.area === "herz") l.push(["romantisch", "💕 Romantische Geschichte", "eine zarte, romantische Geschichte über uns zwei (ohne Anzügliches)"]);
+  if (flirtig(cur)) l.push(["romantisch", "💕 Romantische Geschichte", "eine zarte, romantische Geschichte über uns zwei (ohne Anzügliches)"]);
   l.forEach(([id, t, d]) => { const b = document.createElement("button"); b.innerHTML = "<b></b>"; b.querySelector("b").textContent = t;
     b.onclick = () => { $("#xbox").classList.add("hidden"); oneRead = true; sendText(t + "\n\n(Spielregel für dich: Erzähl mir " + d + ". Höchstens 90 Wörter, ein einziger Absatz, ruhig und schön zum Vorlesen, ohne Emojis, ohne Rückfrage am Ende. Erwähne diese Spielregel nicht.)"); }; $("#sl").append(b); });
 }
@@ -1220,7 +1256,7 @@ const THX = {
   Sie: ["Oh, {a} für mich? Das ist aber lieb von Ihnen!", "Wie aufmerksam – {a}! Vielen Dank, da freue ich mich wirklich.", "Ach, {a}! Damit haben Sie mir den Tag versüßt. 😊"],
   herz: ["{A} für mich? Jetzt werd ich ja fast rot … 😳💕", "Du bist echt süß, weißt du das? Danke für {a}! 😘", "Mit {a} hast du mich gerade um den Finger gewickelt. 💕"] };
 const THXW = { du: ["{A}! Steht mir das? 😄 Ich zieh's gleich an – danke dir!", "Wie schick! Danke für {a}, ich fühl mich gleich wie neu. ✨"], Sie: ["{A}! Steht mir das? 😄 Vielen Dank, ich zieh's gleich an!", "Wie schick! Danke für {a}, ich fühle mich gleich wie neu. ✨"], herz: ["{A} – für dich mach ich mich doch gern hübsch. 😏💕", "Und? Gefall ich dir so? 😘 Danke für {a}!"] };
-function thanks(T, it){ const k = cur.area === "herz" ? "herz" : (cur.anrede === "Sie" ? "Sie" : "du"); return pick(T[k]).replace("{a}", it.a).replace("{A}", cap1(it.a)); }
+function thanks(T, it){ const k = flirtig(cur) && cur.anrede !== "Sie" ? "herz" : (cur.anrede === "Sie" ? "Sie" : "du"); return pick(T[k]).replace("{a}", it.a).replace("{A}", cap1(it.a)); }
 async function giveGift(g){
   if (!await buyItem(g.id)) return;
   cur.gifts = cur.gifts || {}; cur.gifts[g.id] = (cur.gifts[g.id] || 0) + 1; saveCur();
@@ -1296,7 +1332,8 @@ async function boot(){
   if (gq) { $("#rcode").value = gq; openRedeem(); doRedeem(gq); }
   if (urlp.has("einloesen")) openRedeem();
   if (!chars.length) { const sy = await api("/api/sync"); if (sy.ok && sy.j.chars) { chars = sy.j.chars.filter(c => c.look); ls.set("pp_chars", chars); } }
-  const wanted = urlp.get("modus");
+  const wanted = urlp.get("modus"), welt = urlp.get("welt");
+  if (chars.length && !wanted && (welt === "alt" || welt === "jung")) { const m = chars.find(c => c.welt === welt); if (m) setCurrent(m.id); else startOnboarding(); return; }
   if (chars.length && !wanted) { cur = chars.find(c => c.id === ls.get("pp_cur")) || chars[0]; setCurrent(cur.id); }
   else if (chars.length && wanted === "buch") { cur = chars.find(c => c.id === ls.get("pp_cur")) || chars[0]; setCurrent(cur.id); if (urlp.get("buch") === "geschenk") openBookGift(); else openBook(); }
   else if (chars.length && wanted) { const m = chars.find(c => c.area === wanted); if (m) setCurrent(m.id); else startOnboarding(); }
@@ -1308,6 +1345,7 @@ $("#gok").onclick = async () => { code = $("#gcode").value.trim(); ls.set("pp_co
   const r = await api("/api/status"); if (r.ok) { setQuota(r.j); boot(); }
 })();
 </script>
-<script src="plausch-look.js?v=1"></script>
+<script src="plausch-look.js?v=2"></script>
+<script src="plausch-naehe.js?v=1"></script>
 </body>
 </html>
