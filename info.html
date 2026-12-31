@@ -40,6 +40,7 @@ th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}th{b
 .gift .i{font-size:64px}
 .herz{background:#2b1b26;color:#fff;border-radius:22px;padding:30px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 .herz p{color:#e9d6df}.herz .btn{background:#c43d6b}
+.kbild{position:relative}.kbild img{width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:92% 50%;border-radius:26px;display:block;box-shadow:0 16px 44px rgba(80,45,20,.18)}.spr{position:absolute;margin:0;padding:11px 16px;border-radius:18px;font-size:17px;line-height:1.35;max-width:250px;box-shadow:0 8px 22px rgba(60,35,15,.22)}.s1{left:-22px;top:26px;background:#fff;border-bottom-left-radius:5px}.s2{left:18px;bottom:26px;background:var(--acc2);color:#fff;border-bottom-right-radius:5px}.kbild small{position:absolute;right:12px;bottom:12px;font-size:12px;line-height:1;padding:5px 8px;border-radius:6px;background:rgba(40,25,15,.6);color:#fff}@media(max-width:820px){.kbild img{aspect-ratio:4/3}.s1{left:10px;top:12px;max-width:190px;font-size:15px}.s2{left:10px;bottom:12px;max-width:170px;font-size:15px}}
 .usp{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .usp .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;padding:16px 18px}
 .usp span{font-weight:700;font-size:16.5px;white-space:nowrap}.usp span:before{content:"✓ ";color:var(--acc2)}
@@ -75,12 +76,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
     <p class="hp"><b>20 Nachrichten gratis</b><span>Danach 30 Tage für 9,99 €. Kein Abo, endet von selbst.</span></p>
     <div class="small">Ihr Gegenüber ist eine künstliche Intelligenz, kein Mensch.</div>
   </div>
-  <div><div class="faces" id="faces"></div><div class="phone" aria-hidden="true">
-    <div class="ph"><div class="av" id="ph-av" style="background:none;overflow:hidden"></div><div><b>Lotte</b><div style="font-size:13px;color:var(--muted)">herzlich, geduldig, humorvoll</div></div></div>
-    <div class="m b">Guten Morgen, Herr Weber! Haben Sie gestern noch den Apfelkuchen gebacken, von dem Sie erzählt haben?</div>
-    <div class="m u">Ja, mit dem Rezept meiner Mutter. Die Enkel waren begeistert!</div>
-    <div class="m b">Wie schön! Das Rezept Ihrer Mutter – mit Streuseln, oder? Erzählen Sie, wer war denn alles da?</div>
-  </div></div>
+  <div class="kbild"><img src="plaudern.webp" width="1258" height="838" alt="Ältere Frau sitzt im Sessel, hält ein Tablet und lacht herzlich" fetchpriority="high"><p class="spr s1">Haben Sie gestern noch den Apfelkuchen gebacken?</p><p class="spr s2">Ja, die Enkel waren begeistert!</p><small>KI-Bild</small></div>
 </div>
 
 <div class="usp"><div class="wrap"><span>Auf Deutsch – auch mit „Sie“</span><span>Kein Abo, keine Kündigung</span><span>Ohne Anmeldung</span><span>Sprechen &amp; Vorlesen</span><span>Große Schrift</span><span>Als Geschenk</span><span>Gedächtnis in der EU</span></div></div>
@@ -149,9 +145,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 <footer><div class="wrap"><a href="lebensbuch.html">Lebensbuch</a><a href="agb.html">AGB &amp; Widerruf</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="https://spiele.geldhirn.de" target="_blank" rel="noopener">Spielewelt</a><br>© 2026 Plauschpartner · Ein Angebot von Peter Luft, Schmalkalden · Plauschpartner ist eine KI und ersetzt keine Beratung.</div></footer>
 <script>
 const A=window.PPAvatar;
-document.getElementById("ph-av").innerHTML=A.svg({gender:"weiblich",age:68,hair:"dutt",hairColor:"braun",skin:"rosig",eyes:"blau",glasses:"gold",earrings:true,outfit:"#c2573d"});
 const F=[{gender:"männlich",age:74,hair:"glatze",skin:"hell",beard:"schnauzer",glasses:"rund",outfit:"#b8862b"},{gender:"weiblich",age:29,hair:"lang",hairColor:"blond",skin:"hell",eyes:"blau",earrings:true,outfit:"#c43d6b"},{gender:"männlich",age:36,hair:"scheitel",hairColor:"dunkelbraun",skin:"mittel",beard:"stoppel",outfit:"#2f6f5e"},{gender:"weiblich",age:52,hair:"bob",hairColor:"braun",skin:"oliv",glasses:"eckig",outfit:"#4a6fa5"}];
-document.getElementById("faces").innerHTML=F.map(l=>"<div>"+A.svg(l)+"</div>").join("");
 document.querySelectorAll("section .f,section .steps div,section .vs .col,section .p,.gift,.herz,details,section h2").forEach(e=>e.classList.add("reveal"));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"99999px 0px 12% 0px"});
 document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
