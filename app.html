@@ -171,7 +171,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <div class="cfoot">
     <div class="inrow">
       <button class="mic hidden" id="mic" aria-label="Sprechen">🎤</button>
-      <textarea id="txt" rows="1" placeholder="Schreib etwas …"></textarea>
+      <textarea id="txt" aria-label="Nachricht" rows="1" placeholder="Schreib etwas …"></textarea>
       <button class="send" id="send" aria-label="Senden">➤</button>
     </div>
     <div id="bookbar" class="hidden"></div>
@@ -280,8 +280,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 <!-- Testzugang -->
 <div id="gate" class="modal hidden"><div class="mbox">
   <h3>Testzugang</h3><p class="sub">Plauschpartner ist noch in der Testphase. Bitte gib den Zugangscode ein.</p>
-  <input id="gcode" class="inp" type="text" placeholder="Zugangscode">
+  <input id="gcode" aria-label="Zugangscode" class="inp" type="text" placeholder="Zugangscode">
   <div class="actions"><button class="btn" id="gok">Weiter</button></div><div id="gerr" class="hint" style="color:#c0392b"></div>
+  <p class="hint" style="margin-top:14px;text-align:center"><a href="info.html">Über Plauschpartner</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="agb.html">AGB</a></p>
 </div></div>
 
 <!-- Kaufen -->
