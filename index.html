@@ -151,6 +151,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 
 </style>
 </style>
+<link rel="stylesheet" href="plausch-look.css?v=1">
 </head>
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
@@ -1302,5 +1303,6 @@ $("#gok").onclick = async () => { code = $("#gcode").value.trim(); ls.set("pp_co
   const r = await api("/api/status"); if (r.ok) { setQuota(r.j); boot(); }
 })();
 </script>
+<script src="plausch-look.js?v=1"></script>
 </body>
 </html>
