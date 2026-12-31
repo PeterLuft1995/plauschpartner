@@ -16,10 +16,10 @@ header{background:var(--card);border-bottom:1px solid var(--line)}header .wrap{d
 nav{margin-left:auto;display:flex;gap:18px;font-size:16px}nav a{color:var(--ink);text-decoration:none}
 .btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;border-radius:14px;padding:14px 22px;font-weight:700;font-size:19px}
 .btn:hover{background:var(--acc-d)}.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.hero{padding:56px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.hero{padding:56px 18px 40px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
 h1{font-size:46px;line-height:1.12;margin:0 0 16px;letter-spacing:-.5px}h1 em{font-style:normal;color:var(--acc)}
 .lead{font-size:21px;color:var(--muted);margin:0 0 26px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}.small{font-size:15px;color:var(--muted);margin-top:12px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}.hp{margin:22px 0 0;padding-left:16px;border-left:4px solid var(--acc)}.hp b{display:block;font-size:24px}.hp span{color:var(--muted)}.small{font-size:15px;color:var(--muted);margin-top:12px}
 .phone{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px;box-shadow:0 14px 40px rgba(80,50,20,.12)}
 .ph{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
 .av{width:44px;height:44px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:22px}
@@ -33,9 +33,9 @@ section{padding:44px 0}h2{font-size:34px;margin:0 0 10px;letter-spacing:-.3px}.s
 .steps div:before{counter-increment:s;content:counter(s);display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);font-size:17px}
 th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}th{background:var(--soft)}td.y{color:var(--acc2);font-weight:700}td.n{color:#a3261b}
-.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .p{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
-.p.top{border:2px solid var(--acc)}.p .pr{font-size:38px;font-weight:800;margin:8px 0}.p ul{text-align:left;padding-left:20px;color:var(--muted);font-size:16.5px}
+.p.top{border:2px solid var(--acc)}.p{padding:22px 16px!important}.p .pr{font-size:34px;font-weight:800;margin:8px 0}.p ul{text-align:left;padding-left:20px;color:var(--muted);font-size:16.5px}
 .gift{background:linear-gradient(135deg,#fff3e8,#fbe3ec);border:1px solid var(--line);border-radius:22px;padding:30px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
 .gift .i{font-size:64px}
 .herz{background:#2b1b26;color:#fff;border-radius:22px;padding:30px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
@@ -50,7 +50,7 @@ th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}th{b
 .vs .us li:before{content:"✓ ";color:var(--acc2);font-weight:800}.vs .them li:before{content:"✗ ";color:#a3261b;font-weight:800}
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}summary{font-weight:700;cursor:pointer}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:15px}footer a{color:var(--muted);margin-right:14px}
-@media(max-width:820px){.vs,.hero,.grid,.steps,.prices,.gift{grid-template-columns:1fr}h1{font-size:36px}nav{display:none}}
+@media(max-width:820px){.vs,.hero,.grid,.steps,.prices,.gift{grid-template-columns:1fr}h1{font-size:36px}nav{gap:14px;font-size:15px}nav a:not([href*=preise]):not([href*=einloesen]){display:none}nav a{white-space:nowrap}header .wrap{gap:10px}.logo{font-size:20px}}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.reveal.in{opacity:1;transform:none}
 .hero h1,.hero .lead,.hero .cta{animation:up .8s ease both}.hero .lead{animation-delay:.1s}.hero .cta{animation-delay:.2s}
 @keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
@@ -59,6 +59,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 .faces div:first-child{margin-left:0}.faces div:nth-child(2){animation-delay:.1s}.faces div:nth-child(3){animation-delay:.2s}.faces div:nth-child(4){animation-delay:.3s}
 .btn{transition:transform .15s,background .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(194,87,61,.3)}
 .f,.p,.steps div,.vs .col{transition:transform .2s,box-shadow .2s}.f:hover,.p:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(80,45,20,.1)}
+@media(max-width:1000px) and (min-width:821px){.prices{grid-template-columns:1fr 1fr}}
 </style>
 <script src="avatar.js"></script>
 </head>
@@ -69,9 +70,10 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 <div class="wrap hero">
   <div>
     <h1>Jemand zum Reden.<br><em>Wann immer Sie möchten.</em></h1>
-    <p class="lead">Plauschpartner ist Ihr persönlicher Gesprächspartner – geduldig, herzlich und immer da. Er hört zu, erinnert sich an das, was Sie erzählen, und liest Ihnen auf Wunsch seine Antworten vor.</p>
+    <p class="lead">Plauschpartner hört zu, fragt nach und merkt sich, was Sie erzählen. Sie sprechen einfach drauflos, die Antwort wird vorgelesen.</p>
     <div class="cta"><a class="btn" href="./">Jetzt kostenlos plaudern</a><a class="btn sec" href="#geschenk">🎁 Verschenken</a></div>
-    <div class="small"><b>20 Nachrichten gratis</b> · ohne Anmeldung · <b>ohne Abo</b> · auf Deutsch · für Handy, Tablet &amp; PC</div>
+    <p class="hp"><b>20 Nachrichten gratis</b><span>Danach 30 Tage für 9,99 €. Kein Abo, endet von selbst.</span></p>
+    <div class="small">Ihr Gegenüber ist eine künstliche Intelligenz, kein Mensch.</div>
   </div>
   <div><div class="faces" id="faces"></div><div class="phone" aria-hidden="true">
     <div class="ph"><div class="av" id="ph-av" style="background:none;overflow:hidden"></div><div><b>Lotte</b><div style="font-size:13px;color:var(--muted)">herzlich, geduldig, humorvoll</div></div></div>
@@ -82,33 +84,6 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 </div>
 
 <div class="usp"><div class="wrap"><span>Auf Deutsch – auch mit „Sie“</span><span>Kein Abo, keine Kündigung</span><span>Ohne Anmeldung</span><span>Sprechen &amp; Vorlesen</span><span>Große Schrift</span><span>Als Geschenk</span><span>Gedächtnis in der EU</span></div></div>
-
-<section><div class="wrap">
-  <h2>Was Plauschpartner anders macht</h2>
-  <p class="sub">Die bekannten Begleiter-Apps sind für junge, englischsprachige Nutzer mit Abo gebaut. Plauschpartner ist für Menschen in Deutschland gemacht – und für die, die ihnen eine Freude machen wollen.</p>
-  <div class="vs">
-    <div class="col us"><h3>Plauschpartner</h3><ul>
-      <li>Spricht natürliches Deutsch und siezt, wenn Sie möchten</li>
-      <li>Einmal bezahlen – nichts verlängert sich, nichts zu kündigen</li>
-      <li>Sofort loslegen: keine App, kein Konto, keine E-Mail</li>
-      <li>Mikrofon statt Tippen, Antworten werden vorgelesen</li>
-      <li>Große Schrift mit einem Tipp – gemacht für Tablet und Brille</li>
-      <li>Geschenkcode für Eltern und Großeltern</li>
-      <li>Gedächtnis in der EU gespeichert, jederzeit einsehbar und löschbar</li>
-      <li>Keine Werbung, kein Kaufdruck im Gespräch</li>
-    </ul></div>
-    <div class="col them"><h3>Typische Begleiter-Apps</h3><ul>
-      <li>Oft nur Englisch oder holprig übersetzt</li>
-      <li>Monats- oder Jahresabo, das gekündigt werden muss</li>
-      <li>App-Download und Konto mit E-Mail nötig</li>
-      <li>Meist nur Tippen, kleine Schrift</li>
-      <li>Auf junge Zielgruppe ausgerichtet</li>
-      <li>Verschenken kaum vorgesehen</li>
-      <li>Daten meist auf Servern in den USA</li>
-      <li>Häufig Werbung oder Kauf-Hinweise im Chat</li>
-    </ul></div>
-  </div>
-</div></section>
 
 <section><div class="wrap">
   <h2>Ein Gesprächspartner, der zu Ihnen passt</h2>
@@ -141,7 +116,7 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   <div class="prices">
     <div class="p"><b>Kennenlernen</b><div class="pr">0 €</div><ul><li>20 Nachrichten</li><li>alle Funktionen</li><li>ohne Anmeldung</li></ul><a class="btn sec" href="./">Ausprobieren</a></div>
     <div class="p"><b>Guthaben</b><div class="pr">6,99 €</div><ul><li>300 Nachrichten</li><li>12 Monate gültig</li><li>für alle Gesprächspartner</li></ul><a class="btn sec" href="./">Auswählen</a></div>
-    <div class="p top"><b>30 Tage frei plaudern</b><div class="pr">14,99 €</div><ul><li>bis 50 Nachrichten am Tag</li><li>täglich 10 Antworten mit echter Stimme</li><li>endet automatisch</li><li>beliebt als Geschenk</li></ul><a class="btn" href="./">Auswählen</a></div>
+    <div class="p top"><b>30 Tage frei plaudern</b><div class="pr">9,99 €</div><ul><li>bis 50 Nachrichten am Tag</li><li>täglich 10 Antworten mit echter Stimme</li><li>endet automatisch</li><li>beliebt als Geschenk</li></ul><a class="btn" href="./">Auswählen</a></div>
     <div class="p"><b>🔊 Stimmen-Paket</b><div class="pr">4,99 €</div><ul><li>50 Antworten vorgelesen</li><li>natürliche KI-Stimme je Figur</li><li>12 Monate gültig</li></ul><a class="btn sec" href="./">Auswählen</a></div>
   </div>
   <p class="small">Preise inkl. aller Abgaben (Kleinunternehmer nach § 19 UStG). Bezahlung sicher über Stripe.</p>
@@ -178,7 +153,7 @@ document.getElementById("ph-av").innerHTML=A.svg({gender:"weiblich",age:68,hair:
 const F=[{gender:"männlich",age:74,hair:"glatze",skin:"hell",beard:"schnauzer",glasses:"rund",outfit:"#b8862b"},{gender:"weiblich",age:29,hair:"lang",hairColor:"blond",skin:"hell",eyes:"blau",earrings:true,outfit:"#c43d6b"},{gender:"männlich",age:36,hair:"scheitel",hairColor:"dunkelbraun",skin:"mittel",beard:"stoppel",outfit:"#2f6f5e"},{gender:"weiblich",age:52,hair:"bob",hairColor:"braun",skin:"oliv",glasses:"eckig",outfit:"#4a6fa5"}];
 document.getElementById("faces").innerHTML=F.map(l=>"<div>"+A.svg(l)+"</div>").join("");
 document.querySelectorAll("section .f,section .steps div,section .vs .col,section .p,.gift,.herz,details,section h2").forEach(e=>e.classList.add("reveal"));
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.12});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{rootMargin:"99999px 0px 12% 0px"});
 document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
 </script>
 </body>
