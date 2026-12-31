@@ -56,12 +56,19 @@ async function A(path, body){
   if (r.status === 403) { $("#msg").textContent = "Schlüssel falsch."; localStorage.removeItem("lb_admin"); throw new Error("403"); }
   return r;
 }
+// Automatische Löschung (läuft täglich auf dem Server): anzeigen, wann was gelöscht wird
+function frist(o){
+  if (o.weg) return "<br><span class='muted'>Buchinhalt gelöscht am " + new Date(o.weg).toLocaleDateString("de-DE") + "</span>";
+  if (!o.loesch) return "";
+  const t = Math.ceil((o.loesch - Date.now()) / 864e5), bald = t <= 7;
+  return "<br><span class='muted'" + (bald ? " style='color:#b42318;font-weight:700'" : "") + ">" + (o.loeschArt === "ganz" ? "unbezahlt – wird am " : "Buchinhalt wird am ") + new Date(o.loesch).toLocaleDateString("de-DE") + " gelöscht" + (bald && o.loeschArt === "ganz" ? ". Bezahlt? Dann Status ändern!" : "") + "</span>";
+}
 async function load(){
   $("#msg").textContent = "Lade …";
   const j = await (await A("/admin/list")).json(); ST = j.st; localStorage.setItem("lb_admin", KEY); $("#login").style.display = "none";
   const tb = $("#tab tbody"); tb.innerHTML = "";
   j.orders.forEach(o => { const tr = document.createElement("tr");
-    tr.innerHTML = "<td><b>" + esc(o.id) + "</b></td><td>" + new Date(o.at).toLocaleString("de-DE") + "</td><td>" + esc(o.name) + "<br><span class='muted'>" + esc(o.email) + "</span></td><td>" + esc(o.titel) + "<br><span class='muted'>" + o.fotos + " Fotos" + (o.ex > 1 ? " · " + o.ex + " Exemplare" : "") + (o.farbe ? " · Farbe" : "") + "</span></td><td>" + o.preis + " €</td><td>" + esc(o.status) + "</td>";
+    tr.innerHTML = "<td><b>" + esc(o.id) + "</b></td><td>" + new Date(o.at).toLocaleString("de-DE") + "</td><td>" + esc(o.name) + "<br><span class='muted'>" + esc(o.email) + "</span></td><td>" + esc(o.titel) + "<br><span class='muted'>" + o.fotos + " Fotos" + (o.ex > 1 ? " · " + o.ex + " Exemplare" : "") + (o.farbe ? " · Farbe" : "") + "</span></td><td>" + o.preis + " €</td><td>" + esc(o.status) + frist(o) + "</td>";
     tr.onclick = () => { document.querySelectorAll("tr.sel").forEach(x => x.classList.remove("sel")); tr.classList.add("sel"); openOrder(o.id); }; tb.append(tr); });
   $("#msg").textContent = j.orders.length ? j.orders.length + " Aufträge." : "Noch keine Aufträge.";
 }
