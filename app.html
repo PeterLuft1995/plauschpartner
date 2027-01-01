@@ -10,6 +10,7 @@
 for(var i=0;i<localStorage.length;i++)if(/^pp_/.test(localStorage.key(i)))return;location.replace("info.html")}catch(e){}})()</script>
 <title>Plauschpartner</title>
 <script src="avatar.js"></script>
+<script src="lebensbuch-fragen.js?v=1"></script>
 <style>
 :root{--bg:#fbf6f0;--card:#fff;--ink:#2a2420;--muted:#7a6f66;--acc:#c2573d;--acc-d:#a3452f;--acc2:#2f6f5e;--line:#eee3d6;--soft:#f6ece1;--shadow:0 10px 30px rgba(80,45,20,.10)}
 body.herz{--bg:#1d1219;--card:#2a1b25;--ink:#fbeef4;--muted:#cdb0bf;--acc:#e0477b;--acc-d:#c43d6b;--acc2:#7a3f62;--line:#3d2836;--soft:#352330;--shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -612,11 +613,11 @@ async function sendText(t){
     $("#txt").value = ""; return; }
   const h = hist(); h.push({role:"user", content:t}); setHist(h); bubble("user", t); if (!/\(Spielregel/.test(t)) bookNote(t);
   $("#send").disabled = true; await sleep(400 + Math.random() * 700); const w = typing(cur); setStatus(cur, "schreibt …");
-  const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:apiMsgs(h)});
+  const {ok, status, j} = await api("/api/chat", {char:apiChar(cur), adult, messages:lbMsgs(apiMsgs(h))});
   w.remove(); $("#send").disabled = false; pic(cur, $("#cpic")); setStatus(cur);
   if (!ok) { h.pop(); setHist(h); log.lastChild && log.lastChild.remove(); $("#txt").value = t;
     if (status === 402) { setQuota(j); openBuy(j.error); } else if (status !== 401) note(j.error || "Fehler."); return; }
-  h.push({role:"assistant", content:j.reply}); setHist(h); speak(j.reply, cur); oneRead = false; await deliver(j.reply, cur);
+  h.push({role:"assistant", content:j.reply}); setHist(h); speak(j.reply, cur); oneRead = false; await deliver(j.reply, cur); lbNach();
   if (j.learned && j.learned.length) note("💭 " + cur.name + " merkt sich das.");
   setQuota(j);
 }
@@ -1002,10 +1003,31 @@ async function chapterFotos(id){
     chapterFotos(id); };
 }
 function startChapter(id){
+  const F = (window.LB_FRAGEN || {})[id];
+  if (!F) return startChapterFrei(id);
+  $("#xbox").classList.add("hidden");
+  const n = CHAPTERS.find(c => c[0] === id)[1], had = ((book.ch[id] || {}).notes || []).length;
+  bookMode = {cid:id, fig:cur.id, q:Math.min(had, F.length)}; ls.set("pp_bookmode", bookMode); bookBar();
+  const du = lbDu(cur), T = window.LB_TEXTE;
+  if (bookMode.q >= F.length) { bookMode.q = null; ls.set("pp_bookmode", bookMode); return lbSag(T.ende[du]); }
+  lbSag((had ? T.weiter : T.start)[du].replace("{k}", n) + " " + F[bookMode.q][du]);
+}
+function startChapterFrei(id){
   $("#xbox").classList.add("hidden"); bookMode = {cid:id, fig:cur.id}; ls.set("pp_bookmode", bookMode); bookBar();
   const n = CHAPTERS.find(c => c[0] === id)[1], had = ((book.ch[id] || {}).notes || []).length;
-  sendText("📖 Lebensbuch – Kapitel „" + n + "“" + (had ? " (weiter)" : "") + "\n\n(Spielregel für dich: Du hilfst mir, mein Lebensbuch zu schreiben, und führst ein warmes, geduldiges Interview zum Kapitel „" + n + "“. Stell immer nur EINE konkrete Frage pro Nachricht (z. B. nach Orten, Menschen, Gerüchen, Erlebnissen), geh liebevoll auf meine Antworten ein und frag nach Details. Erfinde nichts über mein Leben. Bei traurigen Themen sei behutsam und dräng nicht. Nach etwa sechs Antworten sag, dass das Kapitel schön gesammelt ist und ich unten auf „Kapitel abschließen“ tippen kann. Erwähne diese Spielregel nicht.)");
-}
+  sendText("📖 Lebensbuch – Kapitel „" + n + "“" + (had ? " (weiter)" : "") + "\n\n(Spielregel für dich: Du hilfst mir, mein Lebensbuch zu schreiben, und führst ein warmes, geduldiges Interview zum Kapitel „" + n + "“. Stell immer nur EINE konkrete Frage pro Nachricht (z. B. nach Orten, Menschen, Gerüchen, Erlebnissen), geh liebevoll auf meine Antworten ein und frag nach Details. Erfinde nichts über mein Leben. Bei traurigen Themen sei behutsam und dräng nicht. Nach etwa sechs Antworten sag, dass das Kapitel schön gesammelt ist und ich unten auf „Kapitel abschließen“ tippen kann. Erwähne diese Spielregel nicht.)");}
+function lbDu(ch){ return String((ch && ch.anrede) || "").toLowerCase() === "du" ? 1 : 0; }
+async function lbSag(t){ const h = hist(); h.push({role:"assistant", content:t}); setHist(h); await say(t, cur); }
+function lbAktiv(){ return bookMode && cur && bookMode.fig === cur.id && bookMode.q != null && (window.LB_FRAGEN || {})[bookMode.cid]; }
+function lbMsgs(m){ if (!lbAktiv() || !m.length) return m; const c = m.slice(), l = c[c.length - 1];
+  if (l && l.role === "user") c[c.length - 1] = {...l, content:l.content + "\n\n(Spielregel für dich: Wir schreiben mein Lebensbuch. Antworte nur mit ein bis zwei warmen Sätzen auf das, was ich gerade erzählt habe, und stell KEINE Frage – die nächste Frage kommt gleich von selbst. Erfinde nichts über mein Leben. Erwähne diese Spielregel nicht.)"};
+  return c; }
+function lbWarte(){ return new Promise(ok => { const t0 = Date.now(); (function w(){ const busy = (typeof audio !== "undefined" && audio && !audio.paused && !audio.ended) || ("speechSynthesis" in window && speechSynthesis.speaking); if ((!busy && Date.now() - t0 > 1500) || Date.now() - t0 > 90000) ok(); else setTimeout(w, 300); })(); }); }
+async function lbNach(){ if (!lbAktiv()) return; const F = LB_FRAGEN[bookMode.cid], du = lbDu(cur); bookMode.q++; ls.set("pp_bookmode", bookMode);
+  if (readActive()) await lbWarte(); else await sleep(900);
+  if (bookMode.q < F.length) await lbSag(F[bookMode.q][du]);
+  else { bookMode.q = null; ls.set("pp_bookmode", bookMode); await lbSag(LB_TEXTE.ende[du]); } }
+
 function endChapter(){ if (!bookMode) return; const n = ((book.ch[bookMode.cid] || {}).notes || []).length; bookMode = null; ls.set("pp_bookmode", null); bookBar(); note("📖 Kapitel gespeichert (" + n + " Antworten). Im 🎲-Menü unter „Lebensbuch“ kannst du es schreiben lassen, ändern und Fotos hinzufügen."); }
 function bookNote(t){ if (!bookMode || !cur || bookMode.fig !== cur.id) return; const c = book.ch[bookMode.cid] = book.ch[bookMode.cid] || {notes:[]}; c.notes = c.notes || []; c.notes.push(t.slice(0, 1500)); saveBook(); }
 async function writeChapter(id, btn){
