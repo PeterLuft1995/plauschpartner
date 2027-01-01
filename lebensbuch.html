@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lebensbuch – Ihr Leben, erzählt im Gespräch, gedruckt als Buch | Plauschpartner</title>
-<meta name="description" content="Erzählen Sie Ihr Leben in Ruhe im Gespräch – Kapitel für Kapitel. Daraus wird ein schönes Buch: als PDF oder gedruckt als Hardcover für 49 €. Ideal als Geschenk für die Familie.">
+<meta name="description" content="Erzählen Sie Ihr Leben in Ruhe im Gespräch – Kapitel für Kapitel. Daraus wird ein schönes Buch: als PDF mit Vorlesebuch für 9,99 € oder gedruckt als Hardcover für 49 €. Ideal als Geschenk für die Familie.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
 <style>
@@ -40,18 +40,30 @@ section{padding:42px 0}h2{font-size:34px;margin:0 0 10px;letter-spacing:-.3px}.s
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}summary{font-weight:700;cursor:pointer}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:15px}footer a{color:var(--muted);margin-right:14px}
 @media(max-width:820px){.hero,.steps,.prices,.gift{grid-template-columns:1fr}.chap{grid-template-columns:repeat(2,1fr)}h1{font-size:34px}nav{display:none}.page{transform:none}}
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.dchat{background:#e9e1d4;border-radius:20px;padding:16px;min-height:430px;display:flex;flex-direction:column;gap:10px}
+.dm{max-width:85%;padding:10px 14px;border-radius:18px;font-size:17px;line-height:1.45;animation:dmIn .35s ease;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dm.ki{background:#fff;align-self:flex-start;border-bottom-left-radius:6px}.dm.er{background:#d8efd9;align-self:flex-end;border-bottom-right-radius:6px}
+.dm small{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.dtip{align-self:flex-start;background:#fff;border-radius:18px;padding:10px 16px;color:var(--muted)}
+@keyframes dmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#dtext p{animation:dmIn .6s ease}
+.probe{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.probe h3{margin:0 0 6px;font-size:24px}.probe textarea{width:100%;font:inherit;font-size:18px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+@media(max-width:820px){.demo{grid-template-columns:1fr}.dchat{min-height:0}}
+@media(prefers-reduced-motion:reduce){.dm,#dtext p{animation:none}}
 </style>
 <style>/* Handy-Fix Fußzeile 01.01.2027 */@media(max-width:560px){footer .wrap{display:flex;flex-wrap:wrap;gap:8px 14px}footer a{margin:0!important}}</style></head>
 <body>
 <header><div class="wrap"><a class="logo" href="info.html">Plausch<span>partner</span></a>
-<nav><a href="#so">So geht's</a><a href="#preise">Preise</a><a href="#geschenk">Als Geschenk</a><a href="#fragen">Fragen</a></nav></div></header>
+<nav><a href="#beispiel">Beispiel</a><a href="#so">So geht's</a><a href="#preise">Preise</a><a href="#geschenk">Als Geschenk</a><a href="#fragen">Fragen</a></nav></div></header>
 
 <div class="wrap hero">
   <div>
     <h1>Ihr Leben – <em>erzählt im Gespräch</em>, gedruckt als Buch.</h1>
     <p class="lead">Eine freundliche Gesprächspartnerin stellt Ihnen in Ruhe Fragen – zu Kindheit, Beruf, Familie und den schönsten Momenten. Aus Ihren Antworten wird ein Buch für Ihre Kinder und Enkel.</p>
     <div class="cta"><a class="btn" href="app.html?modus=buch">📖 Jetzt anfangen – kostenlos</a><a class="btn sec" href="app.html?modus=buch&amp;buch=geschenk">🎁 Verschenken</a></div>
-    <p class="small">Erzählen und Vorschau kostenlos · gedrucktes Hardcover 49 € inkl. Versand · kein Abo</p>
+    <p class="small">Erzählen und Vorschau kostenlos · PDF + Vorlesebuch 9,99 € · Hardcover 49 € inkl. Versand · kein Abo</p>
   </div>
   <div class="page">
     <span class="tag">Beispielseite</span>
@@ -63,12 +75,29 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   </div>
 </div>
 
+
+<section id="beispiel" style="padding-top:6px"><div class="wrap">
+  <h2>So läuft ein Gespräch ab</h2><p class="sub">Ein Beispiel: Erika, 78, erzählt von ihrer Kindheit. Daneben entsteht daraus die Buchseite.</p>
+  <div class="demo">
+    <div class="dchat" id="dchat" aria-live="polite"></div>
+    <div class="dbuch"><div class="page" id="dpage"><span class="tag">Entsteht gerade</span><h3>Kindheit &amp; Elternhaus</h3><p class="ch">Kapitel 1</p><div id="dtext"></div><p class="nr">– 7 –</p></div>
+      <p style="text-align:center;margin:14px 0 0"><button class="btn sec" id="dvor" type="button">🔊 Beispiel als Vorlesebuch ansehen</button></p></div>
+  </div>
+  <div class="probe">
+    <h3>Probieren Sie es selbst – eine Frage, kostenlos</h3>
+    <p class="sub" style="font-size:18px;margin-bottom:10px" id="pfrage">Woran erinnern Sie sich, wenn Sie an das Haus denken, in dem Sie aufgewachsen sind?</p>
+    <textarea id="pantw" rows="4" maxlength="1500" aria-labelledby="pfrage" placeholder="Schreiben Sie einfach drauflos – ein paar Sätze reichen. Nichts wird gespeichert."></textarea>
+    <div class="cta" style="margin-top:10px"><button class="btn" id="pgo" type="button">✨ So sähe es im Buch aus</button><button class="btn sec" id="pneu" type="button">Andere Frage</button></div>
+    <div class="page" id="pseite" hidden style="margin-top:18px;transform:none"><span class="tag">Ihre Seite</span><h3 id="pkap">Kindheit &amp; Elternhaus</h3><p class="ch">Aus Ihrem Lebensbuch</p><div id="ptext"></div></div>
+    <p class="small" id="phin" hidden>Im richtigen Lebensbuch fragt die Gesprächspartnerin behutsam nach und formt aus allen Antworten einen zusammenhängenden Text in Ihren Worten – <a href="app.html?modus=buch">jetzt kostenlos anfangen</a>.</p>
+  </div>
+</div></section>
 <section id="so"><div class="wrap">
   <h2>So entsteht Ihr Lebensbuch</h2><p class="sub">Ganz ohne Schreiben – Sie erzählen, das Buch entsteht.</p>
   <div class="steps">
     <div><b>Erzählen</b><p>Sie unterhalten sich – tippen oder einfach sprechen. Immer nur eine Frage, so lange und so oft Sie möchten.</p></div>
     <div><b>Lesen &amp; verbessern</b><p>Aus Ihren Antworten wird je Kapitel ein gut lesbarer Text in Ihren Worten. Sie können alles ändern und Fotos mit Bildunterschrift einfügen.</p></div>
-    <div><b>Drucken lassen</b><p>Sie geben das fertige Buch frei – wir lassen es als Hardcover drucken und schicken es nach Hause. Oder Sie drucken es als PDF selbst.</p></div>
+    <div><b>Lesen, hören, drucken</b><p>Als PDF mit Vorlesebuch – eine Stimme liest Ihr Buch vor und blättert um. Oder als Hardcover nach Hause geschickt.</p></div>
   </div>
 </div></section>
 
@@ -84,10 +113,10 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   <h2>Preise</h2><p class="sub">Erst erzählen, dann entscheiden. Bezahlt wird erst, wenn Ihnen das Buch gefällt.</p>
   <div class="prices">
     <div class="p"><b>Erzählen &amp; Vorschau</b><div class="pr">0 €</div><ul><li>Gespräche zu allen 10 Kapiteln</li><li>Kapiteltexte schreiben lassen (je 1 Nachricht aus Ihrem Guthaben)</li><li>Vorschau mit Wasserzeichen</li></ul></div>
-    <div class="p top"><b>Gedrucktes Buch</b><div class="pr">49 €</div><ul><li>Hardcover A5, bis 150 Seiten</li><li>Fotos in Schwarz-Weiß</li><li>inkl. PDF und Versand innerhalb Deutschlands</li><li>Lieferzeit ca. 2–3 Wochen nach Freigabe</li></ul></div>
-    <div class="p"><b>PDF zum Selbstdrucken</b><div class="pr">500 <small>Münzen</small></div><ul><li>ca. 5 € (Münzpaket)</li><li>ohne Wasserzeichen</li><li>beliebig oft ausdrucken</li></ul></div>
+    <div class="p"><b>PDF + Vorlesebuch</b><div class="pr">9,99 €</div><ul><li>Ihr Buch als PDF, ohne Wasserzeichen</li><li>Vorlesebuch: eine Stimme liest vor und blättert um</li><li>beliebig oft ausdrucken und weitergeben</li></ul></div>
+    <div class="p top"><b>Hardcover</b><div class="pr">49 €</div><ul><li>A5 mit festem Einband, bis 150 Seiten</li><li>Fotos in Farbe</li><li>inkl. Versand in Deutschland, PDF und Vorlesebuch</li><li>Lieferzeit ca. 3–4 Wochen nach Freigabe</li></ul></div>
   </div>
-  <p class="extra">Weiteres Exemplar desselben Buchs: 29 € · Farbfotos: +10 € je Auftrag · Alle Preise sind Endpreise (Kleinunternehmer nach § 19 UStG).</p>
+  <p class="extra">Jedes weitere Exemplar desselben Buchs: 39 € · Alle Preise sind Endpreise (Kleinunternehmer nach § 19 UStG).</p>
 </div></section>
 
 <section id="geschenk" style="padding-top:0"><div class="wrap">
@@ -103,11 +132,61 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
   <details><summary>Wird etwas dazuerfunden?</summary><p>Nein. Die Kapitel werden nur aus dem geschrieben, was Sie erzählt haben. Lesen Sie jeden Text vor dem Druck in Ruhe durch – Sie können alles ändern, ergänzen oder streichen.</p></details>
   <details><summary>Wo werden meine Erzählungen gespeichert?</summary><p>Ihre Antworten und Kapitel bleiben auf Ihrem Gerät. Erst wenn Sie den Druck beauftragen, wird das Buch (Texte, Fotos, Lieferadresse) an uns übertragen und an die Druckerei weitergegeben. Nach dem Versand löschen wir den Buchinhalt spätestens nach 6 Monaten. Details in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p></details>
   <details><summary>Kann ich Fotos einfügen?</summary><p>Ja, mit Bildunterschrift – direkt vom Handy oder Computer. Bitte nur Fotos verwenden, an denen Sie die Rechte haben (z. B. eigene Familienfotos).</p></details>
-  <details><summary>Wie bezahle ich das gedruckte Buch?</summary><p>Nach Ihrem Druckauftrag prüfen wir das Buch und schicken Ihnen einen sicheren Zahlungslink per E-Mail. Gedruckt wird erst nach Zahlungseingang.</p></details>
-  <details><summary>Kann ich das gedruckte Buch zurückgeben?</summary><p>Da jedes Buch individuell nach Ihren Vorgaben gedruckt wird, besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB). Bei Druckfehlern drucken wir selbstverständlich kostenlos neu. Mehr in den <a href="agb.html">AGB</a>.</p></details>
+  <details><summary>Wie bezahle ich?</summary><p>Das PDF mit Vorlesebuch bezahlen Sie direkt im Buch über den sicheren Zahlungsdienst Stripe. Beim Hardcover prüfen wir Ihren Druckauftrag und schicken Ihnen einen sicheren Zahlungslink per E-Mail – gedruckt wird erst nach Zahlungseingang.</p></details>
+  <details><summary>Kann ich das Buch zurückgeben?</summary><p>Jedes Buch wird individuell nach Ihren Vorgaben gedruckt, deshalb besteht kein Widerrufsrecht (§ 312g Abs. 2 Nr. 1 BGB). Beim PDF erlischt das Widerrufsrecht mit der sofortigen Bereitstellung. Sie prüfen Ihr Buch vorher in der kostenlosen Vorschau und geben es selbst frei. Ist ein gedrucktes Buch fehlerhaft gedruckt oder beim Versand beschädigt, drucken wir es kostenlos neu. Mehr in den <a href="agb.html">AGB</a>.</p></details>
   <details><summary>Was, wenn alte Erinnerungen weh tun?</summary><p>Sie bestimmen, worüber Sie sprechen – jedes Kapitel kann ausgelassen werden. Wenn es Ihnen schlecht geht, sprechen Sie bitte mit Menschen: Telefonseelsorge rund um die Uhr kostenlos unter 0800 111 0 111 oder 0800 111 0 222, im Notfall 112.</p></details>
 </div></section>
 
 <footer><div class="wrap"><a href="info.html">Plauschpartner</a><a href="agb.html">AGB &amp; Widerruf</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><br>© 2026 Plauschpartner · Ein Angebot von Peter Luft, Schmalkalden · Die Gespräche führt eine KI.</div></footer>
+
+<script src="lebensbuch-vorlesen.js?v=1"></script>
+<script>
+(function(){
+  var D=[["ki","Schön, dass Sie da sind, Erika. Erzählen Sie mir von dem Haus, in dem Sie aufgewachsen sind?"],
+   ["er","Das war am Ende der Dorfstraße, gleich neben der Schmiede. Morgens hat mich immer das Hämmern geweckt."],
+   ["ki","Das Hämmern als Wecker – wie war das für Sie als Kind?"],
+   ["er","Gemütlich eigentlich. Und abends roch das ganze Haus nach Mutters Bratkartoffeln."],
+   ["ki","Was haben Sie im Winter am liebsten gemacht?"],
+   ["er","Rodeln auf dem Mühlberg mit meinem Bruder Werner, bis die Finger rot waren. Mutter hat dann heißen Tee gekocht."]];
+  var S=["Unser Haus stand am Ende der Dorfstraße, gleich neben der Schmiede. Morgens weckte mich das Hämmern – für mich als Kind war das ein gemütliches Geräusch.",
+   "Abends roch das ganze Haus nach Mutters Bratkartoffeln.",
+   "Im Winter rodelten mein Bruder Werner und ich auf dem Mühlberg, bis die Finger rot waren. Zu Hause wartete dann Mutters heißer Tee."];
+  var chat=document.getElementById("dchat"),txt=document.getElementById("dtext"),lauf=false;
+  function warte(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  async function spiel(){
+    if(lauf)return;lauf=true;chat.innerHTML="";txt.innerHTML="";
+    for(var i=0;i<D.length;i++){
+      var tip=document.createElement("div");tip.className="dtip";tip.textContent="…";chat.append(tip);
+      await warte(D[i][0]==="ki"?900:1300);tip.remove();
+      var m=document.createElement("div");m.className="dm "+D[i][0];
+      var s=document.createElement("small");s.textContent=D[i][0]==="ki"?"Gesprächspartnerin (KI)":"Erika";
+      m.append(s,document.createTextNode(D[i][1]));chat.append(m);
+      if(D[i][0]==="er"){await warte(500);var p=document.createElement("p");p.textContent=S[(i-1)/2];txt.append(p)}
+      await warte(1200);
+    }
+    lauf=false;
+  }
+  if("IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){spiel();io.disconnect()}},{threshold:.3});io.observe(chat)}else spiel();
+  document.getElementById("dvor").onclick=function(){
+    if(!window.PPVorlesebuch)return;
+    PPVorlesebuch.open({title:"Erikas Lebensbuch",sub:"Beispiel · Erinnerungen, aufgeschrieben im Gespräch",kapitel:[{t:"Kindheit & Elternhaus",text:S.join("\n\n")}]});
+  };
+  var F=["Woran erinnern Sie sich, wenn Sie an das Haus denken, in dem Sie aufgewachsen sind?","Wie haben Sie Ihre große Liebe kennengelernt?","Was war Ihr erster Beruf – und wie war der erste Arbeitstag?","Welches Fest aus Ihrer Kindheit ist Ihnen besonders in Erinnerung?","Was möchten Sie Ihren Enkeln unbedingt mitgeben?"],
+      K=["Kindheit & Elternhaus","Jugend & erste Liebe","Arbeit & Beruf","Feste & Traditionen","Was ich weitergebe"],fi=0;
+  function setF(){document.getElementById("pfrage").textContent=F[fi];document.getElementById("pkap").textContent=K[fi]}
+  document.getElementById("pneu").onclick=function(){fi=(fi+1)%F.length;setF()};
+  document.getElementById("pgo").onclick=function(){
+    var ta=document.getElementById("pantw"),a=ta.value.trim();
+    if(a.length<15){ta.focus();ta.placeholder="Bitte ein, zwei Sätze schreiben …";return}
+    a=a.replace(/\s+/g," ").replace(/(^|[.!?]\s+)([a-zäöü])/g,function(m,p,c){return p+c.toUpperCase()});
+    if(!/[.!?]$/.test(a))a+=".";
+    var out=document.getElementById("ptext");out.innerHTML="";
+    var saetze=a.match(/[^.!?]+[.!?]+/g)||[a],hal=Math.ceil(saetze.length/2);
+    [saetze.slice(0,hal).join(" "),saetze.slice(hal).join(" ")].filter(function(x){return x.trim()}).forEach(function(x){var p=document.createElement("p");p.textContent=x.trim();out.append(p)});
+    document.getElementById("pseite").hidden=false;document.getElementById("phin").hidden=false;
+    document.getElementById("pseite").scrollIntoView({behavior:"smooth",block:"center"});
+  };
+})();
+</script>
 </body>
 </html>

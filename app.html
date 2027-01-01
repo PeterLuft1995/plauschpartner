@@ -10,6 +10,7 @@
 for(var i=0;i<localStorage.length;i++)if(/^pp_/.test(localStorage.key(i)))return;location.replace("info.html")}catch(e){}})()</script>
 <title>Plauschpartner</title>
 <script src="avatar.js"></script>
+<script src="lebensbuch-vorlesen.js?v=1"></script>
 <script src="lebensbuch-fragen.js?v=1"></script>
 <style>
 :root{--bg:#fbf6f0;--card:#fff;--ink:#2a2420;--muted:#7a6f66;--acc:#c2573d;--acc-d:#a3452f;--acc2:#2f6f5e;--line:#eee3d6;--soft:#f6ece1;--shadow:0 10px 30px rgba(80,45,20,.10)}
@@ -340,7 +341,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 
 <script>
 const API = "https://plauschpartner.peter-luft.workers.dev";
-const PAY = { gut: "https://buy.stripe.com/test_eVq8wO84z8qC4Gschf5c402", pass: "https://buy.stripe.com/test_dRm4gygB522e3Cogxv5c40e", voice: "https://buy.stripe.com/test_dRm3cu0C74am5Kw9535c404", m200: "https://buy.stripe.com/test_14A3cudoTeP04Gs5SR5c405", m550: "https://buy.stripe.com/test_4gM4gyfx136i5Kwftr5c406", m1200: "https://buy.stripe.com/test_28EfZg84zeP07SEbdb5c407" };
+const PAY = { gut: "https://buy.stripe.com/test_eVq8wO84z8qC4Gschf5c402", pass: "https://buy.stripe.com/test_dRm4gygB522e3Cogxv5c40e", voice: "https://buy.stripe.com/test_dRm3cu0C74am5Kw9535c404", m200: "https://buy.stripe.com/test_14A3cudoTeP04Gs5SR5c405", m550: "https://buy.stripe.com/test_4gM4gyfx136i5Kwftr5c406", m1200: "https://buy.stripe.com/test_28EfZg84zeP07SEbdb5c407", book: "https://buy.stripe.com/test_4gM4gy70v7my7SE6WV5c40f" };
 const SITE = location.origin + location.pathname;
 const A = window.PPAvatar;
 const $ = s => document.querySelector(s);
@@ -954,7 +955,7 @@ function bookBar(){ const b = $("#bookbar"); if (bookMode && cur && bookMode.fig
 async function openBook(){
   const B = openX("📖 Mein Lebensbuch");
   const fotos = await FDB.all(), pages = await bookPages(), orders = ls.get("pp_bookorders", []);
-  B.innerHTML = "<p class='sub'>" + esc(cur.name) + " stellt dir in Ruhe Fragen zu deinem Leben – Kapitel für Kapitel. Deine Antworten und Fotos bleiben auf deinem Gerät. Am Ende wird daraus ein schönes Buch – als PDF oder gedruckt als Hardcover (49 €).</p>"
+  B.innerHTML = "<p class='sub'>" + esc(cur.name) + " stellt dir in Ruhe Fragen zu deinem Leben – Kapitel für Kapitel. Deine Antworten und Fotos bleiben auf deinem Gerät. Am Ende wird daraus ein schönes Buch – als PDF mit Vorlesebuch (9,99 €) oder gedruckt als Hardcover (49 €).</p>"
     + "<label>Titel</label><input class='inp' id='btitle' maxlength='60' placeholder='z. B. Mein Leben – erzählt von Oma Inge'>"
     + "<label style='margin-top:8px;display:block'>Widmung (optional)</label><textarea class='inp' id='bwid' maxlength='500' rows='2' placeholder='z. B. Für meine Enkel Lena und Max'></textarea>"
     + "<div id='blist' style='margin-top:10px'></div>"
@@ -1037,17 +1038,23 @@ async function writeChapter(id, btn){
   if (!ok) { btn.disabled = false; btn.textContent = "schreiben lassen"; if (status === 402) { $("#xbox").classList.add("hidden"); setQuota(j); openBuy(j.error); } else $("#xmsg").textContent = j.error || "Fehler"; return; }
   c.text = j.reply.replace(/\[\[[^\]]*\]\]/g, "").trim(); saveBook(); setQuota(j); await openBook(); $("#xmsg").textContent = "✅ Kapitel „" + n + "“ ist geschrieben. Bitte lies es durch – mit „✏️ ändern“ kannst du alles anpassen.";
 }
+function vorlesebuch(fotos){
+  const kap = bookDone().map(([id, n]) => ({t:n, text:chText(id), fotos:(fotos || []).filter(f => f.ch === id).map(f => ({src:f.data, cap:f.cap || ""}))}));
+  PPVorlesebuch.open({title: book.title || "Mein Lebensbuch", sub: "Erinnerungen, aufgeschrieben im Gespräch · " + new Date().getFullYear(), widmung: book.widmung || "", kapitel: kap, speak: {uid, code, voice: FIGVOICE.helga}});
+}
 async function viewBook(){
   const done = bookDone();
   if (!done.length) { $("#xmsg").textContent = "Starte zuerst ein Kapitel."; return; }
-  const paid = ls.get("pp_bookpaid", false), fotos = await FDB.all();
+  const paid = ls.get("pp_bookpaid", false) || !!(quota && quota.book), fotos = await FDB.all();
   const v = $("#printv"); v.innerHTML = ""; const top = document.createElement("div"); top.className = "pvbar noprint";
   const close = document.createElement("button"); close.className = "btn ghost"; close.textContent = "← Zurück"; close.onclick = () => v.classList.add("hidden"); top.append(close);
   const pr = document.createElement("button"); pr.className = "btn";
   if (paid) { pr.textContent = "🖨️ Drucken / als PDF speichern"; pr.onclick = () => window.print(); }
-  else { pr.textContent = "📄 Als PDF & zum Selbstdrucken freischalten – 500 🪙"; pr.onclick = () => twoTap(pr, "Für 500 🪙 freischalten?", async () => { const r = await api("/api/buy", {item:"x_buch"}); if (r.j && r.j.coins !== undefined) setQuota(r.j); if (r.ok) { ls.set("pp_bookpaid", true); viewBook(); } else { v.classList.add("hidden"); $("#xbox").classList.add("hidden"); openShop("coins"); $("#smsg").textContent = "Für das Lebensbuch brauchst du 500 Münzen (z. B. Paket 550 Münzen):"; } }); }
-  const od = document.createElement("button"); od.className = "btn"; od.textContent = "📦 Drucken lassen – 49 €"; od.onclick = () => { v.classList.add("hidden"); orderBook(); };
-  top.append(pr, od); v.append(top);
+  else { pr.textContent = "📄 PDF & Vorlesebuch freischalten – 9,99 €"; pr.onclick = () => twoTap(pr, "Jetzt für 9,99 € kaufen? Das Buch wird sofort bereitgestellt, ein Widerruf ist danach nicht mehr möglich.", () => { location.href = PAY.book + "?client_reference_id=" + uid; }); }
+  const od = document.createElement("button"); od.className = "btn"; od.textContent = "📦 Als Hardcover bestellen – 49 €"; od.onclick = () => { v.classList.add("hidden"); orderBook(); };
+  top.append(pr);
+  if (paid && window.PPVorlesebuch) { const vb = document.createElement("button"); vb.className = "btn"; vb.textContent = "📖 Vorlesebuch"; vb.onclick = () => vorlesebuch(fotos); top.append(vb); }
+  top.append(od); v.append(top);
   const pg = document.createElement("div"); pg.className = "book";
   const h = document.createElement("h1"); h.textContent = book.title || "Mein Lebensbuch"; pg.append(h);
   const sub = document.createElement("p"); sub.className = "bsub"; sub.textContent = "Erinnerungen, aufgeschrieben im Gespräch · " + new Date().getFullYear(); pg.append(sub);
@@ -1065,7 +1072,7 @@ async function orderBook(){
   if (!done.length) { B.innerHTML = "<p class='sub'>Dein Buch hat noch keinen Inhalt. Starte zuerst ein Kapitel und lass es schreiben.</p>"; return; }
   const unwritten = done.filter(([id]) => !book.ch[id].text).map(x => x[1]);
   const fotos = await FDB.all(), pages = await bookPages(), a = ls.get("pp_bookaddr", {});
-  B.innerHTML = "<p class='sub'>Hardcover A5 mit festem Einband, " + done.length + " Kapitel, " + fotos.length + (fotos.length === 1 ? " Foto" : " Fotos") + ", ca. " + pages + " Seiten. Versand innerhalb Deutschlands inklusive. Nach dem Absenden prüfen wir dein Buch und schicken dir einen sicheren Zahlungslink per E-Mail – gedruckt wird erst nach Zahlungseingang. Lieferzeit ca. 2–3 Wochen.</p>"
+  B.innerHTML = "<p class='sub'>Hardcover A5 mit festem Einband, " + done.length + " Kapitel, " + fotos.length + (fotos.length === 1 ? " Foto" : " Fotos") + ", ca. " + pages + " Seiten. Fotos in Farbe, Versand innerhalb Deutschlands und das PDF mit Vorlesebuch inklusive. Nach dem Absenden prüfen wir dein Buch und schicken dir einen sicheren Zahlungslink per E-Mail – gedruckt wird erst nach Zahlungseingang. Lieferzeit ca. 3–4 Wochen.</p>"
     + (unwritten.length ? "<p class='hint'>⚠️ Noch nicht geschrieben (es werden deine Stichpunkte gedruckt): " + unwritten.map(esc).join(", ") + "</p>" : "")
     + (pages > 150 ? "<p class='hint'>⚠️ Dein Buch ist länger als 150 Seiten – wir melden uns wegen des Preises.</p>" : "")
     + "<label>Name (Empfänger)</label><input class='inp' id='oname' maxlength='80' autocomplete='name'>"
@@ -1074,15 +1081,15 @@ async function orderBook(){
     + "<div style='display:flex;gap:8px'><div style='width:35%'><label>PLZ</label><input class='inp' id='oplz' maxlength='5' inputmode='numeric' autocomplete='postal-code'></div><div style='flex:1'><label>Ort</label><input class='inp' id='oort' maxlength='60' autocomplete='address-level2'></div></div>"
     + "<label>E-Mail (für den Zahlungslink)</label><input class='inp' id='omail' type='email' maxlength='120' autocomplete='email'>"
     + "<label>Telefon (optional, für Rückfragen)</label><input class='inp' id='otel' maxlength='30' autocomplete='tel'>"
-    + "<div style='display:flex;gap:8px;align-items:end'><div style='width:40%'><label>Exemplare</label><select class='inp' id='oex'>" + [1,2,3,4,5,6,7,8,9,10].map(n => "<option>" + n + "</option>").join("") + "</select></div><label class='check' style='flex:1'><input type='checkbox' id='ofarbe'> Fotos in Farbe (+10 €)</label></div>"
+    + "<div style='display:flex;gap:8px;align-items:end'><div style='width:40%'><label>Exemplare</label><select class='inp' id='oex'>" + [1,2,3,4,5,6,7,8,9,10].map(n => "<option>" + n + "</option>").join("") + "</select></div><input type='checkbox' id='ofarbe' hidden><p class='hint' style='flex:1;margin:0'>Jedes weitere Exemplar 39 €</p></div>"
     + "<label>Hinweis an uns (optional)</label><input class='inp' id='ohin' maxlength='300'>"
     + "<p style='font-size:20px;font-weight:700;margin:10px 0' id='opreis'></p>"
-    + "<label class='check'><input type='checkbox' id='oagb'> Ich habe das Buch gelesen und gebe es so zum Druck frei. Ich akzeptiere die <a href='agb.html' target='_blank'>AGB</a> und weiß, dass bei individuell gedruckten Büchern kein Widerrufsrecht besteht. Ich habe die Rechte an den Fotos.</label>"
+    + "<label class='check'><input type='checkbox' id='oagb'> Ich habe mein Buch (Vorschau/PDF) geprüft und gebe es so zum Druck frei – inhaltliche Änderungen sind danach nicht mehr möglich. Ich akzeptiere die <a href='agb.html' target='_blank'>AGB</a> und weiß, dass bei individuell gedruckten Büchern kein Widerrufsrecht besteht. Ich habe die Rechte an den Fotos.</label>"
     + "<label class='check'><input type='checkbox' id='odruck'> Ich bin einverstanden, dass Texte, Fotos und Lieferadresse zum Drucken und Versenden an Plauschpartner und die Druckerei übermittelt werden (<a href='datenschutz.html' target='_blank'>Datenschutz</a>).</label>"
     + "<div class='actions'><button class='btn ghost' id='oback'>← Zurück</button><button class='btn' id='osend'>Druckauftrag absenden</button></div>";
   const set = (k, v) => { $(k).value = v || ""; };
   set("#oname", a.name); set("#ozus", a.zusatz); set("#ostr", a.strasse); set("#oplz", a.plz); set("#oort", a.ort); set("#omail", a.email); set("#otel", a.tel);
-  const preis = () => { const ex = +$("#oex").value; const p = 49 + (ex - 1) * 29 + ($("#ofarbe").checked ? 10 : 0); $("#opreis").textContent = "Preis: " + p + " € inkl. Versand" + (ex > 1 ? " (" + ex + " Exemplare)" : ""); return p; };
+  const preis = () => { const ex = +$("#oex").value; const p = 49 + (ex - 1) * 39; $("#opreis").textContent = "Preis: " + p + " € inkl. Versand" + (ex > 1 ? " (" + ex + " Exemplare)" : ""); return p; };
   $("#oex").onchange = preis; $("#ofarbe").onchange = preis; preis();
   $("#oback").onclick = openBook;
   $("#osend").onclick = async () => {
@@ -1350,7 +1357,7 @@ async function boot(){
   if (sid || gq || urlp.has("einloesen")) history.replaceState(null, "", location.pathname + (urlp.get("modus") ? "?modus=" + urlp.get("modus") : ""));
   if (sid) { const {ok, j} = await api("/api/claim", {session_id: sid});
     if (ok && j.gift) { $("#giftcode").textContent = j.gift; $("#giftlink").textContent = SITE + "?geschenk=" + j.gift; $("#giftres").classList.remove("hidden"); }
-    else if (ok) { setQuota(j); note("🎉 Danke! Dein Guthaben ist freigeschaltet."); } else note(j.error || "Die Zahlung konnte nicht bestätigt werden."); }
+    else if (ok) { setQuota(j); if (j.book) { ls.set("pp_bookpaid", true); note("📖 Danke! Dein Lebensbuch ist freigeschaltet – als PDF und als Vorlesebuch. Du findest es unter „Lebensbuch ansehen“."); } else note("🎉 Danke! Dein Guthaben ist freigeschaltet."); } else note(j.error || "Die Zahlung konnte nicht bestätigt werden."); }
   if (gq) { $("#rcode").value = gq; openRedeem(); doRedeem(gq); }
   if (urlp.has("einloesen")) openRedeem();
   if (!chars.length) { const sy = await api("/api/sync"); if (sy.ok && sy.j.chars) { chars = sy.j.chars.filter(c => c.look); ls.set("pp_chars", chars); } }
